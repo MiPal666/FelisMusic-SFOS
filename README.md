@@ -441,7 +441,7 @@ fallback inside Sailjail must be checked on the phone.
 
 SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
 `FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
-`RPMS/harbour-felismusic-0.1.0-46.aarch64.rpm`.
+`RPMS/harbour-felismusic-0.1.0-47.aarch64.rpm`.
 
 ## Device check
 

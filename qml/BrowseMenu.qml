@@ -124,6 +124,11 @@ PullDownMenu {
         enabled: menu.selectionQueueEnabled
         onClicked: menu.selectionQueueRequested(true)
     }
+    Item {
+        width: parent.width
+        height: visible ? Theme.paddingLarge : 0
+        visible: menu.showSelectionQueueActions
+    }
     MenuItem {
         text: qsTr("Add selected songs to end of queue")
         visible: menu.showSelectionQueueActions
