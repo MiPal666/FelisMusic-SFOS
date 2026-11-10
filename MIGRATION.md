@@ -1,11 +1,19 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-45 – výběr více skladeb v playlistu
+
+V horní nabídce kompletně načteného konečného playlistu lze zapnout
+výběr skladeb. Klepnutí přepíná jednotlivé výskyty. Spodní lišta ukazuje
+počet vybraných a otevře formulář pro uložení v pořadí playlistu.
+
 ## Sestavení 0.1.0-44 – uložení celé kolekce do playlistu
 
 Horní nabídka načteného alba nebo konečného playlistu nabízí uložení do
 existujícího či nového playlistu v pořadí zdroje. Výchozí režim vynechá
 duplicity. V existujícím playlistu je lze povolit. Ověření kontroluje
 počet výskytů každé přidávané skladby a lze ho zopakovat bez zápisu.
+
+Michal ověřil uložení kolekce na Jolle.
 
 ## Sestavení 0.1.0-43 – smazání playlistu
 

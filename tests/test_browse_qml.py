@@ -10,7 +10,7 @@ NODE=shutil.which('node')
 
 @unittest.skipUnless(NODE,'Node is needed for the QML JS harness')
 class BrowseRequestsTests(unittest.TestCase):
-    def check_js(self,assertions):
+    def check_js(self,assertions,extra_functions=()):
         code='\n'.join(qml_function(name) for name in (
             'loadCatalog','loadContent','cancelPage','loadLibrary','libraryPlaylistRow','applyLibraryPage',
             'beginPlaylistCreation','createPlaylist','finishPlaylistCreation',
@@ -20,6 +20,7 @@ class BrowseRequestsTests(unittest.TestCase):
             'canMovePlaylistSong','movePlaylistSong','finishPlaylistMove','applyPlaylistOrder',
             'isPlaylistDeleted','beginPlaylistDelete','confirmPlaylistDelete','finishPlaylistDelete',
         ))
+        code += '\n' + '\n'.join(extra_functions)
         script=r'''
 const assert=require('node:assert/strict'),vm=require('node:vm');
 const calls=[];
@@ -67,6 +68,39 @@ assert.equal(state._contentRequest,fresh+1);
 assert.equal(calls[2][0],'felismusic.controller.cancel_browse');
 assert.equal(calls[2][1][0],'content');
 ''')
+
+    def test_playlist_multiselect_saves_occurrences_in_list_order_without_playing(self):
+        functions = [qml_function(name, 'qml/pages/PlaylistPage.qml') for name in (
+            'clearSongSelection', 'toggleSongSelection', 'beginSelectedSongsSave',
+        )]
+        self.check_js('''
+state.backend = state;
+state.qsTr = text => ({arg(count){return text.replace('%1', count);}});
+state.selectingSongs = true;
+state.selectionReady = false;
+state.selectedSongIndices = [];
+const repeated = 'abcdefghijk';
+const last = '12345678901';
+songs.push({videoId:repeated, playable:true}, {videoId:'zzzzzzzzzzz', playable:true},
+           {videoId:repeated, playable:true}, {videoId:last, playable:true});
+state.toggleSongSelection(0);
+assert.equal(state.beginSelectedSongsSave(), false);
+state.selectionReady = true;
+for (const index of [3, 1, 2, 0, 1])
+    state.toggleSongSelection(index);
+assert.equal(calls.length, 0);
+assert.equal(state.beginSelectedSongsSave(), true);
+assert.deepEqual(Array.from(state.playlistSave.videoIds), [repeated, repeated, last]);
+assert.equal(state.playlistSave.title, 'Selected songs: 3');
+assert.equal(state.playlistSave.collection, true);
+assert.equal(calls.length, 1);
+assert.equal(calls[0][0], 'felismusic.controller.playlist_save_targets');
+assert.equal(state.selectionSaveRequest, state._playlistSaveRequest);
+state.clearSongSelection();
+assert.equal(state.selectingSongs, false);
+assert.equal(state.selectedSongIndices.length, 0);
+assert.equal(state.selectionSaveRequest, -1);
+''', functions)
 
     def test_catalog_cancellation_is_independent_of_content(self):
         self.check_js('''

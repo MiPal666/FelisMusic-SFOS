@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 NODE = shutil.which('node')
 
 
-def qml_function(name):
-    source = (ROOT / 'qml/Backend.qml').read_text()
+def qml_function(name, path='qml/Backend.qml'):
+    source = (ROOT / path).read_text()
     start = source.index('    function ' + name + '(')
     end = re.search(r'^    }$', source[start:], re.MULTILINE).end() + start
     return source[start:end]

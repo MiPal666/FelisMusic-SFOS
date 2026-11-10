@@ -12,6 +12,8 @@ PullDownMenu {
     property bool collectionReady: false
     property bool showSaveCollection: false
     property bool saveCollectionEnabled: false
+    property bool showSelectSongs: false
+    property bool selectSongsEnabled: false
     property string collectionMixId: ""
     property string libraryActionText: ""
     property bool libraryActionEnabled: false
@@ -20,6 +22,7 @@ PullDownMenu {
     signal collectionAction(string action)
     signal libraryActionRequested()
     signal deletePlaylistRequested()
+    signal selectSongsRequested()
     signal refreshRequested()
 
     MenuLabel { text: "FelisMusic " + fcmVersion }
@@ -90,7 +93,14 @@ PullDownMenu {
     Item {
         width: parent.width
         height: visible ? Theme.paddingLarge : 0
-        visible: menu.showSaveCollection
+        visible: menu.showSaveCollection || menu.showSelectSongs
+    }
+    MenuItem {
+        text: qsTr("Select songs")
+        visible: menu.showSelectSongs
+        height: visible ? implicitHeight : 0
+        enabled: menu.selectSongsEnabled
+        onClicked: menu.selectSongsRequested()
     }
     MenuItem {
         text: qsTr("Save collection to playlist…")
@@ -102,7 +112,7 @@ PullDownMenu {
     Item {
         width: parent.width
         height: visible ? Theme.paddingLarge : 0
-        visible: menu.showSaveCollection
+        visible: menu.showSaveCollection || menu.showSelectSongs
     }
     MenuItem {
         text: qsTr("Go to…")

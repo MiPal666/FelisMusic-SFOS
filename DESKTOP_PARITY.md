@@ -1,6 +1,6 @@
 # Funkční srovnání SFOS a desktopu
 
-Stav 2026-11-09: SFOS **0.1.0-44**, desktopový checkout **1.0.1**.
+Stav 2026-11-10: SFOS **0.1.0-45**, desktopový checkout **1.0.1**.
 Porovnáno s aktuálním kódem obou aplikací, nikoli pouze s historickým TODO.
 Technická mapa desktopových funkcí a testů je v
 [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
@@ -71,9 +71,9 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Přidat/odebrat skladbu z knihovny | Implementováno v 30 | Informace o skladbě, zápis přes feedback token a následné ověření stavu. |
 | Uložit/odebrat album nebo cizí playlist v knihovně | Implementováno | Alba od 31, cizí playlisty od 32. Stav vychází z explicitního ovládání hlavičky. |
 | Odebírat/přestat odebírat interpreta | Implementováno v 33 | Ověření podle kanálu z hlavičky interpreta a opakované čtení při zpožděné odezvě. |
-| Přidat skladbu/výběr/celou kolekci do playlistu | Částečně | Skladba, album nebo konečný playlist do vlastního playlistu. Samostatný multivýběr zatím chybí. |
+| Přidat skladbu/výběr/celou kolekci do playlistu | Částečně | Skladba, album nebo konečný playlist do vlastního playlistu. Od 45 také výběr z konečného playlistu. |
 | Veřejný odkaz: kopírovat / otevřít v prohlížeči | Chybí | Desktop má validovaný generátor podle druhu a ID entity. |
-| Multivýběr a hromadné akce | Chybí | Na telefonu bude potřeba vlastní způsob výběru, nikoli kopie Ctrl+klik. |
+| Multivýběr a hromadné akce | Částečně | Od 45 režim výběru z konečného playlistu a uložení do playlistu. Další zdroje a hromadné akce zbývají. |
 | Vytvořit prázdný playlist / playlist se skladbami | Částečně | Prázdný playlist, jedna skladba a od 44 celé album nebo konečný playlist. |
 | Upravit název/popisek/viditelnost vlastního playlistu | Implementováno v 40 | Formulář vychází z načteného detailu. Před zápisem se ověří vlastnictví. |
 | Přesunout/odebrat výskyty ve vlastním playlistu | Částečně | Od 41 odebrání jednoho výskytu, od 42 přesun o jednu pozici. SFOS uchovává rozehranou frontu jako samostatnou kopii. |

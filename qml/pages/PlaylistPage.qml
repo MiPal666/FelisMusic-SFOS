@@ -10,6 +10,9 @@ Page {
     property string title
     property var expectedSongs: null
     property bool tracksDirty: false
+    property bool selectingSongs: false
+    property var selectedSongIndices: []
+    property int selectionSaveRequest: -1
     readonly property bool finitePlaylist: !/^(VL)?RD/.test(playlistId)
     readonly property var libraryControls: request === backend._playlistRequest && backend.canRateSongs
         ? backend.playlistLibraryControls : null
@@ -22,12 +25,46 @@ Page {
         && backend.ready && backend.playlistLoaded && !backend.playlistBusy && !backend.playlistHasMore
         && !backend.playlistError.length && !backend.mixBusy
         && backend.playlistSnapshot().some(function(song) { return song.playable })
+    readonly property bool selectionReady: collectionReady && backend.canRateSongs
+        && !moveState.pending && !removal.pending && !backend.playlistDelete.pending && !removeRemorse.active
     readonly property bool showCreationHint: !!expectedSongs && request === backend._playlistRequest
         && backend.playlistLoaded && !backend.playlistBusy && !backend.playlistError.length
         && !hasExpectedSongs()
     allowedOrientations: Orientation.All
 
     RemorsePopup { id: removeRemorse }
+
+    function clearSongSelection() {
+        selectingSongs = false
+        selectedSongIndices = []
+        selectionSaveRequest = -1
+    }
+
+    function toggleSongSelection(index) {
+        if (!selectingSongs || !selectionReady)
+            return
+        selectionSaveRequest = -1
+        selectedSongIndices = selectedSongIndices.indexOf(index) < 0
+            ? selectedSongIndices.concat(index)
+            : selectedSongIndices.filter(function(selected) { return selected !== index })
+    }
+
+    function beginSelectedSongsSave() {
+        if (!selectingSongs || !selectionReady || !selectedSongIndices.length)
+            return false
+        var songs = backend.playlistSnapshot().filter(function(song, index) {
+            return selectedSongIndices.indexOf(index) >= 0
+        })
+        var opened = backend.beginPlaylistSelection(songs, qsTr("Selected songs: %1").arg(songs.length), songs.length > 1)
+        if (opened)
+            selectionSaveRequest = backend._playlistSaveRequest
+        return opened
+    }
+
+    onSelectionReadyChanged: {
+        if (!selectionReady && selectingSongs)
+            clearSongSelection()
+    }
 
     function hasExpectedSongs() {
         var counts = {}
@@ -59,7 +96,7 @@ Page {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: player.top
+        anchors.bottom: selectionBar.top
         clip: true
         model: backend.playlistSongs
         BrowseMenu {
@@ -68,6 +105,12 @@ Page {
             collectionReady: page.collectionReady
             showSaveCollection: page.finitePlaylist && backend.canRateSongs
             saveCollectionEnabled: page.collectionReady && !backend.playlistSave.pending
+            showSelectSongs: page.finitePlaylist && backend.canRateSongs
+            selectSongsEnabled: page.selectionReady && !page.selectingSongs
+            onSelectSongsRequested: {
+                if (page.selectionReady)
+                    page.selectingSongs = true
+            }
             collectionMixId: page.playlistId
             libraryActionText: page.canEdit ? qsTr("Edit playlist…") : page.libraryControls
                 ? (page.libraryControls.inLibrary ? qsTr("Remove playlist from library") : qsTr("Add playlist to library")) : ""
@@ -110,7 +153,8 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                text: qsTr("Tap a song to play from here.")
+                text: page.selectingSongs ? qsTr("Tap songs to select them.")
+                    : qsTr("Tap a song to play from here.")
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor
@@ -170,12 +214,13 @@ Page {
             id: row
             width: list.width
             contentHeight: Theme.itemSizeMedium + Theme.paddingSmall
-            enabled: model.playable || removable || movable
+            enabled: model.playable || (!page.selectingSongs && (removable || movable))
             opacity: model.playable ? 1.0 : Theme.opacityLow
             readonly property bool removable: page.canEdit && !!model.playlistVideoId && !!model.setVideoId
             readonly property bool movable: page.canEdit && list.count > 1 && !!model.setVideoId
             readonly property int playlistIndex: index
-            highlighted: down || menuOpen || (backend.queueSourceId === page.playlistId
+            readonly property bool selectedSong: page.selectingSongs && page.selectedSongIndices.indexOf(index) >= 0
+            highlighted: down || menuOpen || (page.selectingSongs ? selectedSong : backend.queueSourceId === page.playlistId
                          ? backend.queueIndex === index
                          : (!!model.videoId && backend.currentSong.videoId === model.videoId))
             property var songData: ({videoId: model.videoId, title: model.title,
@@ -183,7 +228,9 @@ Page {
                                      duration: model.duration, album: model.album,
                                      likeStatus: model.likeStatus, albumId: model.albumId,
                                      artistLinksJson: model.artistLinksJson, playable: model.playable})
-            menu: Component {
+            menu: page.selectingSongs ? null : songMenu
+            Component {
+                id: songMenu
                 TrackActions {
                     backend: page.backend
                     song: row.songData
@@ -199,8 +246,19 @@ Page {
                 }
             }
             onClicked: {
-                if (model.playable && backend.playPlaylist(index, page.playlistId))
+                if (page.selectingSongs)
+                    page.toggleSongSelection(index)
+                else if (model.playable && backend.playPlaylist(index, page.playlistId))
                     pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: backend})
+            }
+            Label {
+                id: selectionMark
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                visible: page.selectingSongs && model.playable
+                text: row.selectedSong ? "✓" : "○"
+                color: row.selectedSong ? Theme.highlightColor : Theme.secondaryColor
             }
             Image {
                 id: artwork
@@ -215,8 +273,8 @@ Page {
             Column {
                 anchors.left: artwork.right
                 anchors.leftMargin: Theme.paddingMedium
-                anchors.right: parent.right
-                anchors.rightMargin: Theme.horizontalPageMargin
+                anchors.right: selectionMark.visible ? selectionMark.left : parent.right
+                anchors.rightMargin: selectionMark.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
                 anchors.verticalCenter: parent.verticalCenter
                 SongTitle {
                     width: parent.width
@@ -234,6 +292,39 @@ Page {
             }
         }
         VerticalScrollDecorator { }
+    }
+    Column {
+        id: selectionBar
+        width: parent.width
+        anchors.bottom: player.top
+        height: visible ? implicitHeight : 0
+        visible: page.selectingSongs
+        spacing: Theme.paddingSmall
+        Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: qsTr("Selected songs: %1").arg(page.selectedSongIndices.length)
+            color: Theme.highlightColor
+            font.pixelSize: Theme.fontSizeSmall
+        }
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width - 2 * Theme.horizontalPageMargin
+            spacing: Theme.paddingSmall
+            Button {
+                width: (parent.width - parent.spacing) / 2
+                text: qsTr("Cancel")
+                onClicked: page.clearSongSelection()
+            }
+            Button {
+                width: (parent.width - parent.spacing) / 2
+                text: qsTr("Save…")
+                enabled: page.selectionReady && page.selectedSongIndices.length > 0 && !backend.playlistSave.pending
+                onClicked: {
+                    if (page.beginSelectedSongsSave())
+                        pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
+                }
+            }
+        }
     }
     PlaybackBar {
         id: player
@@ -253,6 +344,11 @@ Page {
     }
     Connections {
         target: backend
+        onPlaylistSaveChanged: {
+            if (page.selectionSaveRequest === backend._playlistSaveRequest
+                    && (backend.playlistSave.outcome === "verified" || backend.playlistSave.outcome === "created"))
+                page.clearSongSelection()
+        }
         onPlaylistDeleted: {
             if (page.status === PageStatus.Active && backend.isPlaylistDeleted(page.playlistId))
                 leaveDeleted.restart()

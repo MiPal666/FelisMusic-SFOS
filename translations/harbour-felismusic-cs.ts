@@ -237,6 +237,22 @@
   <context>
     <name>PlaylistPage</name>
     <message>
+      <source>Tap songs to select them.</source>
+      <translation>Klepnutím označíš skladby.</translation>
+    </message>
+    <message>
+      <source>Selected songs: %1</source>
+      <translation>Vybrané skladby: %1</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Zrušit</translation>
+    </message>
+    <message>
+      <source>Save…</source>
+      <translation>Uložit…</translation>
+    </message>
+    <message>
       <source>Could not confirm the move. Refresh the playlist to check its order.</source>
       <translation>Přesun se nepodařilo potvrdit. Obnov playlist a zkontroluj pořadí.</translation>
     </message>
@@ -835,6 +851,10 @@
   </context>
   <context>
     <name>BrowseMenu</name>
+    <message>
+      <source>Select songs</source>
+      <translation>Vybrat skladby</translation>
+    </message>
     <message>
       <source>Save collection to playlist…</source>
       <translation>Uložit do playlistu…</translation>

@@ -409,6 +409,10 @@ with a separate confirmation page.
 Build **0.1.0-44** saves a loaded album or finite playlist to an existing
 or new owned playlist from the collection's pull-down menu.
 
+Build **0.1.0-45** adds **Select songs** to a loaded finite playlist. Taps
+toggle individual rows. The selection bar saves them in playlist order
+to an existing or new owned playlist.
+
 ## Build
 
 Close FelisMusic completely before upgrading. Run in the development host terminal:
@@ -433,7 +437,7 @@ fallback inside Sailjail must be checked on the phone.
 
 SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
 `FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
-`RPMS/harbour-felismusic-0.1.0-44.aarch64.rpm`.
+`RPMS/harbour-felismusic-0.1.0-45.aarch64.rpm`.
 
 ## Device check
 
