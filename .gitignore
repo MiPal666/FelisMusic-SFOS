@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+dist/
+RPMS/
+vendor/
+felismusic_version.h
+
+# Local qmake and Sailfish SDK build output
+.sfdk/
+*.o
+/Makefile
+/documentation.list
+/harbour-felismusic
+/webview-test/Makefile
+/webview-test/documentation.list
+/webview-test/harbour-felismusic-webview-test

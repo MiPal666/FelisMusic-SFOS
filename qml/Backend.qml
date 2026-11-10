@@ -1,0 +1,1707 @@
+import QtQuick 2.6
+import QtMultimedia 5.6
+import io.thp.pyotherside 1.5
+import "Queue.js" as Queue
+
+Item {
+    id: backend
+    signal loginSucceeded()
+    signal loginFailed()
+    signal navigateRequested(string destination)
+    signal catalogReady(var result)
+    signal catalogFailed(var result)
+    signal contentReady(var result)
+    signal contentFailed(var result)
+    signal albumLibraryFinished(var result, bool failed)
+    signal playlistItemsChanged(string playlistId)
+    signal playlistDeleted(string playlistId)
+    signal artistSubscriptionFinished(var result, bool failed)
+    property int _catalogRequest: 0
+    property int _contentRequest: 0
+    property string _sourceLane: ""
+    property int _sourceRequest: -1
+    property bool sourceDynamic: false
+    property bool sourceRetryAvailable: false
+    readonly property bool canRetryMix: (sourceRetryAvailable && !sourceFetching)
+        || (radioActive && _radioArmed && !refillBusy && radioMessage.length > 0)
+    property bool sourceFetching: false
+    property bool sourceLoading: false
+    property bool waitingForSource: false
+    property string sourceMessage: ""
+    property bool loginBusy: false
+    property int _loginRequest: 0
+    property bool ready: false
+    property bool accountBusy: true
+    property bool searchBusy: false
+    property bool hasSearched: false
+    property bool preparing: false
+    property bool mixBusy: false
+    property int _mixRequest: 0
+    property var _mixSeed: ({})
+    property bool radioActive: false
+    property bool refillBusy: false
+    property bool waitingForRadio: false
+    property string radioMessage: ""
+    property bool _radioArmed: false
+    property int _refillRequest: 0
+    property double _refillNextAt: 0
+    property var songRatings: ({})
+    property var songLibraryAction: ({})
+    property int songLibraryRevision: 0
+    property int _songLibraryRequest: 0
+    property string albumLibraryTarget: ""
+    property int albumLibraryRevision: 0
+    property int _albumLibraryRequest: 0
+    property string playlistLibraryTarget: ""
+    property int playlistLibraryRevision: 0
+    property var playlistLibraryControls: null
+    property bool playlistLibraryFailed: false
+    property bool _playlistLibraryChecked: false
+    property string _playlistLibraryId: ""
+    property int _playlistLibraryRequest: 0
+    property var playlistCreation: ({})
+    property int _playlistCreateRequest: 0
+    property var _pendingCreatedPlaylists: []
+    property var playlistSave: ({})
+    property int _playlistSaveRequest: 0
+    property var playlistEditor: null
+    property var playlistEdit: ({})
+    property int _playlistEditRequest: 0
+    property var playlistRemove: ({})
+    property int _playlistRemoveRequest: 0
+    property var _removedPlaylistRows: ({})
+    property var playlistMove: ({})
+    property int _playlistMoveRequest: 0
+    property var playlistDelete: ({})
+    property int _playlistDeleteRequest: 0
+    property var _deletedPlaylists: []
+    property var artistSubscriptionTarget: null
+    property int artistSubscriptionRevision: 0
+    property int _artistSubscriptionRequest: 0
+    property var ratingAction: ({})
+    property int _ratingRequest: 0
+    readonly property bool canRateSongs: ready && !accountBusy && accountName.length > 0
+    property string accountName: ""
+    property string errorMessage: ""
+    property var currentSong: ({})
+    property var _queueSnapshot: []
+    property var _playOrder: []
+    property var _queueViewOrder: []
+    property bool shuffleEnabled: false
+    // 0: off, 1: entire queue, 2: current song (automatic completion only).
+    property int repeatMode: 0
+    property int queueIndex: -1
+    property bool queueRemovalPending: false
+    readonly property int queueViewIndex: _queueViewOrder.indexOf(queueIndex)
+    readonly property bool canMoveQueue: ready && !preparing && !mixBusy
+        && !waitingForSource && !waitingForRadio && _queueViewOrder.length > 0
+    property string queueTitle: ""
+    property string queueSourceId: ""
+    property alias queue: queueResults
+    readonly property int _nextQueueIndex: Queue.step(_playOrder, queueIndex, 1, repeatMode === 1 && !sourceLoading)
+    readonly property bool canNext: _nextQueueIndex >= 0 && (!queueRemovalPending || _nextQueueIndex !== queueIndex)
+    property bool _autoAdvance: false
+    property bool libraryBusy: false
+    property bool playlistHasMore: false
+    property bool playlistDynamic: false
+    property bool playlistBusy: false
+    property bool libraryLoaded: false
+    property bool playlistLoaded: false
+    property string libraryError: ""
+    property string playlistError: ""
+    property string playlistTitle: ""
+    property int _libraryRequest: 0
+    property int _playlistRequest: 0
+    property alias playlists: libraryResults
+    property alias playlistSongs: playlistResults
+    property alias songs: results
+    property alias searchPlaylists: playlistSearchResults
+    property bool searchShowsPlaylists: false
+    readonly property bool playing: audio.playbackState === Audio.PlayingState
+    readonly property bool hasSource: audio.source.toString().length > 0
+    readonly property int position: audio.position
+    readonly property int duration: audio.duration
+    readonly property bool seekable: audio.seekable
+    property int _searchRequest: 0
+    property int _playRequest: 0
+    property string _uri: ""
+
+    ListModel { id: results }
+    ListModel { id: playlistSearchResults }
+    ListModel { id: libraryResults }
+    ListModel { id: playlistResults }
+    ListModel { id: queueResults }
+
+    function loadLibrary() {
+        if (!ready || !accountName.length)
+            return
+        _libraryRequest += 1
+        libraryError = ""
+        libraryResults.clear()
+        for (var i = 0; i < _pendingCreatedPlaylists.length; ++i)
+            libraryResults.append(_pendingCreatedPlaylists[i])
+        libraryLoaded = false
+        libraryBusy = true
+        py.call("felismusic.controller.load_library", [_libraryRequest])
+        return _libraryRequest
+    }
+
+    function libraryPlaylistRow(playlistId) {
+        var id = playlistId.replace(/^VL/, "")
+        for (var i = 0; i < libraryResults.count; ++i) {
+            if (libraryResults.get(i).playlistId.replace(/^VL/, "") === id)
+                return i
+        }
+        return -1
+    }
+
+    function isPlaylistDeleted(playlistId) {
+        return _deletedPlaylists.indexOf(playlistId.replace(/^VL/, "")) >= 0
+    }
+
+    function applyLibraryPage(result) {
+        if (result.request !== _libraryRequest)
+            return
+        for (var i = 0; i < result.playlists.length; ++i) {
+            var playlist = result.playlists[i]
+            if (isPlaylistDeleted(playlist.playlistId))
+                continue
+            var id = playlist.playlistId.replace(/^VL/, "")
+            var pending = _pendingCreatedPlaylists.filter(function(card) {
+                return card.playlistId.replace(/^VL/, "") !== id
+            })
+            if (pending.length !== _pendingCreatedPlaylists.length) {
+                _pendingCreatedPlaylists = pending
+                var row = libraryPlaylistRow(id)
+                if (row >= 0)
+                    libraryResults.remove(row, 1)
+            }
+            libraryResults.append(playlist)
+        }
+        libraryBusy = result.more === true
+        libraryLoaded = true
+    }
+
+    function beginPlaylistCreation(withSong) {
+        if (!canRateSongs || playlistCreation.pending)
+            return false
+        if (withSong) {
+            if (playlistSave.pending || playlistSave.locked || !playlistSave.videoIds)
+                return false
+            playlistCreation = {videoIds: playlistSave.videoIds, songTitle: playlistSave.title,
+                                saveRequest: _playlistSaveRequest}
+        } else {
+            playlistCreation = ({})
+        }
+        return true
+    }
+
+    function createPlaylist(title, privacy) {
+        title = title.trim()
+        var flow = playlistCreation
+        if (!canRateSongs || playlistCreation.pending || playlistCreation.locked
+                || !title.length || /[<>]/.test(title)
+                || ["PRIVATE", "UNLISTED", "PUBLIC"].indexOf(privacy) < 0
+                || (flow.videoIds && (flow.saveRequest !== _playlistSaveRequest || playlistSave.pending || playlistSave.locked)))
+            return
+        _playlistCreateRequest += 1
+        playlistCreation = {pending: true, videoIds: flow.videoIds, songTitle: flow.songTitle, saveRequest: flow.saveRequest}
+        var args = [title, privacy, _playlistCreateRequest]
+        if (flow.videoIds)
+            args.push(flow.videoIds)
+        py.call("felismusic.controller.create_playlist", args)
+    }
+
+    function finishPlaylistCreation(result) {
+        var flow = playlistCreation
+        if (result.request !== _playlistCreateRequest || !flow.pending)
+            return
+        var fromSave = !!flow.videoIds && flow.saveRequest === _playlistSaveRequest
+        if (result.playlist) {
+            if (libraryPlaylistRow(result.playlist.playlistId) < 0) {
+                _pendingCreatedPlaylists = [result.playlist].concat(_pendingCreatedPlaylists)
+                libraryResults.insert(0, result.playlist)
+            }
+            playlistLibraryRevision += 1
+            if (fromSave) {
+                playlistSave = {title: flow.songTitle, videoIds: flow.videoIds, collection: playlistSave.collection,
+                                targets: playlistSave.targets, locked: true,
+                                playlistId: result.playlist.playlistId.replace(/^VL/, ""),
+                                outcome: result.verified ? "created" : "created_acknowledged",
+                                minimum: result.verified ? null : result.minimum}
+            }
+            playlistCreation = {completed: true, locked: true, playlist: fromSave ? result.playlist : null,
+                                expectedSongs: fromSave && !result.verified ? result.minimum : null}
+        } else {
+            var message = result.uncertain
+                ? qsTr("Could not confirm playlist creation. Check your playlists before trying again.")
+                : qsTr("Could not start playlist creation. Check the connection and sign-in.")
+            if (result.uncertain) {
+                if (fromSave)
+                    playlistSave = {title: flow.songTitle, targets: playlistSave.targets, locked: true, message: message}
+                playlistLibraryRevision += 1
+            }
+            playlistCreation = {locked: result.uncertain, message: message, videoIds: flow.videoIds,
+                                songTitle: flow.songTitle, saveRequest: flow.saveRequest}
+        }
+    }
+
+    function beginPlaylistSave(song) {
+        return !!song && beginPlaylistSelection([song], song.title, false)
+    }
+
+    function beginPlaylistSelection(songs, title, collection) {
+        if (!canRateSongs || playlistSave.pending || (playlistCreation.pending && playlistCreation.videoIds))
+            return false
+        var videoIds = songs.filter(function(song) {
+            return song.playable !== false && /^[A-Za-z0-9_-]{11}$/.test(song.videoId || "")
+        }).map(function(song) { return song.videoId })
+        if (!videoIds.length)
+            return false
+        playlistSave = {title: title, videoIds: videoIds, collection: collection, targets: [], pending: true}
+        _playlistSaveRequest += 1
+        py.call("felismusic.controller.playlist_save_targets", [_playlistSaveRequest])
+        return true
+    }
+
+    function savePlaylistSongs(playlistId, duplicates, recheck) {
+        var state = playlistSave
+        if (!canRateSongs || state.pending || isPlaylistDeleted(playlistId)
+                || (playlistDelete.pending && playlistDelete.playlistId === playlistId)
+                || (playlistCreation.pending && playlistCreation.videoIds)
+                || (recheck ? !state.minimum || state.playlistId !== playlistId
+                : state.locked || !state.targets || !state.targets.some(function(item) { return item.playlistId === playlistId })))
+            return
+        _playlistSaveRequest += 1
+        playlistSave = {title: state.title, videoIds: state.videoIds, collection: state.collection,
+                        targets: state.targets, pending: true, locked: state.locked, playlistId: playlistId,
+                        minimum: state.minimum, added: state.added, skipped: state.skipped}
+        var args = [playlistId, state.videoIds, duplicates, _playlistSaveRequest]
+        if (recheck)
+            args.push(state.minimum)
+        py.call("felismusic.controller.save_playlist_songs", args)
+    }
+
+    function finishPlaylistSave(result) {
+        var state = playlistSave
+        if (result.request !== _playlistSaveRequest || !state.pending)
+            return
+        var outcome = result.outcome
+        var locked = state.locked || ["verified", "acknowledged", "uncertain", "duplicate"].indexOf(outcome) >= 0
+        var targets = result.targets || state.targets
+        if (outcome === "targets") {
+            // Confirmed creations can take a moment to appear in the library shelf.
+            targets = _pendingCreatedPlaylists.map(function(item) {
+                return {playlistId: item.playlistId.replace(/^VL/, ""), title: item.title}
+            }).filter(function(item) {
+                return !result.targets.some(function(target) { return target.playlistId === item.playlistId })
+            }).concat(result.targets).filter(function(item) { return !isPlaylistDeleted(item.playlistId) })
+        }
+        playlistSave = {title: state.title, videoIds: state.videoIds, collection: state.collection,
+                        targets: targets, locked: locked, outcome: outcome, playlistId: result.playlistId,
+                        minimum: outcome === "acknowledged" ? result.minimum : null,
+                        added: result.added === undefined ? state.added : result.added,
+                        skipped: result.skipped === undefined ? state.skipped : result.skipped}
+        if (result.changed || outcome === "verified" || outcome === "uncertain")
+            playlistItemsChanged(result.playlistId)
+    }
+
+    function loadPlaylist(playlistId, title) {
+        if (!ready || !accountName.length || isPlaylistDeleted(playlistId))
+            return -1
+        _playlistRequest += 1
+        _playlistLibraryId = playlistId.replace(/^VL/, "")
+        if (!playlistRemove.pending && playlistRemove.playlistId === _playlistLibraryId)
+            playlistRemove = ({})
+        if (!playlistMove.pending && playlistMove.playlistId === _playlistLibraryId)
+            playlistMove = ({})
+        playlistLibraryControls = null
+        playlistLibraryFailed = false
+        playlistEditor = null
+        _playlistLibraryChecked = false
+        playlistTitle = title
+        playlistHasMore = false
+        playlistDynamic = false
+        playlistResults.clear()
+        playlistLoaded = false
+        playlistError = ""
+        playlistBusy = true
+        py.call("felismusic.controller.load_playlist", [playlistId, _playlistRequest])
+        return _playlistRequest
+    }
+
+    function removePlaylistSong(request, videoId, setVideoId) {
+        if (!canRateSongs || request !== _playlistRequest || !playlistEditor || playlistBusy
+                || playlistRemove.pending || playlistMove.pending || playlistDelete.pending || !videoId || !setVideoId
+                || (playlistMove.outcome === "uncertain" && playlistMove.playlistId === _playlistLibraryId)
+                || (playlistRemove.outcome === "uncertain" && playlistRemove.playlistId === _playlistLibraryId))
+            return
+        var matches = playlistSnapshot().filter(function(song) { return song.setVideoId === setVideoId })
+        if (matches.length !== 1 || matches[0].playlistVideoId !== videoId)
+            return
+        _playlistRemoveRequest += 1
+        playlistRemove = {pending: true, playlistId: _playlistLibraryId, setVideoId: setVideoId}
+        py.call("felismusic.controller.remove_playlist_song", [_playlistLibraryId, videoId, setVideoId, _playlistRemoveRequest])
+    }
+
+    function finishPlaylistRemoval(result) {
+        if (result.request !== _playlistRemoveRequest || !playlistRemove.pending
+                || result.playlistId !== playlistRemove.playlistId || result.setVideoId !== playlistRemove.setVideoId)
+            return
+        playlistRemove = {playlistId: result.playlistId, outcome: result.outcome}
+        if (result.outcome !== "removed" && result.outcome !== "missing")
+            return
+        var key = "$" + result.playlistId
+        var removed = _removedPlaylistRows[key] || []
+        _removedPlaylistRows[key] = removed.concat(result.setVideoId)
+        if (queueSourceId.replace(/^VL/, "") === result.playlistId)
+            queueSourceId = ""
+        if (_playlistLibraryId === result.playlistId) {
+            for (var i = playlistResults.count - 1; i >= 0; --i) {
+                if (playlistResults.get(i).setVideoId === result.setVideoId)
+                    playlistResults.remove(i, 1)
+            }
+        }
+    }
+
+    function appendPlaylistRows(songs) {
+        var removed = _removedPlaylistRows["$" + _playlistLibraryId] || []
+        for (var i = 0; i < songs.length; ++i) {
+            if (removed.indexOf(songs[i].setVideoId) < 0)
+                playlistResults.append(songs[i])
+        }
+    }
+
+    function canMovePlaylistSong(request, index, direction) {
+        var neighbor = index + direction
+        return canRateSongs && request === _playlistRequest && !!playlistEditor && !playlistBusy && !playlistHasMore
+            && !playlistError.length
+            && !playlistRemove.pending && !playlistMove.pending && !playlistDelete.pending
+            && !(playlistMove.outcome === "uncertain" && playlistMove.playlistId === _playlistLibraryId)
+            && !(playlistRemove.outcome === "uncertain" && playlistRemove.playlistId === _playlistLibraryId)
+            && (direction === -1 || direction === 1) && index >= 0 && index < playlistResults.count
+            && neighbor >= 0 && neighbor < playlistResults.count
+            && !!playlistResults.get(index).setVideoId && !!playlistResults.get(neighbor).setVideoId
+    }
+
+    function movePlaylistSong(request, index, direction) {
+        if (!canMovePlaylistSong(request, index, direction))
+            return
+        var row = playlistResults.get(index)
+        var neighbor = playlistResults.get(index + direction)
+        _playlistMoveRequest += 1
+        playlistMove = {pending: true, playlistId: _playlistLibraryId}
+        py.call("felismusic.controller.move_playlist_song", [_playlistLibraryId,
+                {setVideoId: row.setVideoId, videoId: row.playlistVideoId},
+                {setVideoId: neighbor.setVideoId, videoId: neighbor.playlistVideoId},
+                direction, _removedPlaylistRows["$" + _playlistLibraryId] || [], _playlistMoveRequest])
+    }
+
+    function applyPlaylistOrder(order) {
+        var removed = _removedPlaylistRows["$" + _playlistLibraryId] || []
+        var visible = order.filter(function(item) { return removed.indexOf(item) < 0 })
+        if (visible.length !== playlistResults.count)
+            return false
+        var counts = {}
+        for (var i = 0; i < playlistResults.count; ++i) {
+            var key = "$" + playlistResults.get(i).setVideoId
+            counts[key] = (counts[key] || 0) + 1
+        }
+        for (var j = 0; j < visible.length; ++j) {
+            var wanted = "$" + visible[j]
+            if (!counts[wanted])
+                return false
+            counts[wanted] -= 1
+        }
+        for (var at = 0; at < visible.length; ++at) {
+            var from = at
+            while (playlistResults.get(from).setVideoId !== visible[at])
+                from += 1
+            if (from !== at)
+                playlistResults.move(from, at, 1)
+        }
+        return true
+    }
+
+    function finishPlaylistMove(result) {
+        if (result.request !== _playlistMoveRequest || !playlistMove.pending || result.playlistId !== playlistMove.playlistId)
+            return
+        playlistMove = {playlistId: result.playlistId, outcome: result.outcome}
+        if (result.outcome !== "moved")
+            return
+        if (queueSourceId.replace(/^VL/, "") === result.playlistId)
+            queueSourceId = ""
+        if (_playlistLibraryId !== result.playlistId || !applyPlaylistOrder(result.order))
+            playlistItemsChanged(result.playlistId)
+    }
+
+    function beginPlaylistEdit(request) {
+        if (!canRateSongs || request !== _playlistRequest || !playlistEditor || playlistBusy || playlistEdit.pending || playlistDelete.pending)
+            return false
+        playlistEdit = {playlistId: _playlistLibraryId, details: playlistEditor}
+        return true
+    }
+
+    function beginPlaylistDelete(request) {
+        if (!canRateSongs || request !== _playlistRequest || !playlistEditor || !playlistEditor.title
+                || playlistBusy || playlistHasMore || playlistError.length || playlistDelete.pending
+                || playlistMove.pending || playlistRemove.pending || playlistEdit.pending
+                || (playlistSave.pending && playlistSave.playlistId === _playlistLibraryId)
+                || isPlaylistDeleted(_playlistLibraryId))
+            return false
+        if (playlistDelete.playlistId !== _playlistLibraryId || playlistDelete.outcome !== "uncertain")
+            playlistDelete = {playlistId: _playlistLibraryId, title: playlistEditor.title}
+        return true
+    }
+
+    function confirmPlaylistDelete() {
+        var state = playlistDelete
+        if (!canRateSongs || !state.playlistId || state.pending || state.outcome === "deleted")
+            return
+        var recheck = state.outcome === "uncertain"
+        if (state.outcome && !recheck)
+            return
+        _playlistDeleteRequest += 1
+        playlistDelete = {playlistId: state.playlistId, title: state.title, pending: true}
+        py.call("felismusic.controller.delete_playlist", [state.playlistId, state.title, _playlistDeleteRequest, recheck])
+    }
+
+    function finishPlaylistDelete(result) {
+        var state = playlistDelete
+        if (result.request !== _playlistDeleteRequest || !state.pending || result.playlistId !== state.playlistId)
+            return
+        var target = result.playlistId
+        if (result.outcome === "deleted") {
+            _deletedPlaylists = _deletedPlaylists.concat(target)
+            _pendingCreatedPlaylists = _pendingCreatedPlaylists.filter(function(row) { return !isPlaylistDeleted(row.playlistId) })
+            delete _removedPlaylistRows["$" + target]
+            var row = libraryPlaylistRow(target)
+            if (row >= 0)
+                libraryResults.remove(row, 1)
+            for (var i = playlistSearchResults.count - 1; i >= 0; --i) {
+                if (isPlaylistDeleted(playlistSearchResults.get(i).playlistId))
+                    playlistSearchResults.remove(i, 1)
+            }
+            if (playlistSave.targets) {
+                var save = playlistSave
+                var updated = {}
+                Object.keys(save).forEach(function(key) { updated[key] = save[key] })
+                updated.targets = save.targets.filter(function(item) { return !isPlaylistDeleted(item.playlistId) })
+                playlistSave = updated
+            }
+            if (_playlistLibraryId === target) {
+                playlistEditor = null
+                playlistResults.clear()
+            }
+            if (queueSourceId.replace(/^VL/, "") === target)
+                queueSourceId = ""
+        }
+        playlistDelete = {playlistId: target, title: state.title, outcome: result.outcome}
+        if (result.outcome === "deleted")
+            playlistDeleted(target)
+    }
+
+    function savePlaylistEdit(title, description, privacy) {
+        var edit = playlistEdit
+        title = title.trim()
+        if (!canRateSongs || !edit.playlistId || edit.pending || edit.locked
+                || !title.length || /[<>]/.test(title + description)
+                || ["PRIVATE", "UNLISTED", "PUBLIC"].indexOf(privacy) < 0)
+            return
+        _playlistEditRequest += 1
+        playlistEdit = {playlistId: edit.playlistId, details: edit.details, pending: true}
+        py.call("felismusic.controller.edit_playlist", [edit.playlistId, title, description, privacy, _playlistEditRequest])
+    }
+
+    function finishPlaylistEdit(result) {
+        var edit = playlistEdit
+        if (result.request !== _playlistEditRequest || result.playlistId !== edit.playlistId || !edit.pending)
+            return
+        var saved = result.outcome === "saved"
+        if (saved) {
+            if (_playlistLibraryId === result.playlistId) {
+                playlistEditor = result.details
+                playlistTitle = result.details.title
+            }
+            var row = libraryPlaylistRow(result.playlistId)
+            if (row >= 0)
+                libraryResults.setProperty(row, "title", result.details.title)
+            _pendingCreatedPlaylists = _pendingCreatedPlaylists.map(function(item) {
+                return item.playlistId.replace(/^VL/, "") === result.playlistId
+                    ? {playlistId: item.playlistId, title: result.details.title, thumbnail: item.thumbnail}
+                    : item
+            })
+        }
+        playlistEdit = {playlistId: edit.playlistId, details: saved ? result.details : edit.details,
+                        outcome: result.outcome, locked: saved || result.outcome === "uncertain"}
+    }
+
+    function cancelBrowse(lane, request) {
+        if (sourceMatches(lane, request)) return
+        if (request !== undefined && request !== (lane === "library" ? _libraryRequest : _playlistRequest))
+            return
+        if (lane === "library") {
+            _libraryRequest += 1
+            libraryBusy = false
+        } else {
+            _playlistRequest += 1
+            playlistBusy = false
+        }
+        if (ready)
+            py.call("felismusic.controller.cancel_browse", [lane, request === undefined ? null : request])
+    }
+
+    function clearLibrary() {
+        cancelPage("catalog", _catalogRequest)
+        cancelPage("content", _contentRequest)
+        cancelBrowse("library")
+        cancelBrowse("playlist")
+        libraryResults.clear()
+        playlistResults.clear()
+        libraryLoaded = false
+        playlistLoaded = false
+        playlistHasMore = false
+        playlistDynamic = false
+        libraryError = ""
+        playlistError = ""
+        playlistTitle = ""
+    }
+
+    function loadCatalog(category) {
+        if (!ready || !accountName.length)
+            return -1
+        _catalogRequest += 1
+        py.call("felismusic.controller.load_catalog", [category, _catalogRequest])
+        return _catalogRequest
+    }
+
+    function loadContent(kind, browseId, section) {
+        if (!ready)
+            return -1
+        _contentRequest += 1
+        py.call("felismusic.controller.load_content", [kind, browseId, section, _contentRequest])
+        return _contentRequest
+    }
+
+    function cancelPage(lane, request) {
+        if (sourceMatches(lane, request)) return
+        if (request < 0)
+            return
+        if (lane === "catalog" && request === _catalogRequest)
+            _catalogRequest += 1
+        else if (lane === "content" && request === _contentRequest)
+            _contentRequest += 1
+        else
+            return
+        if (ready)
+            py.call("felismusic.controller.cancel_browse", [lane, request === undefined ? null : request])
+    }
+
+    function clearSource() {
+        _autoAdvance = false
+        replay.stop()
+        audio.stop()
+        audio.source = ""
+        if (_uri.length > 0 && ready)
+            py.call("felismusic.controller.release", [_uri])
+        _uri = ""
+    }
+
+    function search(query, playlists) {
+        if (!ready || query.trim().length === 0 || (playlists && !canRateSongs))
+            return
+        if (searchShowsPlaylists !== !!playlists) {
+            results.clear()
+            playlistSearchResults.clear()
+            searchShowsPlaylists = !!playlists
+        }
+        errorMessage = ""
+        searchBusy = true
+        hasSearched = true
+        _searchRequest += 1
+        py.call("felismusic.controller.search", [query, _searchRequest, playlists ? "playlists" : "songs"])
+    }
+
+    function playSong(song) {
+        return startQueue([song], 0, "", "")
+    }
+
+    function playlistSnapshot() {
+        var songs = []
+        for (var i = 0; i < playlistResults.count; ++i)
+            songs.push(playlistResults.get(i))
+        return songs
+    }
+
+    function playPlaylist(index, playlistId) {
+        if (!startQueue(playlistSnapshot(), index, playlistId, playlistTitle)) return false
+        bindSource("playlist", _playlistRequest, playlistHasMore, playlistDynamic)
+        return true
+    }
+
+    function playCollectionAction(action, songs, sourceId, title, mixId) {
+        if (!ready || mixBusy || !songs.some(function(song) { return song.playable }))
+            return false
+        if (action === "shuffle")
+            return shuffleCollection(songs, sourceId, title)
+        if (action === "mix")
+            return startCollectionMix(mixId, title)
+        if (action === "next" || action === "end")
+            return enqueueSongs(songs, action === "next")
+        return false
+    }
+
+    function shuffleCollection(songs, sourceId, title) {
+        var copy = Queue.snapshot(songs)
+        var indices = []
+        for (var i = 0; i < copy.length; ++i)
+            if (copy[i].playable) indices.push(i)
+        if (!indices.length)
+            return false
+        var first = indices[Math.floor(Math.random() * indices.length)]
+        return startQueue(copy, first, sourceId, title, true)
+    }
+
+    function startQueue(songs, index, sourceId, title, shuffle) {
+        var copy = Queue.snapshot(songs)
+        if (!ready || !Queue.playableAt(copy, index))
+            return false
+        releaseSource()
+        stop()
+        radioActive = false
+        shuffleEnabled = shuffle === true
+        repeatMode = 0
+        _queueSnapshot = copy
+        _playOrder = Queue.makeOrder(copy, index, shuffleEnabled)
+        rebuildQueueView()
+        queueSourceId = sourceId
+        queueTitle = title
+        playQueueIndex(index)
+        return true
+    }
+
+    function sourceMatches(lane, request) {
+        return sourceLoading && _sourceLane === lane && _sourceRequest === request
+    }
+
+    function bindSource(lane, request, more, dynamic) {
+        sourceRetryAvailable = false
+        sourceDynamic = dynamic === true
+        sourceFetching = sourceDynamic && lane === "playlist" && request === _playlistRequest && playlistBusy
+        _sourceLane = lane
+        _sourceRequest = request
+        sourceLoading = more
+        sourceMessage = ""
+        if (more) py.call("felismusic.controller.pin_browse", [lane, request, true])
+    }
+
+    function releaseSource() {
+        if (_sourceLane.length && ready) {
+            py.call("felismusic.controller.pin_browse", [_sourceLane, _sourceRequest, false])
+            // The old dynamic reader can outlive its destroyed source page.
+            // A more recent playlist view has its own independent reader.
+            if (_sourceLane === "playlist" && _sourceRequest !== _playlistRequest)
+                py.call("felismusic.controller.cancel_browse", ["playlist", _sourceRequest])
+        }
+        _sourceLane = ""
+        _sourceRequest = -1
+        sourceLoading = false
+        sourceDynamic = false
+        sourceRetryAvailable = false
+        sourceFetching = false
+        waitingForSource = false
+        sourceMessage = ""
+    }
+
+    function appendSource(lane, result) {
+        if (!sourceMatches(lane, result.request)) return
+        // Preserve occurrences, unavailable rows and source indices. This is
+        // source pagination, unlike radio's deduplicated recommendations.
+        var additions = Queue.snapshot(result.items || result.songs || [])
+        var songs = _queueSnapshot.slice(0)
+        var order = _playOrder.slice(0)
+        var view = _queueViewOrder.slice(0)
+        for (var i = 0; i < additions.length; ++i) {
+            var index = songs.length
+            songs.push(additions[i])
+            if (additions[i].playable) order.push(index)
+            view.push(index)
+        }
+        var previous = _queueSnapshot.length
+        _queueSnapshot = songs
+        _playOrder = order
+        _queueViewOrder = view
+        for (var j = previous; j < songs.length; ++j) appendQueueRow(j)
+        sourceFetching = false
+        sourceRetryAvailable = false
+        sourceMessage = ""
+        sourceLoading = result.more === true
+        if (!sourceLoading)
+            py.call("felismusic.controller.pin_browse", [lane, result.request, false])
+        if (waitingForSource) {
+            var next = Queue.step(_playOrder, queueIndex, 1, !sourceLoading && repeatMode === 1)
+            if (next >= 0 && (!queueRemovalPending || next !== queueIndex)) {
+                waitingForSource = false
+                playQueueIndex(next)
+            } else if (!sourceLoading) {
+                waitingForSource = false
+                stop()
+            }
+        }
+        syncPrefetch()
+    }
+
+    function sourceFailed(lane, result) {
+        if (!sourceMatches(lane, result.request)) return
+        sourceFetching = false
+        sourceRetryAvailable = sourceDynamic && result.retryable === true
+        if (sourceRetryAvailable) {
+            sourceMessage = qsTr("Could not load more songs. You can retry this mix without restarting it.")
+            return
+        }
+        sourceLoading = false
+        if (waitingForSource && queueRemovalPending)
+            stop()
+        waitingForSource = false
+        sourceMessage = qsTr("Only part of the list was loaded. Return to the list and Refresh to try again.")
+    }
+
+    function requestPlaylistMore(request) {
+        var bound = sourceMatches("playlist", request) && sourceDynamic
+        var visible = request === _playlistRequest && playlistDynamic && playlistHasMore
+        if ((!bound && !visible) || (bound && sourceFetching) || (visible && playlistBusy))
+            return
+        if (bound) {
+            sourceFetching = true
+            sourceRetryAvailable = false
+            sourceMessage = ""
+        }
+        if (visible) {
+            playlistBusy = true
+            playlistError = ""
+        }
+        py.call("felismusic.controller.request_more", ["playlist", request])
+    }
+
+    function maybeSourceMore() {
+        if (!sourceLoading || !sourceDynamic || sourceFetching || sourceRetryAvailable || preparing
+                || (!_autoAdvance && !waitingForSource)) return
+        if (_playOrder.length - _playOrder.indexOf(queueIndex) - 1 <= 5)
+            requestPlaylistMore(_sourceRequest)
+    }
+
+    function retryMixContinuation() {
+        if (sourceRetryAvailable && !sourceFetching) {
+            requestPlaylistMore(_sourceRequest)
+        } else if (radioActive && _radioArmed && !refillBusy && radioMessage.length > 0) {
+            _refillNextAt = 0
+            maybeRefill()
+        }
+    }
+
+    function rebuildQueueView() {
+        queueResults.clear()
+        var order = Queue.displayOrder(_queueSnapshot, _playOrder, shuffleEnabled)
+        for (var i = 0; i < order.length; ++i) {
+            var sourceIndex = order[i]
+            appendQueueRow(sourceIndex)
+        }
+        _queueViewOrder = order
+    }
+
+    function appendQueueRow(sourceIndex) {
+        var song = _queueSnapshot[sourceIndex]
+        queueResults.append({videoId: song.videoId, title: song.title, subtitle: song.subtitle,
+                             thumbnail: song.thumbnail, duration: song.duration,
+                             album: song.album, likeStatus: song.likeStatus,
+                             albumId: song.albumId, artistLinksJson: song.artistLinksJson,
+                             playable: song.playable, sourceIndex: sourceIndex})
+    }
+
+    function syncPrefetch() {
+        // During a transition Python owns the pending handoff; do not cancel it.
+        if (!ready || preparing || !hasSource || !_autoAdvance)
+            return
+        var index = repeatMode === 2 && !queueRemovalPending ? -1
+            : Queue.step(_playOrder, queueIndex, 1, repeatMode === 1 && !sourceLoading)
+        var videoId = index >= 0 && index !== queueIndex ? _queueSnapshot[index].videoId : ""
+        py.call("felismusic.controller.prefetch", [videoId])
+    }
+
+    function enqueueSong(song, next) {
+        return enqueueSongs([song], next)
+    }
+
+    function canMoveQueueItem(sourceIndex, direction) {
+        if (!canMoveQueue || (direction !== -1 && direction !== 1))
+            return false
+        var from = _queueViewOrder.indexOf(sourceIndex)
+        var to = from + direction
+        return from >= 0 && to >= 0 && to < _queueViewOrder.length
+            && (!shuffleEnabled || (Queue.playableAt(_queueSnapshot, sourceIndex)
+                && Queue.playableAt(_queueSnapshot, _queueViewOrder[to])))
+    }
+
+    function moveQueueItem(sourceIndex, direction) {
+        if (!canMoveQueueItem(sourceIndex, direction))
+            return false
+        var from = _queueViewOrder.indexOf(sourceIndex)
+        var to = from + direction
+        var neighbor = _queueViewOrder[to]
+        if (shuffleEnabled) {
+            var order = _playOrder.slice()
+            var neighborPosition = order.indexOf(neighbor)
+            order[order.indexOf(sourceIndex)] = neighbor
+            order[neighborPosition] = sourceIndex
+            _playOrder = order
+            var view = _queueViewOrder.slice()
+            view[from] = neighbor
+            view[to] = sourceIndex
+            _queueViewOrder = view
+            queueResults.move(from, to, 1)
+        } else {
+            var songs = _queueSnapshot.slice()
+            var current = songs[queueIndex]
+            songs[sourceIndex] = songs[neighbor]
+            songs[neighbor] = _queueSnapshot[sourceIndex]
+            _queueSnapshot = songs
+            queueIndex = songs.indexOf(current)
+            _playOrder = Queue.makeOrder(songs, queueIndex, false)
+            // Positions no longer map to rows of the original playlist.
+            queueSourceId = ""
+            queueResults.move(from, to, 1)
+            queueResults.setProperty(from, "sourceIndex", sourceIndex)
+            queueResults.setProperty(to, "sourceIndex", neighbor)
+        }
+        syncPrefetch()
+        return true
+    }
+
+    function canRemoveQueueItem(sourceIndex) {
+        return canMoveQueue && _queueViewOrder.indexOf(sourceIndex) >= 0
+            && (!queueRemovalPending || sourceIndex !== queueIndex)
+    }
+
+    function removeQueueItem(sourceIndex) {
+        if (!canRemoveQueueItem(sourceIndex))
+            return false
+        if (sourceIndex === queueIndex && (hasSource || _uri.length))
+            queueRemovalPending = true
+        else
+            removeQueueOccurrence(sourceIndex)
+        syncPrefetch()
+        return true
+    }
+
+    function removeQueueOccurrence(sourceIndex, selection) {
+        var removingCurrent = sourceIndex === queueIndex
+        if (selection === undefined) {
+            selection = queueIndex
+            if (removingCurrent) {
+                selection = Queue.step(_playOrder, queueIndex, 1, repeatMode === 1 && !sourceLoading)
+                if (selection < 0 || selection === sourceIndex)
+                    selection = Queue.step(_playOrder, queueIndex, -1, false)
+            }
+        }
+        function remap(index) { return index > sourceIndex ? index - 1 : index }
+        function remaining(index) { return index !== sourceIndex }
+        var row = _queueViewOrder.indexOf(sourceIndex)
+        _queueSnapshot = _queueSnapshot.slice(0, sourceIndex).concat(_queueSnapshot.slice(sourceIndex + 1))
+        _playOrder = _playOrder.filter(remaining).map(remap)
+        _queueViewOrder = _queueViewOrder.filter(remaining).map(remap)
+        queueResults.remove(row, 1)
+        for (var i = 0; i < _queueViewOrder.length; ++i) {
+            if (_queueViewOrder[i] >= sourceIndex)
+                queueResults.setProperty(i, "sourceIndex", _queueViewOrder[i])
+        }
+        queueSourceId = ""
+        queueIndex = remap(selection)
+        if (removingCurrent) {
+            queueRemovalPending = false
+            currentSong = queueIndex >= 0 ? _queueSnapshot[queueIndex] : ({})
+        }
+    }
+
+    function enqueueSongs(songs, next) {
+        if (!ready)
+            return false
+        var updated = Queue.insertSongs(_queueSnapshot, _playOrder, queueIndex,
+                                        songs, next, shuffleEnabled)
+        if (!updated)
+            return false
+        var discardFinished = queueRemovalPending && (waitingForRadio || waitingForSource)
+        cancelRefill()
+        if (mixBusy)
+            cancelMix()
+        releaseSource()
+        var wasEmpty = queueIndex < 0
+        _queueSnapshot = updated.songs
+        _playOrder = updated.order
+        queueIndex = updated.current
+        // After an edit this is a custom queue, not an index map of a playlist.
+        queueSourceId = ""
+        queueTitle = qsTr("Queue")
+        if (wasEmpty) {
+            shuffleEnabled = false
+            repeatMode = 0
+            currentSong = _queueSnapshot[queueIndex]
+        }
+        rebuildQueueView()
+        if (discardFinished)
+            removeQueueOccurrence(queueIndex)
+        syncPrefetch()
+        return true
+    }
+
+    function setShuffleEnabled(enabled) {
+        enabled = !!enabled
+        if (shuffleEnabled === enabled)
+            return
+        if (waitingForRadio && queueRemovalPending)
+            stop()
+        else
+            cancelRefill()
+        if (mixBusy)
+            cancelMix()
+        shuffleEnabled = enabled
+        _playOrder = Queue.makeOrder(_queueSnapshot, queueIndex, shuffleEnabled)
+        rebuildQueueView()
+        syncPrefetch()
+    }
+
+    function setRepeatMode(mode) {
+        if (waitingForRadio && queueRemovalPending)
+            stop()
+        else
+            cancelRefill()
+        if (mixBusy)
+            cancelMix()
+        if (mode === 0 || mode === 1 || mode === 2)
+            repeatMode = mode
+        syncPrefetch()
+    }
+
+    function playQueueIndex(index) {
+        if (!ready || !Queue.playableAt(_queueSnapshot, index))
+            return
+        if (queueRemovalPending) {
+            if (index === queueIndex)
+                return
+            removeQueueOccurrence(queueIndex, index)
+            index = queueIndex
+        }
+        waitingForSource = false
+        waitingForRadio = false
+        queueIndex = index
+        prepareSong(_queueSnapshot[index])
+    }
+
+    function next() {
+        if (canNext)
+            playQueueIndex(_nextQueueIndex)
+    }
+
+    function previous() {
+        if (hasSource && seekable && position > 3000) {
+            seek(0)
+            return
+        }
+        var index = Queue.step(_playOrder, queueIndex, -1, repeatMode === 1)
+        playQueueIndex(index >= 0 ? index : queueIndex)
+    }
+
+    function clearQueue() {
+        releaseSource()
+        stop()
+        radioActive = false
+        _queueSnapshot = []
+        _playOrder = []
+        _queueViewOrder = []
+        queueResults.clear()
+        queueIndex = -1
+        queueTitle = ""
+        queueSourceId = ""
+        currentSong = ({})
+    }
+
+    function prepareSong(song) {
+        if (!ready)
+            return
+        if (mixBusy)
+            cancelMix()
+        errorMessage = ""
+        _playRequest += 1
+        clearSource()
+        currentSong = Queue.snapshot([song])[0]
+        preparing = true
+        py.call("felismusic.controller.play", [song.videoId, _playRequest])
+    }
+
+    function stop() {
+        waitingForSource = false
+        _radioArmed = false
+        cancelRefill()
+        if (mixBusy)
+            cancelMix()
+        _autoAdvance = false
+        _playRequest += 1
+        preparing = false
+        if (ready)
+            py.call("felismusic.controller.stop", [])
+        clearSource()
+        if (queueRemovalPending)
+            removeQueueOccurrence(queueIndex)
+    }
+
+    function togglePlayback() {
+        if (waitingForRadio || waitingForSource) {
+            stop()
+            return
+        }
+        if (preparing)
+            return
+        if (playing)
+            audio.pause()
+        else if (hasSource)
+            audio.play()
+        else if (currentSong.videoId)
+            playQueueIndex(queueIndex)
+    }
+
+    function seek(milliseconds) {
+        if (audio.seekable)
+            audio.seek(Math.round(milliseconds))
+    }
+
+    function ratingFor(song) {
+        return songRatings[song.videoId] || song.likeStatus || "UNKNOWN"
+    }
+
+    function rateSong(song, rating) {
+        if (!canRateSongs || ratingAction.pending || !song.playable
+                || !/^[A-Za-z0-9_-]{11}$/.test(song.videoId || "")
+                || ["LIKE", "DISLIKE", "INDIFFERENT"].indexOf(rating) < 0)
+            return
+        _ratingRequest += 1
+        ratingAction = {videoId: song.videoId, pending: true}
+        py.call("felismusic.controller.rate_song", [song.videoId, rating, _ratingRequest])
+    }
+
+    function finishRating(result, failed) {
+        if (!ratingAction.pending || result.request !== _ratingRequest
+                || result.videoId !== ratingAction.videoId)
+            return
+        if (!failed) {
+            var updated = {}
+            Object.keys(songRatings).forEach(function(id) { updated[id] = songRatings[id] })
+            updated[result.videoId] = result.rating
+            songRatings = updated
+        }
+        ratingAction = {videoId: result.videoId, failed: failed}
+    }
+
+    function loadSongLibrary(song) {
+        if (!canRateSongs || !song.playable || songLibraryAction.writing
+                || (songLibraryAction.pending && songLibraryAction.videoId === song.videoId))
+            return
+        _songLibraryRequest += 1
+        songLibraryAction = {videoId: song.videoId, pending: true}
+        py.call("felismusic.controller.song_library", [song.videoId, song.albumId, _songLibraryRequest])
+    }
+
+    function changeSongLibrary(song) {
+        if (!canRateSongs || songLibraryAction.videoId !== song.videoId
+                || songLibraryAction.pending || typeof songLibraryAction.inLibrary !== "boolean")
+            return
+        var wanted = !songLibraryAction.inLibrary
+        _songLibraryRequest += 1
+        songLibraryAction = {videoId: song.videoId, pending: true, writing: true}
+        py.call("felismusic.controller.song_library", [song.videoId, song.albumId, _songLibraryRequest, wanted])
+    }
+
+    function finishSongLibrary(result, failed) {
+        if (result.request !== _songLibraryRequest || result.videoId !== songLibraryAction.videoId)
+            return
+        songLibraryAction = {videoId: result.videoId, inLibrary: result.inLibrary,
+                             failed: failed, unverified: failed && result.refresh}
+        if (result.refresh)
+            songLibraryRevision += 1
+    }
+
+    function changeAlbumLibrary(browseId, controls) {
+        if (!canRateSongs || albumLibraryTarget.length || !controls || !controls.playlistId
+                || typeof controls.inLibrary !== "boolean")
+            return
+        _albumLibraryRequest += 1
+        albumLibraryTarget = browseId
+        py.call("felismusic.controller.album_library",
+                [browseId, controls.playlistId, _albumLibraryRequest, !controls.inLibrary])
+    }
+
+    function finishAlbumLibrary(result, failed) {
+        if (result.request !== _albumLibraryRequest)
+            return
+        albumLibraryTarget = ""
+        albumLibraryFinished(result, failed)
+        if (result.refresh)
+            albumLibraryRevision += 1
+    }
+
+    function changePlaylistLibrary(request) {
+        var controls = playlistLibraryControls
+        if (!canRateSongs || request !== _playlistRequest || playlistLibraryTarget.length
+                || !controls || controls.playlistId !== _playlistLibraryId || typeof controls.inLibrary !== "boolean")
+            return
+        _playlistLibraryRequest += 1
+        playlistLibraryTarget = controls.playlistId
+        py.call("felismusic.controller.playlist_library",
+                [playlistLibraryTarget, _playlistLibraryRequest, !controls.inLibrary])
+    }
+
+    function finishPlaylistLibrary(result, failed) {
+        if (result.request !== _playlistLibraryRequest || result.playlistId !== playlistLibraryTarget)
+            return
+        playlistLibraryTarget = ""
+        if (_playlistLibraryId === result.playlistId) {
+            _playlistLibraryChecked = true
+            playlistLibraryControls = failed ? null : result.controls
+            playlistLibraryFailed = failed
+        }
+        if (result.refresh)
+            playlistLibraryRevision += 1
+    }
+
+    function changeArtistSubscription(browseId, controls) {
+        if (!canRateSongs || artistSubscriptionTarget || !controls || !controls.channelId
+                || typeof controls.subscribed !== "boolean")
+            return
+        _artistSubscriptionRequest += 1
+        artistSubscriptionTarget = {browseId: browseId.replace(/^MPLA/, ""), channelId: controls.channelId}
+        py.call("felismusic.controller.artist_subscription",
+                [browseId, controls.channelId, _artistSubscriptionRequest, !controls.subscribed])
+    }
+
+    function finishArtistSubscription(result, failed) {
+        if (result.request !== _artistSubscriptionRequest)
+            return
+        artistSubscriptionTarget = null
+        artistSubscriptionFinished(result, failed)
+        if (result.refresh)
+            artistSubscriptionRevision += 1
+    }
+
+    function resetSongAccountState() {
+        _ratingRequest += 1
+        ratingAction = ({})
+        songRatings = ({})
+        _songLibraryRequest += 1
+        songLibraryAction = ({})
+        _albumLibraryRequest += 1
+        albumLibraryTarget = ""
+        _playlistLibraryRequest += 1
+        playlistLibraryTarget = ""
+        playlistLibraryControls = null
+        playlistLibraryFailed = false
+        _playlistLibraryChecked = true
+        _artistSubscriptionRequest += 1
+        artistSubscriptionTarget = null
+        _playlistCreateRequest += 1
+        playlistCreation = ({})
+        _pendingCreatedPlaylists = []
+        _playlistSaveRequest += 1
+        playlistSave = ({})
+        playlistEditor = null
+        _playlistEditRequest += 1
+        playlistEdit = ({})
+        _playlistRemoveRequest += 1
+        playlistRemove = ({})
+        _removedPlaylistRows = ({})
+        _playlistMoveRequest += 1
+        playlistMove = ({})
+        _playlistDeleteRequest += 1
+        playlistDelete = ({})
+        _deletedPlaylists = []
+    }
+
+    function beginLogin() {
+        clearQueue()
+        clearLibrary()
+        _searchRequest += 1
+        searchBusy = false
+        hasSearched = false
+        results.clear()
+        playlistSearchResults.clear()
+        currentSong = ({})
+        accountBusy = true
+        resetSongAccountState()
+        errorMessage = ""
+    }
+
+    function verifyWebview() {
+        if (!ready || loginBusy)
+            return
+        loginBusy = true
+        _loginRequest += 1
+        py.call("felismusic.controller.import_webview", [_loginRequest])
+    }
+
+    function cancelLogin() {
+        _loginRequest += 1
+        loginBusy = false
+        accountBusy = false
+        if (ready)
+            py.call("felismusic.controller.cancel_login", [])
+    }
+
+    function logout() {
+        clearQueue()
+        clearLibrary()
+        _searchRequest += 1
+        searchBusy = false
+        hasSearched = false
+        results.clear()
+        playlistSearchResults.clear()
+        accountBusy = true
+        resetSongAccountState()
+        errorMessage = ""
+        py.call("felismusic.controller.logout", [])
+    }
+
+    function timestamp(milliseconds) {
+        var seconds = Math.max(0, Math.floor(milliseconds / 1000))
+        var remainder = seconds % 60
+        return Math.floor(seconds / 60) + ":" + (remainder < 10 ? "0" : "") + remainder
+    }
+
+    function trackInformation(song, sourceIndex) {
+        var info = Queue.snapshot([song])[0]
+        info.queuePosition = sourceIndex >= 0 ? _queueViewOrder.indexOf(sourceIndex) + 1 : 0
+        info.queueCount = sourceIndex >= 0 ? _queueSnapshot.length : 0
+        info.queueTitle = sourceIndex >= 0 ? queueTitle : ""
+        if (sourceIndex >= 0 && sourceIndex === queueIndex && duration > 0)
+            info.duration = timestamp(duration)
+        return info
+    }
+
+    function cancelMix() {
+        _mixRequest += 1
+        mixBusy = false
+        if (ready)
+            py.call("felismusic.controller.cancel_browse", ["mix"])
+    }
+
+    function startMix(song) {
+        var seed = Queue.snapshot([song])[0]
+        if (!ready || !seed.playable)
+            return false
+        if (waitingForRadio && queueRemovalPending)
+            stop()
+        else
+            cancelRefill()
+        _mixRequest += 1
+        _mixSeed = seed
+        mixBusy = true
+        errorMessage = ""
+        py.call("felismusic.controller.load_mix", [seed.videoId, _mixRequest])
+        return true
+    }
+
+    function startCollectionMix(playlistId, title) {
+        if (!ready || mixBusy || !/^[A-Za-z0-9_-]{1,200}$/.test(playlistId))
+            return false
+        if (waitingForRadio && queueRemovalPending)
+            stop()
+        else
+            cancelRefill()
+        _mixRequest += 1
+        _mixSeed = {title: title}
+        mixBusy = true
+        errorMessage = ""
+        py.call("felismusic.controller.load_collection_mix", [playlistId, _mixRequest])
+        return true
+    }
+
+    function applyMix(result) {
+        if (!mixBusy || result.request !== _mixRequest)
+            return
+        mixBusy = false
+        releaseSource()
+        cancelRefill()
+        var keepAudio = !result.collection && currentSong.videoId === _mixSeed.videoId && hasSource
+        var seed = keepAudio ? currentSong : _mixSeed
+        var songs = Queue.snapshot(result.collection ? result.songs : [seed].concat(result.songs))
+        if (!keepAudio)
+            stop()
+        queueRemovalPending = false
+        shuffleEnabled = false
+        repeatMode = 0
+        _queueSnapshot = songs
+        _playOrder = Queue.makeOrder(songs, 0, false)
+        queueIndex = 0
+        queueSourceId = ""
+        queueTitle = qsTr("Mix: %1").arg(seed.title || qsTr("Untitled song"))
+        currentSong = songs[0]
+        radioActive = true
+        _radioArmed = keepAudio
+        rebuildQueueView()
+        if (!keepAudio)
+            playQueueIndex(0)
+        else
+            syncPrefetch()
+    }
+
+    function cancelRefill() {
+        _refillRequest += 1
+        refillBusy = false
+        waitingForRadio = false
+        _refillNextAt = 0
+        radioMessage = ""
+        if (ready)
+            py.call("felismusic.controller.cancel_browse", ["refill"])
+    }
+
+    function maybeRefill() {
+        if (!ready || !radioActive || !_radioArmed || mixBusy || refillBusy
+                || (!hasSource && !preparing && !waitingForRadio)
+                || Date.now() < _refillNextAt)
+            return false
+        var position = _playOrder.indexOf(queueIndex)
+        if (position < 0 || _playOrder.length - position - 1 > 5)
+            return false
+        var last = _playOrder[_playOrder.length - 1]
+        if (!Queue.playableAt(_queueSnapshot, last))
+            return false
+        _refillRequest += 1
+        refillBusy = true
+        radioMessage = ""
+        py.call("felismusic.controller.refill_mix", [_queueSnapshot[last].videoId, _refillRequest])
+        return true
+    }
+
+    function refillFailed(request) {
+        if (!refillBusy || request !== _refillRequest)
+            return
+        refillBusy = false
+        _refillNextAt = Date.now() + 30000
+        radioMessage = qsTr("No new recommendations yet. Retrying in 30 seconds.")
+    }
+
+    function applyRefill(result) {
+        if (!refillBusy || result.request !== _refillRequest || !radioActive || !_radioArmed)
+            return
+        var updated = Queue.appendRadio(_queueSnapshot, _playOrder, result.songs)
+        if (!updated.added) {
+            refillFailed(result.request)
+            return
+        }
+        refillBusy = false
+        _refillNextAt = 0
+        radioMessage = ""
+        var oldView = _queueViewOrder
+        _queueSnapshot = updated.songs
+        _playOrder = updated.order
+        var view = Queue.displayOrder(_queueSnapshot, _playOrder, shuffleEnabled)
+        var samePrefix = true
+        for (var i = 0; i < oldView.length; ++i) {
+            if (oldView[i] !== view[i])
+                samePrefix = false
+        }
+        if (samePrefix) {
+            // Keep existing delegates/scroll position and any open context menu.
+            for (var j = oldView.length; j < view.length; ++j)
+                appendQueueRow(view[j])
+            _queueViewOrder = view
+        } else {
+            rebuildQueueView()
+        }
+        if (waitingForRadio) {
+            waitingForRadio = false
+            var nextIndex = Queue.step(_playOrder, queueIndex, 1, false)
+            if (nextIndex >= 0)
+                playQueueIndex(nextIndex)
+        }
+        syncPrefetch()
+    }
+
+    function handleEnd() {
+        if (!_autoAdvance || !_uri.length || audio.source.toString() !== _uri)
+            return
+        var mode = (sourceLoading && repeatMode === 1) || (queueRemovalPending && repeatMode === 2) ? 0 : repeatMode
+        var index = Queue.afterEnd(_queueSnapshot, queueIndex, _autoAdvance,
+                                  audio.source.toString(), _uri, _playOrder, mode)
+        if (queueRemovalPending && index === queueIndex)
+            index = -1
+        _autoAdvance = false
+        if (index === queueIndex && index >= 0)
+            restartCompletedSource()
+        else if (index >= 0)
+            playQueueIndex(index)
+        else if (sourceLoading) {
+            clearSource()
+            waitingForSource = true
+            maybeSourceMore()
+        } else if (radioActive && _radioArmed && (repeatMode === 0 || queueRemovalPending)) {
+            clearSource()
+            waitingForRadio = true
+            maybeRefill()
+        } else {
+            stop()
+        }
+    }
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: backend.radioActive && backend._radioArmed
+        onTriggered: backend.maybeRefill()
+    }
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: backend.sourceLoading && backend.sourceDynamic
+        onTriggered: backend.maybeSourceMore()
+    }
+
+    function restartCompletedSource() {
+        // Some Qt/GStreamer backends stay at EndOfMedia after seek(0)/play().
+        // Reopen the same retained local file on the next event-loop turn.
+        _autoAdvance = false
+        replay.request = _playRequest
+        replay.uri = _uri
+        audio.stop()
+        audio.source = ""
+        replay.restart()
+    }
+
+    function finishReplay() {
+        var request = replay.request
+        if (request !== _playRequest || !replay.uri.length || replay.uri !== _uri)
+            return
+        _autoAdvance = true
+        audio.source = replay.uri
+        if (request === _playRequest && _autoAdvance)
+            audio.play()
+    }
+
+    Timer {
+        id: replay
+        property int request: -1
+        property string uri: ""
+        interval: 0
+        onTriggered: backend.finishReplay()
+    }
+
+    Audio {
+        id: audio
+        autoPlay: false
+        onStatusChanged: {
+            if (status === Audio.EndOfMedia)
+                backend.handleEnd()
+        }
+        onError: {
+            backend.stop()
+            backend.errorMessage = qsTr("Could not play this track.")
+        }
+    }
+
+    Python {
+        id: py
+        onError: {
+            backend.accountBusy = false
+            backend.searchBusy = false
+            backend.libraryBusy = false
+            backend.playlistBusy = false
+            backend.mixBusy = false
+            backend._radioArmed = false
+            backend.refillBusy = false
+            backend.waitingForRadio = false
+            backend.catalogFailed({request: backend._catalogRequest})
+            backend.contentFailed({request: backend._contentRequest})
+            backend.preparing = false
+            backend.errorMessage = qsTr("Application connection failed. Restart FelisMusic.")
+        }
+        Component.onCompleted: {
+            setHandler("login_ready", function(result) {
+                if (result.request !== backend._loginRequest)
+                    return
+                backend.loginBusy = false
+                backend.accountBusy = false
+                backend.accountName = result.account_name
+                backend.errorMessage = ""
+                backend.loginSucceeded()
+            })
+            setHandler("login_error", function(result) {
+                if (result.request !== backend._loginRequest)
+                    return
+                backend.loginBusy = false
+                backend.loginFailed()
+            })
+            setHandler("account_ready", function(result) {
+                backend.accountBusy = false
+                backend.accountName = result.account_name
+            })
+            setHandler("account_error", function(result) {
+                backend.accountBusy = false
+                if (result.code === "NO_SAVED_SESSION") {
+                    backend.accountName = ""
+                } else if (result.code === "NO_USABLE_BROWSER_SESSION") {
+                    backend.errorMessage = qsTr("Sign in to YouTube Music using the menu.")
+                } else {
+                    backend.errorMessage = qsTr("Could not verify the account. Saved sign-in was kept.")
+                }
+            })
+            setHandler("signed_out", function(result) {
+                backend.accountBusy = false
+                backend.accountName = ""
+                backend.currentSong = ({})
+                // Exit Gecko before deleting its profile on the next launch.
+                Qt.quit()
+            })
+            setHandler("library_ready", function(result) { backend.applyLibraryPage(result) })
+            setHandler("playlist_create_ready", function(result) { backend.finishPlaylistCreation(result) })
+            setHandler("playlist_create_error", function(result) { backend.finishPlaylistCreation(result) })
+            setHandler("playlist_save_result", function(result) { backend.finishPlaylistSave(result) })
+            setHandler("playlist_edit_result", function(result) { backend.finishPlaylistEdit(result) })
+            setHandler("playlist_remove_result", function(result) { backend.finishPlaylistRemoval(result) })
+            setHandler("playlist_move_result", function(result) { backend.finishPlaylistMove(result) })
+            setHandler("playlist_delete_result", function(result) { backend.finishPlaylistDelete(result) })
+            setHandler("catalog_ready", function(result) {
+                backend.appendSource("catalog", result)
+                backend.catalogReady(result)
+            })
+            setHandler("catalog_error", function(result) {
+                backend.sourceFailed("catalog", result)
+                backend.catalogFailed(result)
+            })
+            setHandler("content_ready", function(result) {
+                backend.appendSource("content", result)
+                backend.contentReady(result)
+            })
+            setHandler("content_error", function(result) {
+                backend.sourceFailed("content", result)
+                backend.contentFailed(result)
+            })
+            setHandler("library_error", function(result) {
+                if (result.request === backend._libraryRequest) {
+                    backend.libraryBusy = false
+                    backend.libraryError = libraryResults.count > 0
+                        ? qsTr("Only part of the list was loaded. Return to the list and Refresh to try again.")
+                        : qsTr("Could not load playlists. Check the connection and sign-in.")
+                }
+            })
+            setHandler("playlist_ready", function(result) {
+                backend.appendSource("playlist", result)
+                if (result.request !== backend._playlistRequest || backend.isPlaylistDeleted(backend._playlistLibraryId))
+                    return
+                if (!backend._playlistLibraryChecked) {
+                    backend._playlistLibraryChecked = true
+                    backend.playlistLibraryControls = result.playlistLibrary || null
+                    backend.playlistEditor = result.playlistEditor || null
+                }
+                backend.appendPlaylistRows(result.songs)
+                if (result.playlistOrder && backend.applyPlaylistOrder(result.playlistOrder)
+                        && backend.queueSourceId.replace(/^VL/, "") === backend._playlistLibraryId)
+                    backend.queueSourceId = ""
+                if (result.title.length)
+                    backend.playlistTitle = result.title
+                backend.playlistError = ""
+                backend.playlistDynamic = result.dynamic === true
+                backend.playlistHasMore = result.more === true
+                backend.playlistBusy = result.more === true && !backend.playlistDynamic
+                backend.playlistLoaded = true
+            })
+            setHandler("playlist_error", function(result) {
+                backend.sourceFailed("playlist", result)
+                if (result.request === backend._playlistRequest) {
+                    backend.playlistBusy = false
+                    backend.playlistHasMore = result.retryable === true
+                    backend.playlistError = result.retryable === true
+                        ? qsTr("Could not load more songs. Retry from the queue, or use Refresh here.")
+                        : playlistResults.count > 0 ? qsTr("Only part of the list was loaded. Return to the list and Refresh to try again.")
+                        : qsTr("Could not load this playlist. Check the connection and sign-in.")
+                }
+            })
+            setHandler("search_ready", function(result) {
+                if (result.request !== backend._searchRequest)
+                    return
+                var model = backend.searchShowsPlaylists ? playlistSearchResults : results
+                var items = backend.searchShowsPlaylists ? result.playlists : result.songs
+                model.clear()
+                for (var i = 0; i < items.length; ++i) {
+                    if (!backend.searchShowsPlaylists || !backend.isPlaylistDeleted(items[i].playlistId))
+                        model.append(items[i])
+                }
+                backend.searchBusy = false
+            })
+            setHandler("song_library_ready", function(result) { backend.finishSongLibrary(result, false) })
+            setHandler("song_library_error", function(result) { backend.finishSongLibrary(result, true) })
+            setHandler("album_library_ready", function(result) { backend.finishAlbumLibrary(result, false) })
+            setHandler("album_library_error", function(result) { backend.finishAlbumLibrary(result, true) })
+            setHandler("playlist_library_ready", function(result) { backend.finishPlaylistLibrary(result, false) })
+            setHandler("playlist_library_error", function(result) { backend.finishPlaylistLibrary(result, true) })
+            setHandler("artist_subscription_ready", function(result) { backend.finishArtistSubscription(result, false) })
+            setHandler("artist_subscription_error", function(result) { backend.finishArtistSubscription(result, true) })
+            setHandler("rating_ready", function(result) { backend.finishRating(result, false) })
+            setHandler("rating_error", function(result) { backend.finishRating(result, true) })
+            setHandler("mix_ready", function(result) { backend.applyMix(result) })
+            setHandler("refill_ready", function(result) { backend.applyRefill(result) })
+            setHandler("refill_error", function(result) { backend.refillFailed(result.request) })
+            setHandler("mix_error", function(result) {
+                if (result.request !== backend._mixRequest || !backend.mixBusy)
+                    return
+                backend.mixBusy = false
+                backend.errorMessage = qsTr("Could not create the mix. Your queue was kept.")
+            })
+            setHandler("search_error", function(result) {
+                if (result.request === backend._searchRequest) {
+                    backend.searchBusy = false
+                    backend.errorMessage = qsTr("Search failed. Check the connection and sign-in.")
+                }
+            })
+            setHandler("audio_ready", function(result) {
+                if (result.request !== backend._playRequest) {
+                    py.call("felismusic.controller.release", [result.uri])
+                    return
+                }
+                backend._uri = result.uri
+                backend._autoAdvance = true
+                backend._radioArmed = backend.radioActive
+                audio.source = result.uri
+                if (result.request !== backend._playRequest)
+                    return
+                backend.preparing = false
+                audio.play()
+                backend.syncPrefetch()
+            })
+            setHandler("audio_error", function(result) {
+                if (result.request === backend._playRequest) {
+                    backend._autoAdvance = false
+                    backend._radioArmed = false
+                    backend.cancelRefill()
+                    backend.preparing = false
+                    backend.errorMessage = qsTr("Could not prepare this track. Check the connection and sign-in.")
+                }
+            })
+            addImportPath(pythonImportPath)
+            importModule("felismusic.controller", function() {
+                py.call("felismusic.controller.initialize", [], function(result) {
+                    backend.ready = result.ready
+                    if (backend.ready) {
+                        py.call("felismusic.controller.check_account", [])
+                    } else {
+                        backend.accountBusy = false
+                        backend.errorMessage = qsTr("Playback components are not installed.")
+                    }
+                })
+            })
+        }
+    }
+    Component.onDestruction: {
+        if (ready) {
+            audio.stop()
+            audio.source = ""
+            py.call_sync("felismusic.controller.shutdown", [])
+        }
+    }
+}

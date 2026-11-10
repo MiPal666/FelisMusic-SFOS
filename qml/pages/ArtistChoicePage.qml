@@ -1,0 +1,37 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+import ".."
+
+Page {
+    id: page
+    property var backend
+    property var artists: []
+    allowedOrientations: Orientation.All
+    SilicaListView {
+        id: list
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: player.top
+        model: page.artists
+        header: PageHeader { title: qsTr("Choose artist") }
+        BrowseMenu {
+            backend: page.backend
+        }
+        delegate: BackgroundItem {
+            width: list.width
+            onClicked: pageStack.replace(Qt.resolvedUrl("ContentPage.qml"), {
+                backend: page.backend, kind: "artist", browseId: modelData.id, title: modelData.name
+            })
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                anchors.verticalCenter: parent.verticalCenter
+                text: modelData.name || qsTr("Artist")
+                truncationMode: TruncationMode.Fade
+            }
+        }
+        VerticalScrollDecorator { }
+    }
+    PlaybackBar { id: player; width: parent.width; anchors.bottom: parent.bottom; backend: page.backend }
+}

@@ -1,0 +1,243 @@
+# Desktop jako reference pro Sailfish
+
+Prohlédnuto 2026-11-06 proti lokálnímu checkoutu `/home/michal/src/FelisMusic`.
+`desktop/main.py` uvádí verzi **1.0.1**. Tato mapa zachycuje nalezenou implementaci,
+nikoli příslib, že jsou všechny funkce už přeneseny do SFOS. Před dalším krokem
+ověřit příslušné funkce v aktuálním desktopovém kódu a související testy.
+
+## Kde začít
+
+Níže uvedené cesty jsou relativní k desktopovému checkoutu, pokud není výslovně
+uvedeno SFOS.
+
+| Oblast | Zdroj |
+| --- | --- |
+| Vstup, verze, Qt a jazyk | `desktop/main.py`, `desktop/felismusic_gui/i18n.py` |
+| Navigace, společné seznamy a nabídky | `desktop/Main.qml` |
+| Propojení GUI, dat, akcí a přehrávání | `desktop/felismusic_gui/backend.py`, třída `BackendBridge` |
+| Jádro fronty, audio a pomocné API funkce | `desktop/felismusic_gui/legacy_core.py` |
+| Stránkované zdroje | `desktop/felismusic_gui/paging.py` |
+| Oprava filtrovaného hledání knihovny | `desktop/felismusic_gui/search.py` |
+| Profily uživatelů a jejich obsah | `desktop/felismusic_gui/profiles.py` |
+| Knihovní ovládání alba / cizího playlistu | `desktop/felismusic_gui/album_library.py`, `playlist_library.py` |
+| Nahrané soubory a navigace jejich interpretů | `desktop/felismusic_gui/uploads.py` a příslušné větve backendu |
+| Odkazy na veřejné entity | `desktop/felismusic_gui/public_links.py` |
+| Přímé audio | `desktop/felismusic_gui/direct_audio.py` |
+| Cast | `cast_output.py`, `cast_discovery.py`, `cast_streams.py` ve stejném balíku |
+| Přihlášení a systémové ovládání | `login.py`, `mpris.py` ve stejném balíku |
+| Síťové chyby a diagnostika | `network_errors.py`, `diagnostics.py` ve stejném balíku |
+
+`PLAN.md` a `STATUS.md` obsahují historii rozhodnutí a ručních ověření. Některé
+starší odstavce jsou překonané; pro skutečné chování rozhoduje aktuální kód.
+Funkce existující pouze v `legacy_core.py` nemusí být zapojená v desktopovém GUI.
+Například CLI má ukládání/obnovu poslechu, ale v desktopovém backendu nebylo při
+tomto průchodu nalezeno její zapojení; nepovažovat ji za hotovou GUI funkci.
+
+## Navigace a zdroje
+
+`Main.qml`: `pageSelected`, `navigationContext`, `capturePlaybackContext`,
+`restoreTrackNavigation`, `selectLibrarySection`, `openUploads`.
+
+Hlavní destinace: Hledat, Knihovna, Oblíbená hudba, Historie, Mixy pro vás, Fronta.
+Knihovna rozlišuje playlisty, skladby, alba, interprety, profily, podcasty a tři
+kategorie Nahrané. Výchozí pořadí playlistů je samostatná volba YTM; jiné knihovní
+kategorie používají explicitní podporované řazení, například `recently_added`.
+Oblíbené se při vstupu obnovují, aby odpovídaly provedeným změnám hodnocení.
+
+Backend uchovává samostatné prohlížecí modely, snapshoty původu přehrávání a
+historii detailů. Důležité funkce: `setPlaybackSourceContext`,
+`restorePlayingSource`, `_make_origin`, `openTrackTarget`, `openDetailItem`,
+`backDetail`. Prohlížení jiného zdroje nemá přepsat rozehranou frontu. Návrat na
+zdroj musí respektovat původní sekci, řazení a konkrétní výskyt skladby.
+
+Testy: `test_source_marker.py`, `test_online_navigation.py`, `test_artist.py`,
+`test_upload_navigation.py`, `test_upload_album_links.py`.
+
+## Co přesně znamenají jednotlivé seznamy
+
+| Zdroj | Desktopová implementace a pravidlo |
+| --- | --- |
+| Knihovní skladby | `loadLibrarySection("songs", ...)` → `_load_upload_songs` s `LibrarySongPages`; název společného helperu neznamená, že jde o uploads. Čte `get_library_songs`. |
+| Oblíbená hudba | `loadLiked` → `PlaylistPages("LM", liked=True)`. Samostatný zdroj, není totožný s knihovními skladbami. |
+| Historie | `loadHistory` → `get_history`, normalizace přes `_track`. |
+| Mixy pro vás | `loadMixes` → `get_home`, filtr `core.is_personalized_mix_item`, identifikace přes `playlist_id_from_item`, odstranění duplicitních ID. |
+| Finální playlist | `loadPlaylistTracks` → `PlaylistPages`; pokračování přes přesný serverový token. |
+| Dynamický mix | Větev `_is_dynamic_playlist`, `WatchPages`, `_maybe_refill_dynamic_mix`; nezaměňovat s konečným playlistem. |
+| Album | `openLibraryItem` → `load_catalog_album`; zachovat `audioPlaylistId`, metadata hlavičky a explicitní ovládání knihovny. |
+| Interpret | Sekce a song scopes, `selectArtistSection`, `selectArtistSongScope`, `setArtistOrder`. `MPLAUC…` označuje přesný knihovní zdroj; jeho nahrazení `UC…` by změnilo význam na katalog. |
+| Profily | `load_library_profiles` čte serverem vydaný filtr z knihovní landing stránky; neskládat ručně parametry a nezaměnit s podcastovými kanály. |
+| Nahrané | Vlastní typy `upload_song`, `upload_album`, `upload_artist`, vlastní API a identifikátory; uchovat odlišnou navigaci a dostupné akce. |
+
+Testy: `test_library_songs.py`, `test_library_song_pages.py`,
+`test_liked_paging.py`, `test_library_artist.py`, `test_dynamic_mix.py`,
+`test_profiles.py`, `test_upload_order.py`, `test_upload_actions.py`.
+
+## Postupné načítání
+
+`paging.py`: `PlaylistPages`, `WatchPages`, `LibrarySongPages`, `UploadSongPages`,
+`LibraryArtistSongPages`. První odpověď se zachytává na mělké kopii API klienta;
+sdílený klient se nepřepisuje. Instalovaný parser zpracuje první stránku,
+pokračování pracuje s přesným tokenem. Prázdná mezistránka s pokračováním není
+konec. Opakovaný token je chyba.
+
+Backend: `_read_liked_page`, `_apply_liked_page`, `_extend_liked_queue`,
+`_read_upload_songs_page`, `_apply_upload_songs_page`, `_schedule_playlist_page`,
+`_apply_playlist_page`, `_after_stream_append`, `_active_queue_stream`.
+Revisions oddělují staré odpovědi od aktuálního zdroje a hrající fronty.
+
+Rozlišuje se loading, complete, error a čekání na další skladby. Načtený prefix
+je možné přehrát; chyba pokračování prefix ponechá a označí jej jako neúplný.
+Doplnění nesmí restartovat audio, ztratit duplicity ani obnovit přehrávání po
+Stop. Desktop odkládá operace vyžadující celou kolekci, včetně zamíchání celé
+fronty, hromadného vložení a některých úprav, dokud není seznam kompletní.
+Celkové řazení některých seznamů se použije až po dočtení.
+
+Testy: `test_paging.py`, `test_playlist_paging.py`, `test_liked_paging.py`,
+`test_library_song_pages.py`, `test_upload_paging.py`.
+
+SFOS 24 přebírá základní stránkování a vazbu na frontu. Záměrné rozdíly nynějšího
+portu: navíc stránkuje přehledy knihovny; ruční vložení skladby odpojí další
+doplňování původního zdroje; shuffle je přepínač vlastního pořadí SFOS. Není to
+úplná shoda všech desktopových streamových akcí. Alba/singly interpreta stále
+používají původní úplné čtení. Tyto rozdíly při dalších úpravách nezamlčet.
+
+## Skladba a její společná nabídka
+
+`Main.qml`: společný `trackContextMenu`, samostatné menu hodnocení a výběr
+interpreta. Backend: `enqueueFrom`, `startRadioFrom`, `trackInfoFrom`,
+`openTrackTarget`, `openUploadTrackTarget`, `publicLinkFrom`, `rateTrackFrom`,
+`prepareSongLibrary`, `changeSongLibrary`, `openPlaylistSave`.
+
+Dostupné akce podle typu/kontextu: jako další, na konec, přidat do playlistu,
+spustit mix, otevřít album/interpreta, informace, kopírovat/otevřít veřejný odkaz,
+hodnocení, přesun/odebrání ve frontě nebo vlastním playlistu a změna knihovny.
+Více interpretů má výběr skutečných ID včetně hostů; nevyrábět cíle jen ze jmen.
+Aktuální otevřený cíl se může vynechat, ostatní hostující interpret musí zůstat.
+
+Testy: `test_enqueue.py`, `test_artist.py`, `test_track_info.py`,
+`test_track_rating.py`, `test_song_library.py`, `test_public_links.py`.
+
+## Hodnocení, knihovna a odběr jsou různé operace
+
+`rateTrackFrom` / `toggleRating`: LIKE, DISLIKE, INDIFFERENT; aktualizace
+odpovídajících zobrazení a ochrana výsledku před přeskočením na jinou skladbu.
+
+`prepareSongLibrary`: samostatný autentizovaný čtecí klient a request ID pro
+otevřenou nabídku; pomalé zjišťování stavu neblokuje mix ani hlavní API práci.
+`changeSongLibrary` používá skutečné `feedbackTokens` a ověřuje stav po zápisu.
+Není to like/unlike. Odebrání z knihovny nemá odebrat skladbu z rozehrané fronty.
+
+`changeAlbumLibrary` a `changePlaylistLibrary` pracují s explicitním ovládáním
+z hlavičky API a cílovým playlist ID. U cizího playlistu jde o uložení do knihovny,
+nikoli smazání vlastní kolekce. `changeArtistSubscription` je odběr interpreta
+přes `subscribe_artist` / `unsubscribe_artists` a ověření čerstvého stavu.
+
+Testy: `test_song_library.py`, `test_album_library.py`,
+`test_playlist_library.py`, `test_artist_subscription.py`, `test_track_rating.py`.
+
+## Playlisty a zápisy
+
+Backend: `beginEmptyPlaylist`, `createEmptyPlaylist`, `openPlaylistSave`,
+`openSelectedPlaylistSave`, `openCollectionPlaylistSave`, `_save_playlist_song`,
+`openPlaylistEdit`, `savePlaylistEdit`, `moveDetailPlaylistItem`,
+`removeDetailPlaylistItem`, `removeSelectedPlaylistItems`, `openPlaylistDelete`,
+`confirmPlaylistDelete`, `recheckPlaylistDelete`, `recheckPlaylistSave`.
+
+Vytvoření dovoluje prázdný playlist i playlist se skladbami; privacy PRIVATE,
+UNLISTED, PUBLIC. Výběr cíle pro přidání filtruje vlastní upravitelné playlisty.
+Duplicity se standardně vynechávají; přidání dalšího výskytu je explicitní volba.
+Po síťově nejistém zápisu se automaticky neopakuje mutace; opakuje se ověření
+čtením. Potvrzený zápis a úspěšné následné načtení jsou samostatné stavy.
+
+Přesuny a odstranění používají **setVideoId konkrétního výskytu**, ne samotné
+videoId ani nestabilní řádkový index. Před zápisem se znovu ověřuje vlastnictví a
+obsah. Vazba `_guiPlaylistBinding` umožňuje promítnout změnu do správného výskytu
+v rozehrané frontě bez nechtěného přerušení audia. Smazání vlastního playlistu a
+odebrání cizího playlistu z knihovny jsou rozdílné akce.
+
+Testy: `test_empty_playlist.py`, `test_playlist_save.py`, `test_playlist_edit.py`,
+`test_playlist_move.py`, `test_playlist_remove.py`,
+`test_playlist_remove_selection.py`, `test_playlist_delete.py`.
+
+## Fronta, náhodné pořadí a mix
+
+| Akce | Chování / reference |
+| --- | --- |
+| Přehrát ze seznamu | `playFrom`; snapshot zdroje, konkrétní počáteční výskyt, nové přehrávání. |
+| Jako další / na konec | `_enqueue_items`; vlastní kopie vybraných položek a jejich původu, zachovat rozehrané audio. Celá kolekce čeká na dokončení načítání. |
+| Změnit rozehranou frontu | `moveQueueItem`, `removeQueueItem`; upravuje poslech, nikoli zdrojový playlist. Hrající/pozastavený výskyt může být označen k odebrání po dohrání. |
+| Zamíchat rozehranou frontu | `shuffleQueue`, `_apply_queue_shuffle`; aktuální výskyt pokračuje, ostatní se zamíchají kolem zachované identity, prefetch se přepočítá. |
+| Náhodně z kolekce | `shuffleDetail`, `startLikedPlayback("shuffle")`, `startArtistPlayback("shuffle")`; nová fronta z načtených výskytů, ne náhodně vybrané související písně. |
+| Mix skladby | `startRadioFrom`; seed je konkrétní skladba. |
+| Mix alba/playlistu | `startCollectionRadio`; seed je kolekce `RDAMPL…`; album dodává `audioPlaylistId`, nikoli MPRE browse ID ani první skladbu alba. |
+| Mix interpreta | `startArtistPlayback("radio")`; používá serverové radio ID interpreta. Nahraný interpret má samostatné `startUploadArtistMix`. |
+| Mix oblíbených | `startLikedPlayback("radio")`; používá `RDAMPLLL`. |
+| Opakování | `cycleRepeat`, jádro `cycle_repeat_mode`; off/all/one. Nová generovaná fronta resetuje repeat, změna režimu sama nespouští poslech. |
+| Doplňování rádia | `_maybe_refill_radio`, `_apply_radio_refill`, `core.unique_new_radio_tracks`; doporučení se deduplikují, běžné playlistové výskyty nikoli. |
+
+Mixy doporučení, konečné seznamy a dynamické watch continuations nejsou jedna
+datová struktura s totožnými pravidly. Nepředstírat mix celé kolekce spuštěním
+rádia první skladby. `_guiOrigin` uchovává zdroj/navigaci, `_guiManualEnqueue`
+ruční vložení, `_guiRemoveAfterPlayback` odložené odebrání konkrétního výskytu.
+
+Testy: `test_queue.py`, `test_queue_move.py`, `test_queue_remove.py`,
+`test_queue_shuffle.py`, `test_playlist_shuffle.py`, `test_collection_radio.py`,
+`test_artist_playback.py`, `test_radio_refill.py`, `test_repeat.py`,
+`test_playlist_enqueue.py`, `test_album_enqueue.py`, `test_multiselect.py`.
+
+## Hledání
+
+Backend `search(query, mode, scope)` rozlišuje katalog, knihovnu a nahrané.
+Katalog má typové filtry skladeb/videí/alb/interpretů/playlistů/profilů/podcastů/
+epizod. Knihovna podporuje all/songs/albums/artists; uploads nesmí kombinovat
+scope s filter. `search.py` opravuje serverem vybranou záložku filtrované
+knihovny na kopii klienta při zachování původního parseru a pokračování.
+
+Skutečný prázdný výsledek je prázdný seznam, není to síťová chyba. Typ výsledku
+určuje `openSearchResult`; ID nahraných alb/interpretů mohou být rozhodující i
+při chybějícím resultType. Neodvozovat všechny výsledky jako skladby.
+
+Testy: `test_search_scope.py`, `test_library_search.py`,
+`test_online_navigation.py`, `test_upload_navigation.py`.
+
+## Audio, souběh, účet a systém
+
+Backend má oddělený API executor, sériový playback executor a samostatný probe
+pro knihovní nabídku. Qt výsledky se aplikují podle generation/revision a vazby
+na konkrétní frontu/výstup; pozdní výsledek nesmí přepsat novou volbu ani Stop.
+
+Lokální audio: `core.get_local_audio_source`, přímý download přes
+`direct_audio.py`, autentizovaný yt-dlp fallback, lokální seekovatelný soubor a
+cache. `_next_prefetch_id` / `_prefetch_next_track` připravují skutečného
+následníka podle aktuálního poslechu. Není to garantované gapless přehrávání.
+
+Cast: `get_audio_stream`, `CastStreamCache`, `_prefetch_cast_stream` a ovladače
+výstupů; pracuje s URL, nikoli s lokálním audio souborem telefonu. Přepnutí,
+ztráta spojení a opožděné příkazy mají vlastní ochrany. Přenos na SFOS je budoucí
+samostatný krok, nepřenášet desktopové Qt6/GStreamer implementace bez adaptéru.
+
+Přihlášení: `LoginCandidate` ověří kandidátní credentials přes API a teprve pak
+je zveřejní. `AuthManager` v jádru řeší izolovaný browser profil. SFOS používá
+vlastní Sailfish WebView a SessionStore; zachovat význam ověření účtu, ne
+kopírovat desktopové spouštění externích prohlížečů. Úprava přihlašovací stránky
+zůstává podle Michalova rozhodnutí odložená.
+
+`mpris.py` převádí systémové Play/Pause/Stop/Next/Previous/Seek/Volume na existující
+backend a publikuje metadata. Pro mobilní systémové ovládání nejprve vyhodnotit
+tento kontrakt, pak zvolit odpovídající implementaci SFOS.
+
+Testy: `test_prefetch.py`, `test_direct_audio.py`, `test_direct_cast.py`,
+`test_cast_output.py`, `test_cast_return.py`, `test_login.py`, `test_mpris.py`.
+
+## Jak pokračovat v portu
+
+1. Vybrat malou funkční oblast a přečíst její aktuální desktopový kód a testy.
+2. Popsat chování pro telefon včetně stavů loading/empty/error a dostupnosti akcí.
+3. Převzít logiku/datové vazby; nativní navigaci a ovladače navrhnout pro Silica.
+4. Ověřit relevantní regrese a nechat Michala otestovat skutečný telefon.
+
+Funkční mezery pro další plán: Historie a Mixy pro vás; širší filtry hledání;
+hodnocení a změny knihovny/odběrů; akce celých kolekcí; vytváření a úpravy
+playlistů; přesuny/odebírání ve frontě; profily, podcasty a nahrané. Toto není
+automatická objednávka na všechny tyto změny najednou ani důvod přidat další build
+během testování 24.

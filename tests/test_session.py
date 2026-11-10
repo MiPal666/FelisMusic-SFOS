@@ -1,0 +1,228 @@
+"""Persistent login, atomic replacement, cancellation and credential scoping."""
+
+from contextlib import closing
+import http.cookiejar
+import json
+import os
+import shutil
+from pathlib import Path
+import sqlite3
+import sys
+import tempfile
+import time
+import types
+import unittest
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+from felismusic import browser_login
+from felismusic.session import SessionStore, SessionError, ImportCancelled
+from felismusic.session import default_directory, api_for
+
+
+class SessionTests(unittest.TestCase):
+    def test_default_location_matches_felis_configuration_namespace(self):
+        with patch.dict(os.environ, {"XDG_CONFIG_HOME": ""}), patch("felismusic.session.Path.home", return_value=Path("/test-home")):
+            self.assertEqual(default_directory(), Path("/test-home/.config/cz.feliscatus/felismusic/auth"))
+        with patch.dict(os.environ, {"XDG_CONFIG_HOME": "/custom-config"}):
+            self.assertEqual(default_directory(), Path("/custom-config/cz.feliscatus/felismusic/auth"))
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.home = self.root / "home"
+        self.database = self.home / browser_login.BROWSER_DATABASES[0]
+        self.database.parent.mkdir(parents=True)
+        with closing(sqlite3.connect(self.database)) as database:
+            database.execute("CREATE TABLE moz_cookies (name, value, host, path, expiry, isSecure)")
+            database.executemany("INSERT INTO moz_cookies VALUES (?, ?, ?, ?, ?, ?)", [
+                ("__Secure-3PAPISID", "synthetic-primary", "music.youtube.com", "/", int(time.time()) + 3600, 1),
+                ("SID", "synthetic-session", ".youtube.com", "/", 0, 1),
+            ])
+            database.commit()
+        self.verifier = Mock(return_value="Test account")
+        self.store = SessionStore(self.root / "auth", verifier=self.verifier)
+
+    def imported(self):
+        return self.store.import_browser(home=self.home)
+
+    def test_verified_import_is_private_even_under_permissive_umask(self):
+        previous = os.umask(0)
+        try:
+            result = self.imported()
+        finally:
+            os.umask(previous)
+        self.assertEqual(result["status"], "IMPORTED_AND_VERIFIED")
+        self.assertNotIn("cookies", result)
+        self.assertEqual(self.store.path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(self.store.directory.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(list(self.store.directory.iterdir()), [self.store.path])
+        saved = json.loads(self.store.path.read_text())
+        self.assertEqual(saved["cookies"]["__Secure-3PAPISID"]["domain"], "music.youtube.com")
+        self.assertEqual(saved["cookies"]["SID"]["expires"], 0)
+
+    def test_failed_verification_preserves_existing_session(self):
+        self.imported()
+        before = self.store.path.read_bytes()
+        self.verifier.side_effect = SessionError("OFFLINE")
+        with self.assertRaisesRegex(SessionError, "OFFLINE"):
+            self.imported()
+        self.assertEqual(self.store.path.read_bytes(), before)
+        self.assertEqual(list(self.store.directory.iterdir()), [self.store.path])
+
+    def test_failed_first_verification_saves_nothing(self):
+        self.verifier.side_effect = SessionError("OFFLINE")
+        with self.assertRaises(SessionError):
+            self.imported()
+        self.assertFalse(self.store.directory.exists())
+
+    def test_own_webview_import_uses_own_cookie_store(self):
+        own = self.home / ".cache/cz.feliscatus/felismusic/.mozilla/cookies.sqlite"
+        own.parent.mkdir(parents=True)
+        shutil.copyfile(self.database, own)
+        with closing(sqlite3.connect(own)) as database:
+            database.execute("UPDATE moz_cookies SET value = 'synthetic-webview' WHERE name = '__Secure-3PAPISID'")
+            database.commit()
+        with patch.dict(os.environ, {"XDG_CACHE_HOME": ""}):
+            self.store.import_webview(home=self.home)
+        saved = json.loads(self.store.path.read_text())
+        self.assertEqual(saved["cookies"]["__Secure-3PAPISID"]["value"], "synthetic-webview")
+
+    def test_missing_own_webview_never_falls_back_to_system_browser(self):
+        # A usable system-browser profile exists from setUp(), but it must not be used.
+        with patch.dict(os.environ, {"XDG_CACHE_HOME": ""}), patch.object(browser_login, "read_session") as reader:
+            with self.assertRaisesRegex(SessionError, "NO_USABLE_BROWSER_SESSION"):
+                self.store.import_webview(home=self.home)
+        reader.assert_not_called()
+        self.assertFalse(self.store.path.exists())
+
+    def test_cancel_callback_after_verification_blocks_publish(self):
+        cancelled = False
+        def verify(_record):
+            nonlocal cancelled
+            cancelled = True
+            return "Test account"
+        self.store._verify = verify
+        with self.assertRaises(ImportCancelled):
+            self.store.import_browser(home=self.home, cancelled=lambda: cancelled)
+        self.assertFalse(self.store.path.exists())
+
+    def test_atomic_replace_failure_preserves_previous_and_removes_temporary(self):
+        self.imported()
+        before = self.store.path.read_bytes()
+        with patch("felismusic.session.os.replace", side_effect=OSError("synthetic disk failure")):
+            with self.assertRaises(OSError):
+                self.imported()
+        self.assertEqual(self.store.path.read_bytes(), before)
+        self.assertEqual(list(self.store.directory.iterdir()), [self.store.path])
+
+    def test_new_store_loads_saved_session_without_reading_browser(self):
+        self.imported()
+        restored = SessionStore(self.store.directory, verifier=self.verifier)
+        with patch.object(browser_login, "read_session") as reader:
+            result = restored.check_saved()
+        reader.assert_not_called()
+        self.assertTrue(result["account_verified"])
+        self.assertEqual(result["status"], "SAVED_SESSION_VERIFIED")
+
+    def test_cancel_during_verification_does_not_replace_session(self):
+        self.imported()
+        before = self.store.path.read_bytes()
+        def verify(_record):
+            self.store.cancel_import()
+            return "Test account"
+        self.store._verify = verify
+        with self.assertRaises(ImportCancelled):
+            self.imported()
+        self.assertEqual(self.store.path.read_bytes(), before)
+
+    def test_logout_during_verification_cannot_resurrect_login(self):
+        self.imported()
+        def verify(_record):
+            self.store.logout()
+            return "Test account"
+        self.store._verify = verify
+        with self.assertRaises(ImportCancelled):
+            self.imported()
+        self.assertFalse(self.store.path.exists())
+
+    def test_logout_keeps_browser_and_unrelated_app_file(self):
+        self.imported()
+        browser_before = self.database.read_bytes()
+        unrelated = self.store.directory / "keep.txt"
+        unrelated.write_text("keep")
+        result = self.store.logout()
+        self.assertFalse(result["credentials_saved"])
+        self.assertFalse(self.store.path.exists())
+        self.assertEqual(self.database.read_bytes(), browser_before)
+        self.assertEqual(unrelated.read_text(), "keep")
+        self.store.logout()  # idempotent
+
+    def test_expiry_does_not_delete_saved_session(self):
+        self.imported()
+        record = json.loads(self.store.path.read_text())
+        record["cookies"]["__Secure-3PAPISID"]["expires"] = int(time.time()) - 1
+        self.store.path.write_text(json.dumps(record))
+        with self.assertRaisesRegex(SessionError, "SESSION_EXPIRED"):
+            self.store.check_saved()
+        self.assertTrue(self.store.path.exists())
+
+    def test_insecure_file_is_not_loaded(self):
+        self.imported()
+        self.store.path.chmod(0o644)
+        with self.assertRaisesRegex(SessionError, "NOT_PRIVATE"):
+            self.store.check_saved()
+
+    def test_playback_jar_keeps_scope_and_is_removed_on_error(self):
+        self.imported()
+        before = self.store.path.read_bytes()
+        helpers = types.ModuleType("ytmusicapi.helpers")
+        helpers.initialize_headers = lambda: {"user-agent": "test-user-agent"}
+        path = None
+        with patch.dict(sys.modules, {"ytmusicapi.helpers": helpers}):
+            with self.assertRaisesRegex(RuntimeError, "synthetic"):
+                with self.store.playback_credentials() as credentials:
+                    path = Path(credentials["cookie_file"])
+                    self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                    self.assertEqual(path.parent.stat().st_mode & 0o777, 0o700)
+                    self.assertEqual(credentials["auth_headers"], {"User-Agent": "test-user-agent"})
+                    jar = http.cookiejar.MozillaCookieJar(str(path))
+                    jar.load(ignore_discard=True)
+                    domains = {cookie.name: cookie.domain for cookie in jar}
+                    self.assertEqual(domains["__Secure-3PAPISID"], "music.youtube.com")
+                    self.assertEqual(domains["SID"], ".youtube.com")
+                    raise RuntimeError("synthetic error")
+        self.assertFalse(path.parent.exists())
+        self.assertEqual(self.store.path.read_bytes(), before)
+
+    def test_cancelled_library_request_closes_response_and_skips_next_page(self):
+        cancelled = False
+        response = Mock()
+        def request(*args, **kwargs):
+            nonlocal cancelled
+            cancelled = True
+            return response
+        network = Mock()
+        network.request = Mock(side_effect=request)
+        original_request = network.request
+        from contextlib import contextmanager
+        @contextmanager
+        def network_session():
+            yield network
+        requests = types.ModuleType("requests")
+        requests.Session = network_session
+        ytmusicapi = types.ModuleType("ytmusicapi")
+        ytmusicapi.YTMusic = lambda headers, requests_session: requests_session
+        with patch.dict(sys.modules, {"requests": requests, "ytmusicapi": ytmusicapi}), patch.object(browser_login, "headers_for", return_value={}), patch("felismusic.session.cookie_values", return_value={}):
+            with api_for({"authuser": 0}, cancelled=lambda: cancelled) as api:
+                with self.assertRaises(ImportCancelled):
+                    api.request("POST", "https://example.test/page1")
+                with self.assertRaises(ImportCancelled):
+                    api.request("POST", "https://example.test/page2")
+        response.close.assert_called_once()
+        original_request.assert_called_once_with("POST", "https://example.test/page1", timeout=20)
+
+
+if __name__ == "__main__":
+    unittest.main()

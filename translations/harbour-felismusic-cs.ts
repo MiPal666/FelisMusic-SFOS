@@ -1,0 +1,1113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="cs_CZ" sourcelanguage="en">
+  <context>
+    <name>Backend</name>
+    <message>
+      <source>Could not confirm playlist creation. Check your playlists before trying again.</source>
+      <translation>Vytvoření playlistu se nepodařilo potvrdit. Před dalším pokusem zkontroluj své playlisty.</translation>
+    </message>
+    <message>
+      <source>Could not start playlist creation. Check the connection and sign-in.</source>
+      <translation>Vytváření playlistu se nepodařilo spustit. Zkontroluj připojení a přihlášení.</translation>
+    </message>
+    <message>
+      <source>Untitled song</source>
+      <translation>Skladba bez názvu</translation>
+    </message>
+    <message>
+      <source>Could not play this track.</source>
+      <translation>Tuto skladbu se nepodařilo přehrát.</translation>
+    </message>
+    <message>
+      <source>Application connection failed. Restart FelisMusic.</source>
+      <translation>Spojení s aplikací selhalo. Spusť FelisMusic znovu.</translation>
+    </message>
+    <message>
+      <source>Sign in to YouTube Music using the menu.</source>
+      <translation>Přihlas se do YouTube Music přes nabídku.</translation>
+    </message>
+    <message>
+      <source>Could not verify the account. Saved sign-in was kept.</source>
+      <translation>Účet se nepodařilo ověřit. Uložené přihlášení zůstalo zachované.</translation>
+    </message>
+    <message>
+      <source>Could not load playlists. Check the connection and sign-in.</source>
+      <translation>Playlisty se nepodařilo načíst. Zkontroluj připojení a přihlášení.</translation>
+    </message>
+    <message>
+      <source>Could not load this playlist. Check the connection and sign-in.</source>
+      <translation>Playlist se nepodařilo načíst. Zkontroluj připojení a přihlášení.</translation>
+    </message>
+    <message>
+      <source>Search failed. Check the connection and sign-in.</source>
+      <translation>Hledání selhalo. Zkontroluj připojení a přihlášení.</translation>
+    </message>
+    <message>
+      <source>Could not prepare this track. Check the connection and sign-in.</source>
+      <translation>Skladbu se nepodařilo připravit. Zkontroluj připojení a přihlášení.</translation>
+    </message>
+    <message>
+      <source>Playback components are not installed.</source>
+      <translation>Součásti pro přehrávání nejsou nainstalované.</translation>
+    </message>
+    <message>
+      <source>Queue</source>
+      <translation>Fronta</translation>
+    </message>
+    <message>
+      <source>Mix: %1</source>
+      <translation>Mix: %1</translation>
+    </message>
+    <message>
+      <source>Could not create the mix. Your queue was kept.</source>
+      <translation>Mix se nepodařilo vytvořit. Původní fronta zůstala zachovaná.</translation>
+    </message>
+    <message>
+      <source>No new recommendations yet. Retrying in 30 seconds.</source>
+      <translation>Další doporučení zatím nejsou dostupná. Zkusím to znovu za 30 sekund.</translation>
+    </message>
+    <message>
+      <source>Only part of the list was loaded. Return to the list and Refresh to try again.</source>
+      <translation>Načetla se jen část seznamu. Vrať se do seznamu a zkus Obnovit.</translation>
+    </message>
+    <message>
+      <source>Could not load more songs. You can retry this mix without restarting it.</source>
+      <translation>Další skladby se nepodařilo načíst. Můžeš to zkusit znovu bez restartu mixu.</translation>
+    </message>
+    <message>
+      <source>Could not load more songs. Retry from the queue, or use Refresh here.</source>
+      <translation>Další skladby se nepodařilo načíst. Zkus pokračování znovu ve frontě, nebo zde použij Obnovit.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlaybackBar</name>
+    <message>
+      <source>Preparing audio…</source>
+      <translation>Připravuji přehrávání…</translation>
+    </message>
+    <message>
+      <source>Queue · %1 / %2</source>
+      <translation>Fronta · %1 / %2</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlaybackModes</name>
+    <message>
+      <source>Shuffle</source>
+      <translation>Náhodně</translation>
+    </message>
+    <message>
+      <source>Repeat off</source>
+      <translation>Neopakovat</translation>
+    </message>
+    <message>
+      <source>Repeat queue</source>
+      <translation>Celá fronta</translation>
+    </message>
+    <message>
+      <source>Repeat song</source>
+      <translation>Jedna skladba</translation>
+    </message>
+  </context>
+  <context>
+    <name>CoverPage</name>
+    <message>
+      <source>Search and play</source>
+      <translation>Hledej a poslouchej</translation>
+    </message>
+  </context>
+  <context>
+    <name>LibraryPage</name>
+    <message>
+      <source>New playlist…</source>
+      <translation>Nový playlist…</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>Hledat</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>Obnovit</translation>
+    </message>
+    <message>
+      <source>Playlists</source>
+      <translation>Playlisty</translation>
+    </message>
+    <message>
+      <source>No playlists in your library.</source>
+      <translation>V knihovně nejsou žádné playlisty.</translation>
+    </message>
+    <message>
+      <source>Untitled playlist</source>
+      <translation>Playlist bez názvu</translation>
+    </message>
+    <message>
+      <source>Queue</source>
+      <translation>Fronta</translation>
+    </message>
+    <message>
+      <source>%1 items loaded · Loading the rest…</source>
+      <translation>Načteno %1 položek · Zbytek se načítá…</translation>
+    </message>
+  </context>
+  <context>
+    <name>LoginPage</name>
+    <message>
+      <source>Sign in with Google. FelisMusic will return when your account is verified.</source>
+      <translation>Přihlas se u Googlu. Po ověření účtu se vrátíš do FelisMusic.</translation>
+    </message>
+    <message>
+      <source>Verifying account…</source>
+      <translation>Ověřuji účet…</translation>
+    </message>
+    <message>
+      <source>Sign in</source>
+      <translation>Přihlásit se</translation>
+    </message>
+    <message>
+      <source>Web size</source>
+      <translation>Velikost webu</translation>
+    </message>
+    <message>
+      <source>Check sign-in</source>
+      <translation>Ověřit přihlášení</translation>
+    </message>
+    <message>
+      <source>Account not verified yet. Finish sign-in or tap Check sign-in to retry.</source>
+      <translation>Účet zatím nebyl ověřen. Dokonči přihlášení nebo klepni na Ověřit přihlášení.</translation>
+    </message>
+  </context>
+  <context>
+    <name>MainPage</name>
+    <message>
+      <source>Queue</source>
+      <translation>Fronta</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>Hledat</translation>
+    </message>
+    <message>
+      <source>Sign in</source>
+      <translation>Přihlásit se</translation>
+    </message>
+    <message>
+      <source>Sign out and close</source>
+      <translation>Odhlásit se a zavřít</translation>
+    </message>
+    <message>
+      <source>Library</source>
+      <translation>Knihovna</translation>
+    </message>
+    <message>
+      <source>Checking account…</source>
+      <translation>Ověřuji účet…</translation>
+    </message>
+    <message>
+      <source>Not signed in</source>
+      <translation>Nepřihlášen</translation>
+    </message>
+    <message>
+      <source>Your library</source>
+      <translation>Tvoje knihovna</translation>
+    </message>
+    <message>
+      <source>Playlists</source>
+      <translation>Playlisty</translation>
+    </message>
+    <message>
+      <source>Sign in using the menu to open your library.</source>
+      <translation>Pro otevření knihovny se přihlas přes nabídku.</translation>
+    </message>
+    <message>
+      <source>Albums</source>
+      <translation>Alba</translation>
+    </message>
+    <message>
+      <source>Artists</source>
+      <translation>Interpreti</translation>
+    </message>
+    <message>
+      <source>Songs</source>
+      <translation>Skladby</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlaylistPage</name>
+    <message>
+      <source>Could not confirm the move. Refresh the playlist to check its order.</source>
+      <translation>Přesun se nepodařilo potvrdit. Obnov playlist a zkontroluj pořadí.</translation>
+    </message>
+    <message>
+      <source>Could not verify the playlist order. Refresh and try again.</source>
+      <translation>Nepodařilo se ověřit pořadí skladeb. Obnov playlist a zkus to znovu.</translation>
+    </message>
+    <message>
+      <source>Removing from playlist</source>
+      <translation>Odebírám z playlistu</translation>
+    </message>
+    <message>
+      <source>Could not confirm removal. Refresh the playlist to check its contents.</source>
+      <translation>Odebrání se nepodařilo potvrdit. Obnov playlist a zkontroluj jeho obsah.</translation>
+    </message>
+    <message>
+      <source>Could not verify the playlist item or its ownership.</source>
+      <translation>Nepodařilo se ověřit položku nebo vlastnictví playlistu.</translation>
+    </message>
+    <message>
+      <source>Edit playlist…</source>
+      <translation>Upravit playlist…</translation>
+    </message>
+    <message>
+      <source>The playlist was created. Use Refresh to check its contents.</source>
+      <translation>Playlist byl vytvořen. Volbou Obnovit znovu načteš jeho skladby.</translation>
+    </message>
+    <message>
+      <source>Add playlist to library</source>
+      <translation>Přidat playlist do knihovny</translation>
+    </message>
+    <message>
+      <source>Remove playlist from library</source>
+      <translation>Odebrat playlist z knihovny</translation>
+    </message>
+    <message>
+      <source>Could not verify the playlist in your library. Use Refresh to check its status.</source>
+      <translation>Stav playlistu v knihovně se nepodařilo ověřit. Zkontroluj ho volbou Obnovit.</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>Hledat</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>Obnovit</translation>
+    </message>
+    <message>
+      <source>Playlist</source>
+      <translation>Playlist</translation>
+    </message>
+    <message>
+      <source>Tap a song to play from here.</source>
+      <translation>Klepnutím na skladbu spustíš přehrávání od tohoto místa.</translation>
+    </message>
+    <message>
+      <source>This playlist is empty.</source>
+      <translation>Tento playlist je prázdný.</translation>
+    </message>
+    <message>
+      <source>Untitled song</source>
+      <translation>Skladba bez názvu</translation>
+    </message>
+    <message>
+      <source>Unavailable song</source>
+      <translation>Nedostupná skladba</translation>
+    </message>
+    <message>
+      <source>Play next</source>
+      <translation>Přehrát jako další</translation>
+    </message>
+    <message>
+      <source>Add to end of queue</source>
+      <translation>Přidat na konec fronty</translation>
+    </message>
+    <message>
+      <source>Queue</source>
+      <translation>Fronta</translation>
+    </message>
+    <message>
+      <source>%1 items loaded · Loading the rest… You can already play.</source>
+      <translation>Načteno %1 položek · Zbytek se načítá… Už můžeš přehrávat.</translation>
+    </message>
+    <message>
+      <source>This mix continues as you listen. You can also load another part here.</source>
+      <translation>Mix pokračuje během poslechu. Další část můžeš načíst i tady.</translation>
+    </message>
+    <message>
+      <source>All available songs in this mix have been loaded.</source>
+      <translation>Všechny dostupné skladby tohoto mixu jsou načtené.</translation>
+    </message>
+    <message>
+      <source>Load more songs</source>
+      <translation>Načíst další skladby</translation>
+    </message>
+    <message>
+      <source>This mix continues automatically as you listen.</source>
+      <translation>Mix automaticky pokračuje během poslechu.</translation>
+    </message>
+  </context>
+  <context>
+    <name>QueuePage</name>
+    <message>
+      <source>Will be removed after playback</source>
+      <translation>Odebere se po přehrání</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>Hledat</translation>
+    </message>
+    <message>
+      <source>Clear queue</source>
+      <translation>Vyprázdnit frontu</translation>
+    </message>
+    <message>
+      <source>Queue</source>
+      <translation>Fronta</translation>
+    </message>
+    <message>
+      <source>%1 / %2</source>
+      <translation>%1 / %2</translation>
+    </message>
+    <message>
+      <source>The queue is empty.</source>
+      <translation>Fronta je prázdná.</translation>
+    </message>
+    <message>
+      <source>Untitled song</source>
+      <translation>Skladba bez názvu</translation>
+    </message>
+    <message>
+      <source>Unavailable song</source>
+      <translation>Nedostupná skladba</translation>
+    </message>
+    <message>
+      <source>Creating mix…</source>
+      <translation>Vytvářím mix…</translation>
+    </message>
+    <message>
+      <source>Waiting for recommendations…</source>
+      <translation>Čekám na další doporučení…</translation>
+    </message>
+    <message>
+      <source>Loading more recommendations…</source>
+      <translation>Načítám další doporučení…</translation>
+    </message>
+    <message>
+      <source>Waiting for the rest of the list…</source>
+      <translation>Čekám na zbytek seznamu…</translation>
+    </message>
+    <message>
+      <source>%1 items loaded · Loading the rest…</source>
+      <translation>Načteno %1 položek · Zbytek se načítá…</translation>
+    </message>
+    <message>
+      <source>Retry loading more songs</source>
+      <translation>Zkusit načíst další skladby</translation>
+    </message>
+  </context>
+  <context>
+    <name>SearchPage</name>
+    <message>
+      <source>Search for</source>
+      <translation>Typ výsledků</translation>
+    </message>
+    <message>
+      <source>Playlists</source>
+      <translation>Playlisty</translation>
+    </message>
+    <message>
+      <source>Search playlists</source>
+      <translation>Hledat playlisty</translation>
+    </message>
+    <message>
+      <source>Playlist name</source>
+      <translation>Název playlistu</translation>
+    </message>
+    <message>
+      <source>No playlists found.</source>
+      <translation>Žádné playlisty nebyly nalezeny.</translation>
+    </message>
+    <message>
+      <source>Queue</source>
+      <translation>Fronta</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>Hledat</translation>
+    </message>
+    <message>
+      <source>Search songs</source>
+      <translation>Hledat skladby</translation>
+    </message>
+    <message>
+      <source>Song or artist</source>
+      <translation>Skladba nebo interpret</translation>
+    </message>
+    <message>
+      <source>Songs</source>
+      <translation>Skladby</translation>
+    </message>
+    <message>
+      <source>No songs found.</source>
+      <translation>Žádné skladby nebyly nalezeny.</translation>
+    </message>
+    <message>
+      <source>Play next</source>
+      <translation>Přehrát jako další</translation>
+    </message>
+    <message>
+      <source>Add to end of queue</source>
+      <translation>Přidat na konec fronty</translation>
+    </message>
+  </context>
+  <context>
+    <name>TrackActions</name>
+    <message>
+      <source>Move up in playlist</source>
+      <translation>Posunout v playlistu nahoru</translation>
+    </message>
+    <message>
+      <source>Move down in playlist</source>
+      <translation>Posunout v playlistu dolů</translation>
+    </message>
+    <message>
+      <source>Remove from playlist</source>
+      <translation>Odebrat z playlistu</translation>
+    </message>
+    <message>
+      <source>Add to playlist…</source>
+      <translation>Přidat do playlistu…</translation>
+    </message>
+    <message>
+      <source>Remove from queue</source>
+      <translation>Odebrat z fronty</translation>
+    </message>
+    <message>
+      <source>Move up in queue</source>
+      <translation>Posunout ve frontě nahoru</translation>
+    </message>
+    <message>
+      <source>Move down in queue</source>
+      <translation>Posunout ve frontě dolů</translation>
+    </message>
+    <message>
+      <source>Play next</source>
+      <translation>Přehrát jako další</translation>
+    </message>
+    <message>
+      <source>Add to end of queue</source>
+      <translation>Přidat na konec fronty</translation>
+    </message>
+    <message>
+      <source>Information</source>
+      <translation>Informace</translation>
+    </message>
+    <message>
+      <source>Start mix</source>
+      <translation>Spustit mix</translation>
+    </message>
+    <message>
+      <source>Open album</source>
+      <translation>Otevřít album</translation>
+    </message>
+    <message>
+      <source>Choose artist…</source>
+      <translation>Vybrat interpreta…</translation>
+    </message>
+    <message>
+      <source>Open artist</source>
+      <translation>Otevřít interpreta</translation>
+    </message>
+  </context>
+  <context>
+    <name>TrackInfoPage</name>
+    <message>
+      <source>Liked</source>
+      <translation>Oblíbená</translation>
+    </message>
+    <message>
+      <source>Disliked</source>
+      <translation>Neoblíbená</translation>
+    </message>
+    <message>
+      <source>Not rated</source>
+      <translation>Bez hodnocení</translation>
+    </message>
+    <message>
+      <source>Not checked</source>
+      <translation>Nezjištěno</translation>
+    </message>
+    <message>
+      <source>Queue</source>
+      <translation>Fronta</translation>
+    </message>
+    <message>
+      <source>Song information</source>
+      <translation>Informace o skladbě</translation>
+    </message>
+    <message>
+      <source>Title</source>
+      <translation>Název</translation>
+    </message>
+    <message>
+      <source>Untitled song</source>
+      <translation>Skladba bez názvu</translation>
+    </message>
+    <message>
+      <source>Artist</source>
+      <translation>Interpret</translation>
+    </message>
+    <message>
+      <source>Unknown</source>
+      <translation>Neznámé</translation>
+    </message>
+    <message>
+      <source>Album</source>
+      <translation>Album</translation>
+    </message>
+    <message>
+      <source>Duration</source>
+      <translation>Délka</translation>
+    </message>
+    <message>
+      <source>Rating</source>
+      <translation>Hodnocení</translation>
+    </message>
+    <message>
+      <source>Queue position</source>
+      <translation>Pozice ve frontě</translation>
+    </message>
+    <message>
+      <source>Queue title</source>
+      <translation>Název fronty</translation>
+    </message>
+    <message>
+      <source>Like song</source>
+      <translation>To se mi líbí</translation>
+    </message>
+    <message>
+      <source>Dislike song</source>
+      <translation>To se mi nelíbí</translation>
+    </message>
+    <message>
+      <source>Clear rating</source>
+      <translation>Zrušit hodnocení</translation>
+    </message>
+    <message>
+      <source>Saving rating…</source>
+      <translation>Ukládám hodnocení…</translation>
+    </message>
+    <message>
+      <source>Could not save the rating.</source>
+      <translation>Hodnocení se nepodařilo uložit.</translation>
+    </message>
+    <message>
+      <source>Saving library change…</source>
+      <translation>Ukládám změnu knihovny…</translation>
+    </message>
+    <message>
+      <source>Checking library…</source>
+      <translation>Zjišťuji stav v knihovně…</translation>
+    </message>
+    <message>
+      <source>Could not verify the library change.</source>
+      <translation>Změnu v knihovně se nepodařilo ověřit.</translation>
+    </message>
+    <message>
+      <source>Could not check the library.</source>
+      <translation>Stav v knihovně se nepodařilo zjistit.</translation>
+    </message>
+    <message>
+      <source>Library action is unavailable for this song.</source>
+      <translation>U této skladby nelze změnit stav v knihovně.</translation>
+    </message>
+    <message>
+      <source>Check library again</source>
+      <translation>Znovu zjistit stav</translation>
+    </message>
+    <message>
+      <source>Remove from library</source>
+      <translation>Odebrat z knihovny</translation>
+    </message>
+    <message>
+      <source>Add to library</source>
+      <translation>Přidat do knihovny</translation>
+    </message>
+  </context>
+  <context>
+    <name>CatalogPage</name>
+    <message>
+      <source>Sign in to open your library.</source>
+      <translation>Pro otevření knihovny se přihlas.</translation>
+    </message>
+    <message>
+      <source>Queue</source>
+      <translation>Fronta</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>Hledat</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>Obnovit</translation>
+    </message>
+    <message>
+      <source>Albums</source>
+      <translation>Alba</translation>
+    </message>
+    <message>
+      <source>Artists</source>
+      <translation>Interpreti</translation>
+    </message>
+    <message>
+      <source>No albums in your library.</source>
+      <translation>V knihovně nejsou žádná alba.</translation>
+    </message>
+    <message>
+      <source>No artists in your library.</source>
+      <translation>V knihovně nejsou žádní interpreti.</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>Bez názvu</translation>
+    </message>
+    <message>
+      <source>Could not load this library section. Check the connection and sign-in.</source>
+      <translation>Sekci knihovny se nepodařilo načíst. Zkontroluj připojení a přihlášení.</translation>
+    </message>
+    <message>
+      <source>Songs</source>
+      <translation>Skladby</translation>
+    </message>
+    <message>
+      <source>Liked Music</source>
+      <translation>Oblíbená hudba</translation>
+    </message>
+    <message>
+      <source>No liked songs yet.</source>
+      <translation>Zatím nejsou žádné oblíbené skladby.</translation>
+    </message>
+    <message>
+      <source>No songs in your library.</source>
+      <translation>V knihovně nejsou žádné skladby.</translation>
+    </message>
+    <message>
+      <source>%1 items loaded · Loading the rest… You can already play.</source>
+      <translation>Načteno %1 položek · Zbytek se načítá… Už můžeš přehrávat.</translation>
+    </message>
+    <message>
+      <source>%1 items loaded · Loading the rest…</source>
+      <translation>Načteno %1 položek · Zbytek se načítá…</translation>
+    </message>
+    <message>
+      <source>Only part of the list was loaded. Use Refresh to try again.</source>
+      <translation>Načetla se jen část seznamu. Zkus Obnovit.</translation>
+    </message>
+    <message>
+      <source>History</source>
+      <translation>Historie</translation>
+    </message>
+    <message>
+      <source>Mixes for you</source>
+      <translation>Mixy pro vás</translation>
+    </message>
+    <message>
+      <source>No listening history yet.</source>
+      <translation>Historie poslechu je zatím prázdná.</translation>
+    </message>
+    <message>
+      <source>No personalized mixes available.</source>
+      <translation>Žádné personalizované mixy nejsou dostupné.</translation>
+    </message>
+    <message>
+      <source>Sign in to open this list.</source>
+      <translation>Pro otevření seznamu se přihlas.</translation>
+    </message>
+    <message>
+      <source>Could not load this list. Check the connection and sign-in.</source>
+      <translation>Seznam se nepodařilo načíst. Zkontroluj připojení a přihlášení.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ContentPage</name>
+    <message>
+      <source>Subscribe</source>
+      <translation>Odebírat</translation>
+    </message>
+    <message>
+      <source>Unsubscribe</source>
+      <translation>Zrušit odběr</translation>
+    </message>
+    <message>
+      <source>Could not verify the subscription. Use Refresh to check its status.</source>
+      <translation>Odběr se nepodařilo ověřit. Zkontroluj jeho stav volbou Obnovit.</translation>
+    </message>
+    <message>
+      <source>Add album to library</source>
+      <translation>Přidat album do knihovny</translation>
+    </message>
+    <message>
+      <source>Remove album from library</source>
+      <translation>Odebrat album z knihovny</translation>
+    </message>
+    <message>
+      <source>Could not verify the album in your library. Use Refresh to check its status.</source>
+      <translation>Stav alba v knihovně se nepodařilo ověřit. Zkontroluj ho volbou Obnovit.</translation>
+    </message>
+    <message>
+      <source>In your library</source>
+      <translation>Z knihovny</translation>
+    </message>
+    <message>
+      <source>Albums</source>
+      <translation>Alba</translation>
+    </message>
+    <message>
+      <source>Singles</source>
+      <translation>Singly</translation>
+    </message>
+    <message>
+      <source>Songs</source>
+      <translation>Skladby</translation>
+    </message>
+    <message>
+      <source>Queue</source>
+      <translation>Fronta</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>Hledat</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>Obnovit</translation>
+    </message>
+    <message>
+      <source>Album</source>
+      <translation>Album</translation>
+    </message>
+    <message>
+      <source>Artist</source>
+      <translation>Interpret</translation>
+    </message>
+    <message>
+      <source>Section</source>
+      <translation>Sekce</translation>
+    </message>
+    <message>
+      <source>No items in this section.</source>
+      <translation>V této sekci nejsou žádné položky.</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>Bez názvu</translation>
+    </message>
+    <message>
+      <source>Could not load this page. Check the connection and try Refresh.</source>
+      <translation>Stránku se nepodařilo načíst. Zkontroluj připojení a zkus Obnovit.</translation>
+    </message>
+    <message>
+      <source>Section: %1</source>
+      <translation>Sekce: %1</translation>
+    </message>
+    <message>
+      <source>%1 items loaded · Loading the rest… You can already play.</source>
+      <translation>Načteno %1 položek · Zbytek se načítá… Už můžeš přehrávat.</translation>
+    </message>
+    <message>
+      <source>Only part of the list was loaded. Use Refresh to try again.</source>
+      <translation>Načetla se jen část seznamu. Zkus Obnovit.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ArtistChoicePage</name>
+    <message>
+      <source>Choose artist</source>
+      <translation>Vyber interpreta</translation>
+    </message>
+    <message>
+      <source>Queue</source>
+      <translation>Fronta</translation>
+    </message>
+    <message>
+      <source>Artist</source>
+      <translation>Interpret</translation>
+    </message>
+  </context>
+  <context>
+    <name>SectionChoicePage</name>
+    <message>
+      <source>Choose section</source>
+      <translation>Vyber sekci</translation>
+    </message>
+  </context>
+  <context>
+    <name>BrowseMenu</name>
+    <message>
+      <source>Save collection to playlist…</source>
+      <translation>Uložit do playlistu…</translation>
+    </message>
+    <message>
+      <source>Delete playlist…</source>
+      <translation>Smazat playlist…</translation>
+    </message>
+    <message>
+      <source>Go to…</source>
+      <translation>Přejít na…</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>Hledat</translation>
+    </message>
+    <message>
+      <source>Queue</source>
+      <translation>Fronta</translation>
+    </message>
+    <message>
+      <source>Account</source>
+      <translation>Účet</translation>
+    </message>
+    <message>
+      <source>Clear queue</source>
+      <translation>Vyprázdnit frontu</translation>
+    </message>
+    <message>
+      <source>Refresh</source>
+      <translation>Obnovit</translation>
+    </message>
+    <message>
+      <source>Shuffle collection</source>
+      <translation>Přehrát kolekci náhodně</translation>
+    </message>
+    <message>
+      <source>Start collection mix</source>
+      <translation>Spustit mix kolekce</translation>
+    </message>
+    <message>
+      <source>Play collection next</source>
+      <translation>Přehrát kolekci jako další</translation>
+    </message>
+    <message>
+      <source>Add collection to end of queue</source>
+      <translation>Přidat kolekci na konec fronty</translation>
+    </message>
+  </context>
+  <context>
+    <name>NavigationPage</name>
+    <message>
+      <source>Search</source>
+      <translation>Hledat</translation>
+    </message>
+    <message>
+      <source>Library</source>
+      <translation>Knihovna</translation>
+    </message>
+    <message>
+      <source>Queue</source>
+      <translation>Fronta</translation>
+    </message>
+    <message>
+      <source>Go to</source>
+      <translation>Přejít na</translation>
+    </message>
+    <message>
+      <source>Liked Music</source>
+      <translation>Oblíbená hudba</translation>
+    </message>
+    <message>
+      <source>History</source>
+      <translation>Historie</translation>
+    </message>
+    <message>
+      <source>Mixes for you</source>
+      <translation>Mixy pro vás</translation>
+    </message>
+  </context>
+  <context>
+    <name>AccountPage</name>
+    <message>
+      <source>Account</source>
+      <translation>Účet</translation>
+    </message>
+    <message>
+      <source>Checking account…</source>
+      <translation>Ověřuji účet…</translation>
+    </message>
+    <message>
+      <source>Not signed in</source>
+      <translation>Nepřihlášen</translation>
+    </message>
+    <message>
+      <source>Sign in</source>
+      <translation>Přihlásit se</translation>
+    </message>
+    <message>
+      <source>Sign out and close</source>
+      <translation>Odhlásit se a zavřít</translation>
+    </message>
+  </context>
+  <context>
+    <name>CreatePlaylistPage</name>
+    <message>
+      <source>New playlist</source>
+      <translation>Nový playlist</translation>
+    </message>
+    <message>
+      <source>Playlist name</source>
+      <translation>Název playlistu</translation>
+    </message>
+    <message>
+      <source>Visibility</source>
+      <translation>Viditelnost</translation>
+    </message>
+    <message>
+      <source>Private</source>
+      <translation>Soukromý</translation>
+    </message>
+    <message>
+      <source>Unlisted</source>
+      <translation>Neveřejný (s odkazem)</translation>
+    </message>
+    <message>
+      <source>Public</source>
+      <translation>Veřejný</translation>
+    </message>
+    <message>
+      <source>Create playlist</source>
+      <translation>Vytvořit playlist</translation>
+    </message>
+    <message>
+      <source>Use a name without &lt; or &gt;.</source>
+      <translation>Použij název bez znaků &lt; a &gt;.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SavePlaylistPage</name>
+    <message>
+      <source>All selected songs are already in the playlist.</source>
+      <translation>Všechny vybrané skladby už v playlistu jsou.</translation>
+    </message>
+    <message>
+      <source>Playlist contents verified.</source>
+      <translation>Obsah playlistu byl ověřen.</translation>
+    </message>
+    <message>
+      <source>Added: %1. Skipped duplicates: %2.</source>
+      <translation>Přidáno: %1. Vynechané duplicity: %2.</translation>
+    </message>
+    <message>
+      <source>Playlist created with the selected songs.</source>
+      <translation>Playlist byl vytvořen s vybranými skladbami.</translation>
+    </message>
+    <message>
+      <source>Add songs</source>
+      <translation>Přidat skladby</translation>
+    </message>
+    <message>
+      <source>New playlist…</source>
+      <translation>Nový playlist…</translation>
+    </message>
+    <message>
+      <source>Playlist created with the selected song.</source>
+      <translation>Playlist byl vytvořen s vybranou skladbou.</translation>
+    </message>
+    <message>
+      <source>Playlist created. Its contents could not yet be verified.</source>
+      <translation>Playlist byl vytvořen. Obsah se zatím nepodařilo ověřit.</translation>
+    </message>
+    <message>
+      <source>Add to playlist</source>
+      <translation>Přidat do playlistu</translation>
+    </message>
+    <message>
+      <source>Untitled playlist</source>
+      <translation>Playlist bez názvu</translation>
+    </message>
+    <message>
+      <source>No playlists you own.</source>
+      <translation>Nemáš žádné vlastní playlisty.</translation>
+    </message>
+    <message>
+      <source>Allow duplicates</source>
+      <translation>Povolit duplicity</translation>
+    </message>
+    <message>
+      <source>Add song</source>
+      <translation>Přidat skladbu</translation>
+    </message>
+    <message>
+      <source>Check playlist again</source>
+      <translation>Znovu ověřit playlist</translation>
+    </message>
+    <message>
+      <source>Could not load your playlists.</source>
+      <translation>Vlastní playlisty se nepodařilo načíst.</translation>
+    </message>
+    <message>
+      <source>Could not read the playlist. Try again.</source>
+      <translation>Playlist se nepodařilo načíst. Zkus to znovu.</translation>
+    </message>
+    <message>
+      <source>You can no longer edit this playlist.</source>
+      <translation>Tento playlist už nemůžeš upravovat.</translation>
+    </message>
+    <message>
+      <source>This song is already in the playlist.</source>
+      <translation>Tahle skladba už v playlistu je.</translation>
+    </message>
+    <message>
+      <source>Song added to the playlist.</source>
+      <translation>Skladba byla přidána do playlistu.</translation>
+    </message>
+    <message>
+      <source>YouTube Music accepted the addition. The playlist contents could not yet be verified.</source>
+      <translation>YouTube Music potvrdilo přidání. Obsah playlistu se zatím nepodařilo ověřit.</translation>
+    </message>
+    <message>
+      <source>Could not confirm the addition. Check the playlist before trying again.</source>
+      <translation>Přidání se nepodařilo potvrdit. Před dalším pokusem zkontroluj playlist.</translation>
+    </message>
+  </context>
+  <context>
+    <name>EditPlaylistPage</name>
+    <message><source>Edit playlist</source><translation>Upravit playlist</translation></message>
+    <message><source>Playlist name</source><translation>Název playlistu</translation></message>
+    <message><source>Description</source><translation>Popis</translation></message>
+    <message><source>Visibility</source><translation>Viditelnost</translation></message>
+    <message><source>Private</source><translation>Soukromý</translation></message>
+    <message><source>Unlisted</source><translation>Neveřejný (s odkazem)</translation></message>
+    <message><source>Public</source><translation>Veřejný</translation></message>
+    <message><source>Save changes</source><translation>Uložit změny</translation></message>
+    <message>
+      <source>Use a name and description without &lt; or &gt;.</source>
+      <translation>Použij název a popis bez znaků &lt; a &gt;.</translation>
+    </message>
+    <message>
+      <source>You can no longer edit this playlist.</source>
+      <translation>Tento playlist už nemůžeš upravovat.</translation>
+    </message>
+    <message>
+      <source>Could not read the playlist. Try again.</source>
+      <translation>Playlist se nepodařilo načíst. Zkus to znovu.</translation>
+    </message>
+    <message>
+      <source>Could not confirm the changes. Refresh the playlist before trying again.</source>
+      <translation>Změny se nepodařilo potvrdit. Před dalším pokusem obnov playlist.</translation>
+    </message>
+  </context>
+  <context>
+    <name>DeletePlaylistPage</name>
+    <message>
+      <source>Delete playlist</source>
+      <translation>Smazat playlist</translation>
+    </message>
+    <message>
+      <source>This permanently deletes the playlist from YouTube Music.</source>
+      <translation>Tímto playlist trvale smažeš z YouTube Music.</translation>
+    </message>
+    <message>
+      <source>Could not verify the name or ownership. Return to the playlist and refresh it.</source>
+      <translation>Nepodařilo se ověřit název nebo vlastnictví. Vrať se do playlistu a obnov ho.</translation>
+    </message>
+    <message>
+      <source>Deletion could not be confirmed. You can check again without repeating it.</source>
+      <translation>Smazání se nepodařilo potvrdit. Stav můžeš znovu ověřit bez dalšího mazání.</translation>
+    </message>
+    <message>
+      <source>Check again</source>
+      <translation>Ověřit znovu</translation>
+    </message>
+  </context>
+</TS>

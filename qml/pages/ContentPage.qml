@@ -1,0 +1,291 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+import ".."
+
+Page {
+    id: page
+    property var backend
+    property string kind
+    property string browseId
+    property string title: ""
+    property string section: kind === "artist" && browseId.indexOf("MPLAUC") === 0 ? "library" : "songs"
+    property int request: -1
+    property bool busy: false
+    property bool loaded: false
+    property string errorText: ""
+    property string displayTitle: title
+    property string subtitle: ""
+    property string artworkUrl: ""
+    property var selection: []
+    property string audioPlaylistId: ""
+    property var collectionControls: null
+    property bool collectionControlsUpdated: false
+    property bool collectionActionFailed: false
+    readonly property bool collectionActionPending: kind === "album"
+        ? backend.albumLibraryTarget === browseId : matchesArtistSubscription(backend.artistSubscriptionTarget)
+    readonly property bool collectionReady: kind === "album" && loaded && !busy
+        && !errorText.length && backend.ready && !backend.mixBusy
+        && selection.some(function(song) { return song.playable })
+    readonly property bool releases: section === "albums" || section === "singles"
+    readonly property var sectionKeys: browseId.indexOf("MPLAUC") === 0 ? ["library", "songs", "albums", "singles"] : ["songs", "albums", "singles"]
+    allowedOrientations: Orientation.All
+
+    function matchesArtistSubscription(target) {
+        return kind === "artist" && !!target && (target.browseId === browseId.replace(/^MPLA/, "")
+            || (!!collectionControls && collectionControls.channelId === target.channelId))
+    }
+
+    function sectionTitle(key) {
+        if (key === "library") return qsTr("In your library")
+        if (key === "albums") return qsTr("Albums")
+        if (key === "singles") return qsTr("Singles")
+        return qsTr("Songs")
+    }
+    function reload() {
+        busy = true
+        loaded = false
+        errorText = ""
+        rows.clear()
+        selection = []
+        audioPlaylistId = ""
+        collectionControls = null
+        collectionControlsUpdated = false
+        collectionActionFailed = false
+        request = backend.loadContent(kind, browseId, section)
+        if (request < 0) busy = false
+    }
+    function cancelPending() {
+        if (busy && !backend.sourceMatches("content", request)) {
+            backend.cancelPage("content", request)
+            request = -1
+            busy = false
+            loaded = false
+        }
+    }
+    ListModel { id: rows }
+    SilicaListView {
+        id: list
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: player.top
+        model: rows
+        clip: true
+        BrowseMenu {
+            backend: page.backend
+            showCollectionActions: page.kind === "album"
+            collectionReady: page.collectionReady
+            showSaveCollection: page.kind === "album" && backend.canRateSongs
+            saveCollectionEnabled: page.collectionReady && !backend.playlistSave.pending
+            collectionMixId: page.audioPlaylistId
+            libraryActionText: {
+                if (!page.collectionControls || !backend.canRateSongs)
+                    return ""
+                if (page.kind === "artist")
+                    return page.collectionControls.subscribed ? qsTr("Unsubscribe") : qsTr("Subscribe")
+                return page.collectionControls.inLibrary ? qsTr("Remove album from library") : qsTr("Add album to library")
+            }
+            libraryActionEnabled: !page.busy && (page.kind === "artist"
+                ? !backend.artistSubscriptionTarget : !backend.albumLibraryTarget.length)
+            onLibraryActionRequested: {
+                if (page.kind === "artist")
+                    backend.changeArtistSubscription(page.browseId, page.collectionControls)
+                else
+                    backend.changeAlbumLibrary(page.browseId, page.collectionControls)
+            }
+            onCollectionAction: {
+                if (action === "save") {
+                    if (page.collectionReady && backend.beginPlaylistSelection(page.selection, page.displayTitle, true))
+                        pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
+                } else if (page.collectionReady && backend.playCollectionAction(action, page.selection,
+                        "", page.displayTitle, page.audioPlaylistId))
+                    pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: backend})
+            }
+            showRefresh: true
+            refreshEnabled: !page.busy && !page.collectionActionPending
+            onRefreshRequested: page.reload()
+        }
+        header: Column {
+            width: list.width
+            spacing: Theme.paddingSmall
+            PageHeader { title: page.displayTitle || (page.kind === "album" ? qsTr("Album") : qsTr("Artist")) }
+            Image {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Theme.itemSizeLarge
+                height: page.artworkUrl.length ? width : 0
+                source: page.artworkUrl
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                text: page.subtitle
+                visible: text.length > 0
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeSmall
+                wrapMode: Text.Wrap
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                visible: page.kind === "artist"
+                enabled: backend.ready
+                text: qsTr("Section: %1").arg(page.sectionTitle(page.section)) + " ▾"
+                onClicked: {
+                    var options = []
+                    for (var i = 0; i < page.sectionKeys.length; ++i) {
+                        var key = page.sectionKeys[i]
+                        options.push({key: key, title: page.sectionTitle(key)})
+                    }
+                    var chooser = pageStack.push(Qt.resolvedUrl("SectionChoicePage.qml"), {
+                        sections: options, currentSection: page.section
+                    })
+                    chooser.sectionChosen.connect(function(key) {
+                        if (key !== page.section) {
+                            page.section = key
+                            page.reload()
+                        }
+                    })
+                }
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                visible: page.busy && rows.count > 0
+                text: qsTr("%1 items loaded · Loading the rest… You can already play.").arg(rows.count)
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+            }
+            BusyIndicator {
+                anchors.horizontalCenter: parent.horizontalCenter
+                running: page.busy || page.collectionActionPending
+                visible: running
+                size: BusyIndicatorSize.Small
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                text: page.errorText || (page.collectionActionFailed
+                    ? (page.kind === "artist" ? qsTr("Could not verify the subscription. Use Refresh to check its status.")
+                       : qsTr("Could not verify the album in your library. Use Refresh to check its status."))
+                    : backend.errorMessage)
+                visible: text.length > 0
+                color: Theme.highlightColor
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+            }
+            SectionHeader { text: page.kind === "artist" ? page.sectionTitle(page.section) : qsTr("Songs") }
+        }
+        ViewPlaceholder {
+            enabled: page.loaded && !page.busy && !page.errorText.length && rows.count === 0
+            text: qsTr("No items in this section.")
+        }
+        delegate: ListItem {
+            id: row
+            width: list.width
+            contentHeight: Theme.itemSizeMedium + Theme.paddingSmall
+            property bool isSong: model.kind === "song"
+            property var songData: ({videoId: model.videoId, title: model.title, subtitle: model.subtitle,
+                                     thumbnail: model.thumbnail, duration: model.duration, album: model.album,
+                                     albumId: model.albumId, artistLinksJson: model.artistLinksJson,
+                                     likeStatus: model.likeStatus, playable: model.playable})
+            enabled: !isSong || model.playable
+            opacity: enabled ? 1 : Theme.opacityLow
+            highlighted: down || menuOpen || (isSong && model.videoId.length > 0 && backend.currentSong.videoId === model.videoId)
+            menu: isSong ? trackMenu : null
+            Component { id: trackMenu; TrackActions { backend: page.backend; song: row.songData } }
+            onClicked: {
+                if (isSong) {
+                    if (backend.startQueue(page.selection, index, "", page.displayTitle)) {
+                        backend.bindSource("content", page.request, page.busy)
+                        pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
+                    }
+                } else {
+                    pageStack.push(Qt.resolvedUrl("ContentPage.qml"), {
+                        backend: page.backend, kind: model.kind, browseId: model.browseId, title: model.title
+                    })
+                }
+            }
+            Image {
+                id: artwork
+                x: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theme.itemSizeSmall
+                height: width
+                source: model.thumbnail
+                asynchronous: true
+                fillMode: Image.PreserveAspectCrop
+            }
+            Column {
+                anchors.left: artwork.right
+                anchors.leftMargin: Theme.paddingMedium
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                SongTitle {
+                    width: parent.width
+                    text: model.title || qsTr("Untitled")
+                    color: row.highlighted ? Theme.highlightColor : Theme.primaryColor
+                    liked: row.isSong && backend.ratingFor(row.songData) === "LIKE"
+                }
+                Label {
+                    width: parent.width
+                    text: model.subtitle + (row.isSong && model.duration ? " · " + model.duration : "")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    truncationMode: TruncationMode.Fade
+                }
+            }
+        }
+        VerticalScrollDecorator { }
+    }
+    PlaybackBar { id: player; width: parent.width; anchors.bottom: parent.bottom; backend: page.backend }
+    Connections {
+        target: backend
+        onContentReady: {
+            if (result.request !== page.request) return
+            page.selection = page.selection.concat(result.items)
+            for (var i = 0; i < result.items.length; ++i) rows.append(result.items[i])
+            page.displayTitle = result.title || page.title
+            page.artworkUrl = result.thumbnail
+            page.audioPlaylistId = result.audioPlaylistId || ""
+            if (!page.collectionControlsUpdated)
+                page.collectionControls = result.artistSubscription || result.albumLibrary || null
+            page.subtitle = result.subtitle + (result.year ? " · " + result.year : "")
+            page.loaded = true
+            page.busy = result.more === true
+        }
+        onAlbumLibraryFinished: {
+            if (page.kind !== "album" || result.browseId !== page.browseId) return
+            page.collectionControlsUpdated = true
+            page.collectionControls = failed ? null : result.controls
+            page.collectionActionFailed = failed
+        }
+        onArtistSubscriptionFinished: {
+            if (!page.matchesArtistSubscription(result)) return
+            page.collectionControlsUpdated = true
+            page.collectionControls = failed ? null : result.controls
+            page.collectionActionFailed = failed
+        }
+        onCanRateSongsChanged: {
+            if (!backend.canRateSongs) {
+                page.collectionControlsUpdated = true
+                page.collectionControls = null
+                page.collectionActionFailed = false
+            }
+        }
+        onContentFailed: {
+            if (result.request !== page.request) return
+            page.busy = false
+            page.errorText = rows.count > 0 ? qsTr("Only part of the list was loaded. Use Refresh to try again.")
+                : qsTr("Could not load this page. Check the connection and try Refresh.")
+        }
+    }
+    onStatusChanged: {
+        if (status === PageStatus.Active && !loaded && !busy && !errorText.length) reload()
+        if (status === PageStatus.Deactivating) cancelPending()
+    }
+    Component.onDestruction: cancelPending()
+}

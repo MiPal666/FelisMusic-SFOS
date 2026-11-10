@@ -1,0 +1,130 @@
+# Funkční srovnání SFOS a desktopu
+
+Stav 2026-11-09: SFOS **0.1.0-44**, desktopový checkout **1.0.1**.
+Porovnáno s aktuálním kódem obou aplikací, nikoli pouze s historickým TODO.
+Technická mapa desktopových funkcí a testů je v
+[DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
+
+Michal potvrdil postupné načítání ve 24 jako funkční na telefonu. Předchozí
+vývojové kroky průběžně potvrzoval také. Neznamená to, že každý níže popsaný
+okrajový scénář byl samostatně ověřen na skutečném zařízení. Michal potvrdil také funkčnost Historie a Mixů pro vás ve 25. Build 26 odstraňuje
+běžné tlačítko dočítání a přidává ruční retry pouze po problému; 219 offline testů
+prošlo, telefonní ověření tohoto posledního kroku zatím chybí.
+
+**Hotovo** = SFOS má použitelnou odpovídající funkci. Neznamená shodnou vnitřní
+implementaci nebo celý soubor souvisejících desktopových akcí.
+**Částečně / jinak** = základ existuje, ale zůstává konkrétní funkční rozdíl.
+**Chybí** = příslušná funkce není v aktuální SFOS aplikaci zapojena.
+
+## Poslech a fronta
+
+| Funkce desktopu | SFOS | Poznámka |
+| --- | --- | --- |
+| Lokální přehrávání, pauza, pokračování, Stop | Hotovo | Nativní QtMultimedia, Stop ponechává frontu a vybranou skladbu. |
+| Předchozí / další, přímá volba skladby ve frontě | Hotovo | Respektuje přehratelné položky a aktuální pořadí. |
+| Posun v čase | Hotovo | Seek v připraveném lokálním souboru. |
+| Přehrát seznam od vybrané skladby | Hotovo | Nová fronta ze snapshotu; další prohlížení ji nepřepíše. |
+| Repeat off / celá fronta / jedna skladba | Hotovo | Včetně opětovného otevření dohrané skladby a čekání na konec neúplného seznamu před repeat-all. |
+| Reset režimů při vytvoření nové fronty | Hotovo | Nová fronta začíná bez shuffle/repeat; přidání do existující fronty režimy zachovává. |
+| Náhodné pořadí rozehrané fronty | Částečně / jinak | SFOS má přepínač shuffle a vlastní pořadí. Desktop má akci zamíchat frontu, ponechá aktuální výskyt a nepovolí ji u neúplných zdrojů. Není to stejný ovládací kontrakt. |
+| Jednotlivá skladba jako další / na konec | Hotovo | Společná nabídka, bez přerušení právě hrajícího audia. |
+| Přidat celé album / playlist / výběr do fronty | Částečně | V 27 lze vložit celé načtené album a konečný playlist. Hromadný výběr je na desktopu. |
+| Posunout položku fronty nahoru/dolů | Implementováno v 34 | Zachovává hrající výskyt a přepočítává prefetch. V režimu shuffle SFOS upravuje náhodnou posloupnost a po vypnutí obnoví běžné pořadí. |
+| Odebrat konkrétní výskyt z fronty | Implementováno v 35 | Hrající nebo pozastavená položka se odebere po dohrání, přechodu na jinou skladbu nebo po zastavení. |
+| Vyprázdnit frontu | Hotovo | Akce v menu Fronty. |
+| Uložit frontu/výběr jako playlist | Chybí | Zápis do služby zatím SFOS nenabízí. |
+| Návrat na přesný původ skladby | Částečně / jinak | SFOS má page stack a opakované použití hlavních destinací, ale nemá plný desktopový graf původu každého výskytu po ručním vložení a míchání. Klepnutí na mobilní přehrávací lištu otevírá Frontu. |
+
+## Knihovna, hledání a prohlížení
+
+| Funkce desktopu | SFOS | Poznámka |
+| --- | --- | --- |
+| Knihovní playlisty, jejich obsah a přehrání | Hotovo | Včetně prázdných seznamů, duplicit a nedostupných řádků. |
+| Knihovní skladby | Hotovo | Samostatný autentizovaný zdroj, není zaměněn za oblíbené. |
+| Oblíbená hudba | Hotovo | Seznam a přehrání playlistu LM. |
+| Obnovování oblíbených při každém vstupu | Částečně / jinak | Desktop je obnovuje při vstupu; SFOS opětovně používá stránku a nabízí ruční Obnovit. |
+| Knihovní alba a detail alba | Hotovo | Skladby, obaly, návazná navigace a přehrání. |
+| Knihovní interpreti, skladby/alba/singly | Hotovo | Rozlišení přesného knihovního MPLAUC zdroje a veřejného katalogu. |
+| Řazení knihovny / oblíbených / interpreta | Chybí | SFOS nyní zachovává pořadí načtené z API, nemá desktopové volby řazení. |
+| Historie poslechu | Implementováno v 25 | Osobní seznam, přehrání, TrackActions, Obnovit; Michal potvrdil ve 25. |
+| Mixy pro vás | Implementováno v 25 | Domovská stránka a ID filtr jako Desktop loadMixes; obaly, obsah a přehrání, Michal potvrdil ve 25. |
+| Profily uživatelů a jejich obsah | Chybí | Odlišné od interpretů i podcastových kanálů. |
+| Podcasty a epizody | Chybí | Není samostatná SFOS sekce ani jejich typové hledání. |
+| Nahrané skladby/alba/interpreti | Chybí | Potřebují vlastní API větve, typy a navigaci. |
+| Hledat skladby v katalogu | Hotovo | SFOS nyní požaduje prvních 20 výsledků s filtrem songs. |
+| Hledat playlisty v katalogu | Implementováno v 32 | Samostatný filtr a otevření konečných playlistů. |
+| Hledat alba/interprety/videa/profily/podcasty/epizody | Chybí | Desktop umí typové filtry a otevření různých výsledků. |
+| Hledat v knihovně / nahraných | Chybí | Desktop má oddělené scopes a adaptér vybrané záložky knihovny. |
+| Obnovit, prázdný výsledek a chyba seznamu | Hotovo | Neúplně načtený seznam má zvláštní upozornění. |
+| Postupné načítání a okamžité přehrání prefixu | Hotovo | Michalem potvrzeno ve 24; zbytek se doplňuje i do rozehrané fronty. |
+| Úplná shoda všech pravidel stránkování | Částečně / jinak | SFOS stránkuje navíc přehledy knihovny; alba/singly interpreta stále čte celé. Ruční vložení skladby odpojí doplňování starého zdroje; desktop má podrobnější vazby výskytů a ochrany hromadných akcí. |
+| Dynamické mixy přes WatchPages | Částečně / jinak, implementováno v 25 | Preview, přesný cursor a automatické doplňování podle poslechu. Ve 26 běžné tlačítko odstraněno; po request chybě lze ve frontě opakovat stejný cursor ručně, desktop má automatický retry. Parser/token chyba vyžaduje Obnovit. |
+
+## Nabídky skladeb a kolekcí
+
+| Funkce desktopu | SFOS | Poznámka |
+| --- | --- | --- |
+| Společné akce skladby napříč seznamy | Hotovo | Jako další, na konec, album, interpret, Informace, Mix; zbývající desktopové akce viz níže. |
+| Otevřít album a vybrat interpreta včetně hostů | Hotovo | Podle skutečných ID; více interpretů má vlastní výběr. |
+| Informace o skladbě a obal | Hotovo | Název, interpret, album, délka, dostupné hodnocení a případná pozice/název fronty. |
+| Zjistit a měnit hodnocení | Částečně | V 28 lze v Informacích uložit LIKE, DISLIKE a INDIFFERENT. Stav vychází z načtených dat a potvrzených zápisů. Samostatné zjištění neznámého stavu zbývá. |
+| Přidat/odebrat skladbu z knihovny | Implementováno v 30 | Informace o skladbě, zápis přes feedback token a následné ověření stavu. |
+| Uložit/odebrat album nebo cizí playlist v knihovně | Implementováno | Alba od 31, cizí playlisty od 32. Stav vychází z explicitního ovládání hlavičky. |
+| Odebírat/přestat odebírat interpreta | Implementováno v 33 | Ověření podle kanálu z hlavičky interpreta a opakované čtení při zpožděné odezvě. |
+| Přidat skladbu/výběr/celou kolekci do playlistu | Částečně | Skladba, album nebo konečný playlist do vlastního playlistu. Samostatný multivýběr zatím chybí. |
+| Veřejný odkaz: kopírovat / otevřít v prohlížeči | Chybí | Desktop má validovaný generátor podle druhu a ID entity. |
+| Multivýběr a hromadné akce | Chybí | Na telefonu bude potřeba vlastní způsob výběru, nikoli kopie Ctrl+klik. |
+| Vytvořit prázdný playlist / playlist se skladbami | Částečně | Prázdný playlist, jedna skladba a od 44 celé album nebo konečný playlist. |
+| Upravit název/popisek/viditelnost vlastního playlistu | Implementováno v 40 | Formulář vychází z načteného detailu. Před zápisem se ověří vlastnictví. |
+| Přesunout/odebrat výskyty ve vlastním playlistu | Částečně | Od 41 odebrání jednoho výskytu, od 42 přesun o jednu pozici. SFOS uchovává rozehranou frontu jako samostatnou kopii. |
+| Smazat vlastní playlist | Implementováno v 43 | Samostatné potvrzení a možnost ověřit nejednoznačnou odpověď bez dalšího zápisu. |
+| Souhrnná hlavička kolekce | Částečně | Základní titul, obal a část metadat existují; chybí úplný desktopový souhrn autor/rok/celkový počet/délka podle stavu načtení a jednotné akce celé kolekce. |
+
+## Mixy a doporučení
+
+| Funkce desktopu | SFOS | Poznámka |
+| --- | --- | --- |
+| Mix z jedné skladby | Hotovo | Seed zůstane první; při stejném hrajícím seedu se zachová audio a pozice. |
+| Automatické doplňování rádia | Hotovo | Dedup nových doporučení, čekání na konci, retry a ochrana po Stop/nové volbě. |
+| Mix celého alba / playlistu | Hotovo v 27 | Používá ID celé kolekce, stejně jako desktop. |
+| Mix interpreta | Chybí | Samostatné serverové radio ID interpreta. |
+| Mix oblíbených | Chybí | Desktop používá RDAMPLLL. |
+| Spustit náhodně celé album/playlist/interpreta/oblíbené | Částečně | V 27 je samostatná akce pro album a konečný playlist. Interpret a oblíbené zbývají. |
+| Mix nahraného interpreta | Chybí | Součást budoucí podpory Nahraných. |
+
+## Audio, účet a prostředí
+
+| Funkce desktopu | SFOS | Poznámka |
+| --- | --- | --- |
+| Přímé stažení audia + autentizovaný yt-dlp fallback | Hotovo | SFOS přehrává připravený lokální soubor, nejde o postupný streaming audia. |
+| Přednačtení bezprostředně další skladby | Hotovo s omezeným poslechovým ověřením | Implementace a regrese existují; Michal neuměl přínos spolehlivě rozpoznat při poslechu, bude jej sledovat v provozu. Gapless není garantované. |
+| Dlouhodobější desktopová audio cache | Částečně / jinak | SFOS vlastní aktuální a jednu přednačítanou přípravu, nepotřebné soubory uklízí; neprohlašovat stejný cache kontrakt jako desktop. |
+| Přihlášení, ověření účtu, zachování přihlášení a odhlášení | Hotovo jinou platformní cestou | SFOS má vlastní WebView a SessionStore. Způsob zobrazení přihlašovací stránky zůstává odložený. |
+| Nativní mobilní navigace a kompaktní přehrávač | Hotovo | Přejít na…, Účet, verze včetně RPM release, page stack, spodní přehrávač. |
+| Ovládání z minimalizované aplikace | Hotovo v rozsahu SFOS coveru | Cover nabízí Play/Pause a Stop; nejde o plné systémové MPRIS. |
+| Systémové MPRIS / ovládání z Bluetooth | Chybí vlastní integrace | Přímé chování headsetových tlačítek nelze odvodit z funkčního audia nebo coveru. |
+| Chromecast a skupiny, přepínání výstupů | Chybí | Desktop má samostatnou discovery, ovladače a ochrany ztráty spojení. |
+| Hlasitost/mute z aplikace | Chybí | SFOS dosud spoléhá na systémovou hlasitost; není to desktopový ovladač hlasitosti výstupu. |
+| Čeština a anglický fallback podle prostředí | Hotovo v rozsahu SFOS UI | SFOS má český katalog, angličtina je zdrojový text; desktop má vlastní širší překladové katalogy. |
+
+Obnova uložené fronty po restartu se zde nepočítá jako mezera vůči hotovému
+desktopovému GUI: příslušné legacy CLI funkce nebyly při referenčním průchodu
+nalezeny zapojené do desktopového backendu. Totéž platí pro jiné funkce pouze
+zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
+
+## Doporučené pořadí dalších bloků
+
+1. Ověřit podmíněné retry z buildu 26; Historie a Mixy pro vás z 25 jsou Michalem funkčně přijaté.
+2. Akce celých kolekcí: Náhodně, Mix, jako další / na konec. Přitom sjednotit
+   význam shuffle a omezení neúplných seznamů podle desktopu.
+3. Hodnocení a změny knihovny/odběrů; navazují přímo na již hotové nabídky.
+4. Přesuny a odebírání ve frontě, potom vytváření a úpravy playlistů se správnou
+   identitou jednotlivých výskytů a ověřováním zápisů.
+5. Širší hledání, řazení, profily, podcasty a Nahrané podle zvolených priorit.
+6. Systémové ovládání a Cast vyhodnotit samostatně; rozsah závisí na mobilní
+   platformě a testech skutečných výstupů.
+
+Je to návrh návaznosti, nikoli zahájení těchto změn. Procento hotovosti není
+uvedeno: běžný poslech je daleko, zatímco správa knihovny a playlistů tvoří velký
+samostatný celek. Pro každou další implementaci použít aktuální desktopový kód a
+jeho testy uvedené v referenční mapě.

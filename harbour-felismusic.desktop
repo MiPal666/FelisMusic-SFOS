@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FelisMusic
+Exec=harbour-felismusic
+Icon=harbour-felismusic
+X-Nemo-Application-Type=silica-qt5
+
+[X-Sailjail]
+OrganizationName=cz.feliscatus
+ApplicationName=felismusic
+Permissions=Internet;Audio;WebView

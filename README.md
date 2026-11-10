@@ -1,0 +1,757 @@
+# FelisMusic for Sailfish OS
+
+Desktop behavior and its source/test locations are mapped in
+[DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md). Consult the current Desktop
+implementation before adding the corresponding Sailfish feature; project
+instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
+Current feature coverage and remaining differences are listed in
+[DESKTOP_PARITY.md](DESKTOP_PARITY.md).
+
+Native Silica port of FelisMusic Desktop. The earlier 0.1.0-2 prototype passed
+phone tests for search, audible local playback, pause/resume, seek, cover actions,
+locked-screen playback, cancellation and cleanup on exit. Google sign-in in an
+independent sandboxed Sailfish WebView also passed, including persistent cookies
+and account/library verification by the native Python API.
+
+Development build **0.1.0-4** combines those pieces. It requests
+`Internet;Audio;WebView` in Sailjail, uses its own sign-in WebView, and bundles
+Python dependencies and Linux ARM64 Deno inside the RPM. The SDK build and combined phone test passed: after tapping Check sign-in, the
+verified account returned automatically to the native UI, remained signed in
+after a complete app restart, and search, audible playback, pause and Stop worked
+in Sailjail. Logout/profile reset also passed: after logout and restart the native UI was
+signed out and Google required fresh authentication. Automatic periodic sign-in
+detection, phone restart, and forced yt-dlp/Deno fallback still need validation.
+
+Build **0.1.0-5** adjusts the login WebView to the display density,
+starts at 150% and offers 100/125/150% sizes. It keeps the existing user agent
+and explicitly uses mobile mode. Michal confirmed that 150% is comfortable to read, fresh sign-in completed
+successfully, and audible playback works after sign-in.
+
+Build **0.1.0-6** adds **Library** to the pull-down menu
+for signed-in accounts, with the full playlist list and native playlist contents.
+A compact bar on both pages provides pause/resume and Stop. Unavailable rows remain visible and disabled. Refresh,
+empty playlists and separate load errors are supported. Michal confirmed the SDK build, playlist list, sampled track order,
+audible playback, pause, Stop, seek and opening different playlists on the phone.
+
+Build **0.1.0-7** adds a playback queue. Tapping a playlist song takes a
+snapshot of the playlist and starts at that row, continuing in order after each
+track. Next/Previous skip unavailable rows; after three seconds Previous restarts
+the current track, otherwise it selects the preceding track. With repeat off, the queue does not
+wrap at the end. A search result creates a single-song queue.
+
+Selecting a playlist/search song opens the queue automatically in build 9.
+Tap the title in the compact bar (or **Queue** in the home/search menu) to reopen it. The current row is highlighted by position, including duplicate songs.
+Transport buttons and seek stay visible at the bottom. Stop retains the queue
+and selected song; **Clear queue** stops playback and removes the queue. Browsing
+or refreshing other playlists leaves it intact. A playback error stops rather
+than automatically advancing through the list. Cover pause and Stop are retained.
+The SDK build and phone test passed: opening the queue, Next/Previous, automatic
+continuation after a track ends, and Stop were confirmed by Michal. No gapless
+playback or prefetch is promised. Queue persistence and editing are pending.
+
+Build **0.1.0-8** adds **Shuffle** and three repeat modes (off → queue →
+song → off) on the search player and queue page. Shuffle keeps the current song
+and creates one fixed permutation of all playable positions; duplicates remain
+distinct. The queue shows that planned order, with unavailable rows at the end.
+Previous retraces it. Disabling shuffle restores playlist order without stopping
+the song. Repeat queue cycles through the existing order; it does not reshuffle
+each cycle. Repeat song was intended to replay the downloaded local file; manual Next ignores repeat-song mode and selects the next row if any.
+Modes remain selected when starting/clearing queues in this app session and reset
+to off on app restart. Stop and errors still suppress automatic playback. This
+build passed SDK compilation and phone checks for shuffle, repeat queue,
+repeat off and Stop. Repeat song failed on the phone: the queue stayed on the
+right song but playback did not restart.
+
+Build **0.1.0-9** makes the library the home page, with a visible **Playlists**
+section. **Search** opens a separate results page from the pull-down menu on the
+home, playlists, playlist and queue pages. A compact playback bar remains on
+browsing pages. Selecting a song in a playlist or search automatically opens the
+queue; the back gesture returns to the source page. Queue rows now show artwork
+with a music-icon fallback, keeping the current position highlighted.
+
+Repeat of a completed song now clears and reopens the same retained local URI
+on the next event-loop turn instead of seeking inside EndOfMedia. No resolver or
+download runs for this replay. Stop, errors and track changes cancel pending
+replays. Offline tests cover reopening and cancellation; actual repeat playback
+and navigation passed Michal's SDK build and all five requested phone checks,
+including repeat-song and Stop; the navigation feels more intuitive.
+
+Login behavior is unchanged. The desktop launch command opens
+`https://music.youtube.com/library` in an isolated external browser profile;
+SFOS currently opens `https://music.youtube.com/` in its own WebView. Neither
+implementation defines a custom Google sign-in form. Revisiting that entry
+point is deferred.
+
+Build **0.1.0-10** moves the account name into the top header with Library as
+its subtitle, removing the separate account row and redundant section heading.
+The pull-down menu shows a noninteractive **FelisMusic 0.1.0-10** label.
+The displayed version comes from RPM version-release via qmake and Qt's
+applicationVersion; builds outside RPM default to `development` unless supplied
+with `FELISMUSIC_VERSION`. QML syntax and host version-macro compilation passed;
+SDK compilation and phone layout confirmation for build 10 are pending.
+
+Build **0.1.0-11** follows the clarified header layout: a small account name
+on the left and the standard **Library** title on the right, on one line.
+Long account names fade within the available space without overlapping the title.
+The pull-down still shows the full RPM build version. Michal confirmed the
+remaining build-10 changes and subsequently confirmed installed build 11 and
+its corrected header as working. No build log was provided for build 11.
+
+Build **0.1.0-12** adds **Play next** and **Add to end of queue** to a
+press-and-hold menu on search and playlist songs. A short tap retains the existing
+play/replace behavior. Enqueuing keeps the browsing page open, does not interrupt
+playing/paused/preparing audio and does not resume playback after Stop. With an
+empty queue it selects the added song, waiting for Play. Existing shuffle order
+is retained; Play next inserts directly after the current position and append
+adds at the end of the play order. Duplicate tracks remain distinct. Repeated
+Play next choices put the latest selection immediately after the current song.
+Editing changes the queue title to **Queue** because it is now a custom list.
+All 87 offline tests, QML syntax and Czech translation coverage checks passed;
+SDK build and all five requested phone checks for the new context menus/actions
+passed, as confirmed by Michal.
+
+Build **0.1.0-13** adds **Queue** to the pull-down menus of the playlist list
+and playlist detail, matching home and search. It is enabled for a nonempty
+queue, including after Stop. QML syntax checks passed; SDK build and phone validation of
+this small navigation change passed, as confirmed by Michal.
+
+Build **0.1.0-14** adds a shared song context menu to search, playlist and
+queue rows, including **Information** and **Start mix**. Information opens a
+native page with artwork and available title, artists, album, duration and
+rating metadata. Queue entries include a snapshot of their displayed position
+and queue title. Missing metadata is labelled unknown/not checked; rating is
+read-only at this stage.
+
+Mix uses the desktop radio request (`get_watch_playlist`, seed video ID,
+`limit=100`, `radio=True`), keeps the selected seed first and filters unavailable
+and duplicate recommendations. Existing playback continues while loading;
+failure keeps the queue. When the seed is already loaded, its playback/pause
+state and position are retained. Otherwise the seed starts after success.
+A successful mix disables shuffle and repeat. Stop, manual queue/track/mode
+changes, leaving the queue while loading, logout and newer requests invalidate
+pending mix results.
+
+This build loads **one radio block**; automatic radio refill is still pending.
+At the end it stops unless repeat is enabled. This is not yet the desktop's
+continuously replenished radio. All 98 offline tests, QML syntax and Czech
+translation coverage checks passed. SDK compilation, actual YTM mix responses,
+shared context menus and the information page still need phone validation.
+
+Build **0.1.0-15** fixes missing mix artwork reported during the build-14
+phone test (the other tested functions passed). The bundled watch/radio parser
+returns `thumbnail`, whereas search/library commonly use `thumbnails`. Track
+normalization now accepts both keys and URL/list/dictionary forms, matching the
+desktop handling. The existing queue and information page receive the artwork
+without additional API requests. All 100 tests passed, including radio artwork
+through normalization, queue rows and information snapshots. The SDK build
+passed and Michal confirmed mix artwork in both the queue and Information
+on the phone.
+
+Build **0.1.0-16** adds continuous radio refill. With at most five playable
+positions remaining, one background request uses the last planned song as the
+next seed. New, unique playable recommendations are appended without resetting
+playback, pause, shuffle history or the visible queue's existing rows. Artwork
+and other metadata are retained. If the last song finishes before refill returns,
+the player waits and starts the first new track on success. Repeat-song/queue
+still take precedence over waiting.
+
+Failures or blocks with no new IDs preserve the queue and retry after 30 seconds.
+The queue displays loading/waiting/retry messages. Stop cancels pending refill
+and automatic waiting; the pause control while waiting also cancels it. A stale
+reply cannot restart playback. Manual Play re-arms radio after Stop. Normal
+track transitions leave refill running; manual queue edits, new mixes and mode
+changes invalidate its previous result. Browsing away does not stop continuous
+radio. A new normal playback queue or Clear queue leaves radio mode.
+
+All 112 tests, QML syntax and Czech translation checks passed. SDK compilation
+and actual radio-refill behavior on the phone remain to be verified.
+
+Build **0.1.0-17** prefetches the next playable song's complete audio file
+while the current song is loaded, including while paused. It follows the actual
+shuffle/repeat queue order and updates its target after queue edits and radio
+refill. Only one next-track slot is retained. Repeat-song and a single-track
+repeat queue reuse the current local file without speculative downloading.
+
+Foreground and prefetch use identical direct-first preparation with the existing
+yt-dlp/Deno fallback and scoped credentials. Play takes ownership of a completed
+prefetch or waits for its already-running download instead of downloading it
+twice. A failed prefetch stays silent and foreground playback can retry normally.
+Changing targets cancels/deletes the old speculative file; Stop, logout, account
+import and shutdown cancel pending work. Late cancelled results are deleted and
+cannot start playback. Normal track changes preserve the radio metadata refill.
+
+All 128 tests and QML syntax checks passed. Michal reported build-16 refill as
+working; SDK compilation and faster transitions for build 17 need phone checks.
+This prefetches one complete next song; initial playback/arbitrary jumps may
+still wait for download. It does not promise gapless playback or streaming.
+
+Build **0.1.0-18** adds **Albums** and **Artists** to the library, with full
+personal lists and native content pages. Albums preserve track order and inherit
+missing artwork/album/artist context. Artist sections show Songs, Albums and
+Singles; library artist IDs additionally default to **In your library** using
+the exact MPLA shelf. Public song/album pointers load full lists, not just preview
+rows. Browse pages own their models so nested navigation preserves earlier pages.
+Pending reads cancel on departure; a late older result cannot replace a new page.
+
+Song menus now include **Open album** and **Open artist**, or **Choose artist…**
+for multiple valid artist IDs. Links are retained through search, playlists,
+radio and queue snapshots. Invalid/missing IDs do not produce menu actions.
+The same song actions (queue insertion, Information, Mix) work on new song lists.
+Browsing keeps current playback intact. Whole-album/artist mix/shuffle, library
+editing, subscriptions and uploads remain future actions.
+
+All 147 tests, QML syntax and Czech translation checks passed. SDK build and
+phone verification of these pages remain pending. Michal tested installed build
+17 but could not confirm a consistent prefetch improvement (gaps vary); this will
+be observed during normal use and is not marked as a verified speedup.
+
+Build **0.1.0-19** outlines/tints the artist section selector and adds a down
+arrow, plus spacing between Open album and Open artist. New playback queues
+reset shuffle and repeat to off. Enqueuing into an existing queue preserves its
+modes; an empty queue starts with modes off. Skipping within a queue is unchanged.
+
+The displayed version now comes from a generated qmake header included by C++,
+so incremental builds must recompile it when RPM version-release changes. The
+previous Makefile had version 18 but the retained binary still contained version
+10. A real host incremental qmake/make regression checks consecutive versions
+without touching the C++ source. All 151 tests and QML syntax checks passed;
+SDK build and phone confirmation of these adjustments are pending.
+
+Successful RPM build logs no longer need to be sent; report build failures and
+phone-test results. The album section in build 18 was confirmed working, with
+these usability and mode/version issues identified during testing.
+
+Build **0.1.0-20** replaces the inline artist section menu with a native
+button and a dedicated section picker page. The standard PageHeader reserves
+space for the display cutout, so section choices appear below it. The current
+section is highlighted; selection returns to the artist and Back leaves the
+section unchanged. Michal confirmed the other build-19 changes, but reported
+that its inline selector could open upward under the JP2026 cutout. QML syntax,
+translation coverage and installation-list checks passed; SDK/phone verification
+of the new picker remains pending.
+
+Build **0.1.0-21** adds a shared browse pull-down with **Go to…**, **Search**
+and **Queue**, followed by each page's own actions. The new navigation page lists
+the currently implemented main destinations: Search, Library and Queue. Future
+Liked Music, History and personalized Mixes will be added with working content.
+Library remains the start page; sign-in and short section selection stay separate.
+
+Main navigation and the compact player's Queue link reuse an existing matching
+page instead of stacking copies, keeping that page's state and removing pages
+above it. A newly opened destination replaces the navigation picker, so Back
+returns to the source instead of the picker. Starting playback from a list still
+opens its queue as before, preserving Back to that selected source. No changes
+to playback, prefetch or radio refill are included. All 157 tests, QML syntax
+and Czech translation coverage passed; SDK/phone navigation tests are pending.
+
+Build **0.1.0-22** adjusts the shared menu order. From the top: version,
+Account, any page-specific actions, Search, Go to… . Go to is therefore always
+closest to the content. The redundant direct Queue menu item is removed;
+Queue remains in Go to and the compact player. Explicit refresh/clear options
+keep page actions above Search/Go to on every browse page.
+
+Account opens a reusable native page with account status/name and the existing
+Sign in or Sign out and close flow, according to sign-in state. Opening Account
+does not change authentication or playback. WebView success returns to Account.
+All 158 tests, QML syntax and translation coverage passed; SDK/phone checks for
+menu ordering and account flows are pending.
+
+Build **0.1.0-23** adds **Songs** to Library and **Liked Music** to Go to… .
+Saved library songs and the liked playlist are separate authenticated sources,
+loaded with `limit=None`. Their native lists retain order, duplicates, artwork,
+metadata/navigation IDs and unavailable rows. Missing rating on a liked-playlist
+row defaults to LIKE based on membership; no rating writes are performed.
+
+A tap starts a queue at the selected song. Hold offers the shared track actions,
+including queue insertion, Information, album/artist navigation and Mix. Refresh,
+empty states and safe errors are supported. Browsing leaves current playback
+intact. Liked Music has a reusable navigation destination preserving its page
+state; it is blocked without an available signed-in account.
+
+This build includes the previously requested removal of duplicate direct Search
+from the pull-down: Search is now only in Go to… . All 166 tests, QML syntax
+and Czech translation coverage passed. Michal confirmed build 23 works on the
+phone. History and personalized Mixes for you remain planned.
+
+Build **0.1.0-24** ports Desktop's incremental list reads. Playlists, Liked
+Music, saved songs, artist song shelves (library and public catalogue), and
+library playlist/album/artist overviews publish their first server page
+immediately. Subsequent pages append in the background, with a loaded-item count
+and a visible loading message. Already loaded songs are playable and retain
+artwork, navigation IDs, duplicates and unavailable occurrences.
+
+Starting playback from a partial song list binds its remaining pages to that
+queue. The reader survives navigation and another browse request. New batches
+append without restarting audio, changing position or rebuilding existing queue
+rows. At the end of the prefix playback waits for the next playable occurrence;
+repeat-all waits for completion before wrapping. Stop prevents late auto-resume;
+a new queue, mix or manual queue insertion detaches the old source. A failed
+continuation keeps the prefix and explicitly reports an incomplete list; Refresh
+restarts the read. Album detail is a single API response; artist album/single
+release shelves still use the existing complete read.
+
+190 offline tests, QML syntax and Czech translation coverage passed. Michal
+confirmed incremental loading in build 24 works on the phone. This is a
+functional acceptance, not a claim that every edge case below was device-tested.
+
+Build **0.1.0-25** adds **History** and **Mixes for you** to Go to… . Both
+require the personal session and reuse their own navigation pages. History keeps
+API order, repeated listening occurrences, unavailable rows and metadata, with
+the existing track actions and playback from the selected row. Refresh rereads
+the source; empty lists and safe errors have separate states.
+
+Personalized mixes use Desktop's `get_home(limit=20)` and RDTMAK ID family,
+independent of translated headings or titles. Opening a mix uses Desktop's
+WatchPages continuation adapter with `shuffle=False`, retaining the generated
+order. All RD playlist IDs (including VL-prefixed IDs) take this path, while
+finite playlists retain their existing browse pagination.
+
+A dynamic mix reads one playable preview, then waits. Playback requests another
+page when at most five playable songs remain; the mix page also offers Load more
+songs. Loaded counts grow without restarting audio, and reaching the prefix end
+waits for the next batch. Stop prevents late auto-resume and further automatic
+requests. Bound readers survive browsing another playlist; cancelled/replaced
+unbound readers and orphaned old bound readers are cleaned up. A failed
+continuation keeps the prefix and asks for Refresh; unlike Desktop, dynamic
+continuation failures do not yet retry automatically after 30 seconds.
+
+212 offline tests, QML syntax and Czech translation coverage passed. SDK and
+phone verification for 25 are pending. Final navigation reorganization remains
+postponed until the functional scope has been tried in normal use.
+
+Build **0.1.0-26** removes the normal Load more songs button from mix detail;
+no manual loading action is added to the pull-down. Continuation during playback
+remains automatic. Only after a recoverable continuation failure does Queue show
+Retry loading more songs. The existing authenticated reader and exact cursor
+are retained, so retry appends to the same queue instead of recreating the mix.
+Request failures may retry; malformed responses/repeated cursors still require
+Refresh. Automatic attempts pause after a generated-stream request failure until
+an explicit retry. The same Queue action can trigger the existing song-radio
+refill immediately after a refill problem; its existing 30-second retry remains.
+Retry after Stop never restarts playback. History is unchanged.
+
+Michal confirmed build 25 works on the phone. Build 26 passed 219 offline tests,
+QML syntax and Czech translation coverage; SDK/phone verification for 26 remains
+pending. Next planned functional block is collection actions, after this fix is
+verified.
+
+Build **0.1.0-27** adds Shuffle, Mix, Play next and Add to end of queue to the
+pull-down on album and finite playlist details. Actions become available when
+the complete collection has loaded. Shuffle keeps duplicate occurrences and
+uses local order. Mix uses the collection's YouTube Music playlist ID. Enqueue
+inserts playable tracks as one ordered block and keeps the current audio and
+playback modes. On an empty queue, enqueue selects the first track for playback
+on demand.
+
+223 offline tests passed. On the phone, try all four actions from an album and
+a playlist. Check that an album without a playlist ID still supports shuffle and
+enqueue, and that incomplete playlists cannot be used as whole collections.
+
+Build **0.1.0-28** adds Like, Dislike and Clear rating to song Information for
+signed-in users. The display updates after a successful YouTube Music response.
+Liked Music reloads on return to the page after a confirmed change.
+
+226 offline tests passed. On the phone, open song Information, try all three
+ratings and check membership in Liked Music. Try a failed write and confirm
+that the previous rating stays visible.
+
+Build **0.1.0-29** shows a small heart next to liked songs in track lists and
+the queue. The marker updates when YouTube Music confirms a rating change.
+
+Build **0.1.0-30** adds Add to library and Remove from library to song
+Information. The app checks the song’s library state before and after a write.
+Library → Songs reloads on return after a write or when its result is uncertain.
+
+Build **0.1.0-31** adds Add album to library and Remove album from library to
+the album detail pull-down menu when the signed-in album provides a verified
+library control. Library → Albums reloads from YouTube Music on return.
+
+Build **0.1.0-32** adds playlist search and lets signed-in users add or remove
+foreign playlists using the playlist detail pull-down menu. Library → Playlists
+reloads after a change. The action is available only when YouTube Music
+provides a matching library control for that playlist.
+
+Build **0.1.0-33** adds Subscribe and Unsubscribe to the artist detail
+pull-down menu for signed-in users. The app verifies the subscription for
+the artist's channel and reloads Library → Artists.
+
+Build **0.1.0-34** adds Move up and Move down to the queue track menu.
+Moves preserve the current playback position and update the next track.
+When shuffle is on, moves apply to the shuffled sequence.
+
+Build **0.1.0-35** adds Remove from queue to the queue track menu. A playing
+or paused track is removed at the end of playback, when another track starts,
+or when playback stops.
+
+Build **0.1.0-36** adds New playlist to the Library → Playlists pull-down
+menu. Choose a name and visibility to create an empty playlist.
+
+Build **0.1.0-37** adds a track menu action to save one song to an existing
+owned playlist, with an option to allow a duplicate occurrence.
+
+Build **0.1.0-38** adds New playlist to the track's playlist picker to create
+a playlist with the selected song in a single request.
+
+Build **0.1.0-39** opens the new playlist directly after creating it from a song.
+
+Build **0.1.0-40** adds Edit playlist to the owned playlist's pull-down
+menu to change its name, description, and visibility.
+
+Build **0.1.0-41** can remove one occurrence from an owned playlist.
+The active playback queue remains a separate copy.
+
+Build **0.1.0-42** can move a track occurrence one position up or down in an
+owned playlist. The active playback queue keeps its own order.
+
+Build **0.1.0-43** adds Delete playlist to an owned playlist's pull-down menu
+with a separate confirmation page.
+
+Build **0.1.0-44** saves a loaded album or finite playlist to an existing
+or new owned playlist from the collection's pull-down menu.
+
+## Build
+
+Close FelisMusic completely before upgrading. Run in the development host terminal:
+
+```bash
+bash /home/michal/src/FelisMusic-SFOS/tools/build-rpm.sh
+```
+
+On the first build, `tools/prepare_vendor.py` downloads pinned pure Python wheels
+from PyPI and Deno 2.9.0 from its official release, checking published SHA-256
+values. It creates `vendor/runtime.zip` atomically, without pip, a phone venv or
+phone writes. Subsequent builds reuse it. Run `python3 -B tools/prepare_vendor.py`
+explicitly to refresh that payload. Version and download hashes are included in
+`runtime-info.json` inside the RPM. This is a development payload, not yet a
+reviewed release dependency lock.
+
+The SDK installs each payload file separately into
+`/usr/share/harbour-felismusic/vendor`, preserving wheel metadata/licenses.
+Optional native yt-dlp extras are omitted; the fallback uses requests and EJS
+with bundled Deno. Direct playback remains the first choice. Deno execution and
+fallback inside Sailjail must be checked on the phone.
+
+SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
+`FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
+`RPMS/harbour-felismusic-0.1.0-44.aarch64.rpm`.
+
+## Device check
+
+The separate `harbour-felismusic-webview-test` RPM must be uninstalled first;
+it intentionally used the same application identity. Its cached WebView session
+may be reused during development. No session or runtime is silently migrated
+from the earlier `harbour-felismusic` namespace.
+
+Launch from Lipstick, or explicitly in the sandbox from the phone SSH terminal:
+
+```bash
+sailjail /usr/bin/harbour-felismusic
+```
+
+1. Confirm the player starts without any development venv.
+2. Pull down **Sign in**, then sign in normally with Google. The application
+   checks its own WebView cookies and verifies the account with Google before
+   saving anything and returning to the native page. URL changes alone do not
+   count as authentication. Checks run every five seconds, at most 12 times per
+   page; **Check sign-in** retries manually if needed.
+3. Search and play a song; check pause, seek, Stop and cover controls.
+4. Close and reopen the app: the saved app session is checked without reading
+   cookies from any browser.
+5. Back out while sign-in is being checked: no late result should reopen or
+   update the closed login page.
+6. **Sign out and close** removes the saved app session and exits. On next start,
+   before Gecko starts, only the app's own WebView profile is removed. A new
+   sign-in must require Google authentication. No system browser is touched.
+
+Do not send passwords, cookies or full sign-in URLs in logs.
+
+| Content | User directory |
+| --- | --- |
+| Settings and private app session | `~/.config/cz.feliscatus/felismusic` |
+| Persistent app data | `~/.local/share/cz.feliscatus/felismusic` |
+| Audio cache and own WebView profile | `~/.cache/cz.feliscatus/felismusic` |
+
+Session directory mode is 0700 and session file mode 0600. XDG roots are
+respected. The application does not install or download dependencies at startup.
+
+## Automatic mix continuation device check for 0.1.0-26
+
+1. Open a personalized mix. There must be no Load more songs button in its
+   content or pull-down. Start near the end of the preview and confirm Queue
+   still loads the next batch automatically.
+2. Interrupt connectivity before the next generated-stream continuation.
+   Loaded rows stay; once the failed request returns, Queue offers Retry loading
+   more songs. Restore connectivity and retry: continue the same queue without
+   replacing its existing rows or restarting current audio.
+3. Stop while waiting, then retry after recovery. New rows may append but audio
+   must remain stopped. A different selected queue must ignore late old replies.
+4. Try a refill failure in a mix created from one song too. Queue's retry action
+   should use that radio's existing refill path without restarting its seed.
+5. History behavior stays unchanged. Menu version must be **0.1.0-26**.
+
+## History and personalized mixes device check for 0.1.0-25
+
+1. Go to → History: compare with Desktop, scroll, inspect covers/Information and
+   album/artist navigation, start from a middle row and test Play next/Add to end
+   and Start mix. Refresh should update the history without altering playback.
+2. Go to → Mixes for you: compare personalized mix cards with Desktop. Open one;
+   the first songs should appear without fetching an entire unbounded stream.
+   Load more songs should append one further batch while retaining existing rows.
+3. Start a mix near the end of its preview. Queue should automatically grow and
+   continue playing, retaining the generated server order. Stop during a pending
+   continuation must prevent late autoplay. A new song/queue/mix must win over
+   obsolete responses.
+4. While a personalized mix plays, browse another playlist or History. The old
+   playing mix must keep its own cursor and queue. Also refresh/reopen a mix and
+   verify the wrong preview is never appended to the playing queue.
+5. Check empty History/mix results if available, offline loading and a failed
+   continuation. Preserve loaded rows, show an error and offer Refresh; do not
+   claim an incomplete preview is a fully loaded mix. Ordinary finite playlists
+   must still load progressively as in 24. Menu version must be **0.1.0-25**.
+
+## Incremental list device check for 0.1.0-24
+
+1. Open a long playlist, Library → Songs and Go to → Liked Music. The first
+   rows must appear while the count/loading message remains visible. Scroll and
+   open Information before loading finishes; artwork and track actions must work.
+2. Start a song before completion. In Queue the count must grow without an audio
+   restart or position jump. Duplicate occurrences remain separate; unavailable
+   rows remain visible and disabled. Switch to another list during playback and
+   verify the original queue keeps receiving its own remaining rows.
+3. Start near the end of the prefix if possible. Playback must wait for the next
+   page and continue at its first playable song. Stop while waiting must prevent
+   late auto-resume. A new playlist or Mix must reject the old source's pages.
+4. Interrupt the network after some rows arrive. Keep the prefix, display an
+   incomplete-list error and allow Refresh after restoring connectivity. Also
+   check empty lists and rapid Back/Refresh/navigation for stale responses.
+5. Check both artist song sections and long playlist/album/artist library
+   overviews. The account/version menu must show **0.1.0-24**.
+
+## Saved/liked songs device check for 0.1.0-23
+
+1. Open Library → Songs. Compare saved songs/order with desktop, open Information
+   and sample artwork/album/artist navigation. Tap a middle row and verify queue
+   order and automatic continuation. Unavailable rows must remain disabled.
+2. Open Go to → Liked Music. Compare with the liked playlist, sample rating in
+   Information and start playback. Check Play next/Add to end/Mix from both lists.
+3. Refresh and revisit each list from other pages; switching or late responses
+   must not replace the wrong page or alter current playback. Go to → Liked Music
+   should reuse its existing page and keep its position.
+4. Test an empty list if available and a failed/offline Refresh. Failure must
+   show a retryable error, not a successful empty list. Sign-in is required for
+   both personal sources.
+5. Pull down on several pages: direct Search must be gone, Go to… remains the
+   first choice from the bottom, Account/version and page actions remain intact.
+
+## Menu/account device check for 0.1.0-22
+
+1. Pull down on Library, Search, Queue, playlist and album/artist pages. Go to…
+   must be first from the bottom, Search just above it, and page actions above
+   those. Account must be near the top under the version. No direct Queue row.
+2. Open Queue from Go to and from the compact player. Refresh and Clear queue
+   must retain their previous behavior. Repeated Account navigation must not
+   stack copies or stop music.
+3. Open Account: verify the saved name and Sign out and close. After logout and
+   restart, open Account → Sign in, complete WebView verification, confirm return
+   to native Account with the verified name. Check cancelling login too.
+
+## Shared navigation device check for 0.1.0-21
+
+1. Check Go to/Search/Queue in Library, playlist lists/details, album/artist
+   lists/details, track Information and Queue. Page actions must remain available.
+2. Open Go to → Search, search, open an album and use the menu to return to
+   Search. The previous query/results/position should remain. Go to → Library
+   should return to the existing home, keeping the current playback.
+3. Repeatedly enter Queue through menus and the compact bar: navigation must
+   reuse the existing page. Back from a new destination selected in Go to must
+   not show the navigation picker again. Back from the picker without choosing
+   must return to its source.
+4. A short song tap must still open playback and Back must return to its list.
+   Browsing must preserve pause/Stop, prefetch and radio. Empty Queue and Search
+   before backend readiness/account completion must remain disabled.
+5. Check JP2026 cutout/rotation, main-menu version/account actions, Refresh and
+   Clear queue. Future unsupported sections must not appear as dead buttons.
+
+## Album/artist device check for 0.1.0-18
+
+1. Open Library → Albums and Artists. Check saved items, artwork and titles;
+   open an album, sample its order, play a track and return from the queue.
+2. Open an artist; for library artists compare **In your library** with **Songs**.
+   Switch to Albums and Singles, open an album and return: the artist's section,
+   list and scroll must remain. Check empty sections and Refresh.
+3. Hold songs in search, playlist, mix and queue. Open album/artist when available;
+   with multiple artists select the intended artist. Returning must keep the
+   original page and the playing queue. Guest credits must not route to a wrong artist.
+4. Use song queue actions, Information and Mix from album/artist song lists.
+   Verify that simply browsing does not replace the queue or interrupt music.
+5. Leave while loading, open a different detail, then return. A stale response
+   must not overwrite another page. Test network failure and Refresh recovery;
+   logout/relogin must not retain another account's pending library response.
+
+## Audio prefetch device check for 0.1.0-17
+
+1. Start a playlist/mix song, allow time to download the next song, then seek
+   close to the end. Check that continuation is faster and the right row plays.
+   Repeat with manual Next and shuffle enabled. The initial song still downloads.
+2. After the next audio has had time to prefetch, disconnect the network and
+   press Next: the prepared song should play from its local file. Reconnect for
+   following downloads. A previous/arbitrary song need not be cached.
+3. Add a different **Play next** song or switch shuffle/repeat while playing.
+   Allow preparation time and verify the newly intended next song is used.
+   Repeat-song must still replay the existing file; repeat-queue wraps correctly.
+4. Press Next quickly before prefetch finishes, then Stop. The download may
+   finish its current network step, but no late playback may start. Restart Play.
+5. Pause, browse and allow prefetch to finish: audio must stay paused. Try a
+   failed next-track request: current playback must survive. Repeat app close
+   while prefetching and check a fresh launch.
+6. Recheck continuous radio refill, waiting at its end and cancellation by Stop.
+   Download speed and actual Qt/GStreamer transitions determine any remaining gap.
+
+## Continuous radio device check for 0.1.0-16
+
+1. Create a mix, note its count and jump to one of the last six tracks. Wait a
+   few seconds: loading should appear, new rows should append, and the current
+   song/position should continue. Check covers and information on new rows.
+2. Repeat near the new end, including while paused and with shuffle enabled.
+   The appended tracks must not duplicate IDs already in the queue; existing
+   order/history and pause must remain unchanged.
+3. Jump to the last available song and seek near its end. If refill has not
+   completed, it should wait then continue with the first new song. No repeat
+   of the finished song is expected with repeat off.
+4. Interrupt the network during refill. Existing audio/queue must remain; retry
+   is no earlier than 30 seconds. Restore the connection and verify recovery.
+5. During loading or waiting press Stop (also try pause while waiting), then
+   restore the network: nothing may start. Play should resume the selected track
+   and permit radio refill again. Try clearing/new queue and a new mix as well.
+6. Browse away during refill and check playback continues. Recheck repeat-song,
+   repeat-queue, manual Play next/append, Next/Previous and the normal queue end.
+
+## Information and mix device check for 0.1.0-14
+
+1. Hold a song in search, playlist and queue. Open **Information**, check artwork
+   and available metadata, then return without interrupting playback. In shuffle
+   check queue position; missing album/rating should be labelled unknown/not checked.
+2. Start **Mix** from a different song: the old music must keep playing while
+   loading, then the new seed must start first followed by radio recommendations.
+   Inspect the queue, skip tracks and let a track finish to check continuation.
+3. Start a mix from the currently playing song and from the paused current song:
+   the file/position and play/pause state must remain. Repeat/shuffle reset to off.
+4. Stop or leave the queue while creating a mix. An old response must not start
+   music later. Also try a manual next/queue edit while loading and a failed
+   request: the previous queue must survive failure. No WebView is involved.
+5. Recheck Play next/Add to end from all three context menus, repeat and Stop.
+   One radio block is loaded; continuous refill is not included yet.
+
+## Queue insertion device check for 0.1.0-12
+
+1. Play a playlist song. Search for a different track, hold it and choose
+   **Play next**: audio must continue and the search page must remain open.
+   Open the queue from the compact bar, confirm artwork and the inserted row;
+   Next and natural completion must both select it.
+2. Repeat with a playlist row and **Add to end of queue**. Verify duplicates
+   remain separate and the current song does not restart.
+3. Enable shuffle and repeat both actions. Check the added positions and that
+   the previous shuffle order/history is retained. Disable shuffle and check
+   the normal order. Try repeated Play next selections.
+4. Add during pause, preparation and after Stop: playback state must stay the
+   same. Check repeat-song/queue too. Unavailable playlist rows must stay disabled.
+5. Clear the queue, add via either menu: it must select the song without playing
+   until Play. A short tap must still replace the queue and open it.
+
+## Navigation and repeat device check for 0.1.0-9
+
+1. Launch with a saved account: the home page must say **Library**, show the
+   account and **Playlists**, and load no WebView. Open playlists and a playlist.
+2. Tap a song: the queue must open automatically with artwork and the selected
+   row highlighted. Back must return to the same playlist and scroll position.
+3. Open **Search** from the pull-down, search and play a result: open its
+   single-song queue with artwork. Back returns to the results. Reopen the queue
+   using the compact bar; pause, seek, Next/Previous and Stop must still work.
+4. Enable **Repeat song**, seek near the end and let it finish at least twice:
+   the same song must audibly restart. Check with shuffle on and off, and with
+   a single-song queue. Also check pause/resume after the restart.
+5. Stop near the end or while replay is restarting; nothing may restart later.
+   Change tracks near the end and verify the old track cannot come back.
+6. Recheck repeat queue, repeat off and the end of a one-song repeat queue.
+   Check portrait/landscape, missing artwork, and that controls remain reachable.
+
+## Shuffle/repeat device check for 0.1.0-8
+
+1. Start a playlist song, open the queue, enable **Shuffle**. The current song
+   must keep playing and remain highlighted; the displayed order must change.
+2. Step Next/Previous within the first three seconds and check that the same
+   order is retraced. Previous after three seconds restarts the current song.
+3. Switch shuffle off: restore playlist order, keeping the current song. Try
+   switching modes while a song is still being prepared too.
+4. Tap the repeat control to **Repeat song**, seek near the end, let it finish:
+   it must replay. Next must still skip manually when another row exists.
+5. Choose **Repeat queue**, play the final available row, seek near its end:
+   playback must return to the first row. With repeat off, it must stop.
+6. Stop near the end with either repeat mode enabled: nothing must restart.
+   Check a single-song queue and **Clear queue** as well.
+
+## Queue checks already passed on 0.1.0-7
+
+1. Start in the middle of a playlist. Open **Queue** by tapping the compact bar's
+   title. Check the selected row and full order; duplicates remain distinct.
+2. Check Next/Previous, pause/resume and seek. Previous after three seconds
+   restarts the current song. Seek near the end and let it finish naturally:
+   the next available row should start. The final playable row must stop.
+3. Browse/refresh another playlist without starting it: the queue must remain
+   unchanged. Starting a song in that playlist replaces the queue deliberately.
+4. Press Stop near the end or during preparation. No late source or end event
+   may start another song. Play after Stop retries the selected queue row.
+5. **Clear queue** must stop and show an empty queue. A search selection then
+   creates a single-song queue. Check cover pause/Stop as well.
+
+No playlists are edited. Full lists are fetched on background threads. Cancelling
+stops subsequent continuation requests after the current HTTP call completes or
+times out; it is not an immediate interruption of a running socket operation.
+
+## Scope and next steps
+
+Native search, playlist/album/artist browsing, track information, seed radio
+with refill, playback queue, shuffle/repeat and one-track audio prefetch are
+implemented. Prefetch's consistent speed benefit remains unconfirmed on the
+phone. Build 20's section picker was accepted as working and clearer.
+
+Desktop functional parity remains the goal, with mobile Silica navigation.
+The proposed UI map in MIGRATION.md preserves Library as the start page and
+covers the desktop's main sections (Search, Library, Liked Music, History,
+Mixes for you, Queue), visible library categories, sorting, collection actions,
+consistent item context menus, output/account/info entries and the compact player.
+This is a recorded proposal, not an implemented new navigation system.
+
+Next work includes library Songs, Liked Music, History, personalized Mixes for
+you (distinct from seed radio), Profiles, Podcasts and Uploads. Sorting,
+ratings/library/subscription changes, playlist management, whole-collection
+queue/mix/shuffle, queue editing/persistence, public links, multi-selection,
+MPRIS/Bluetooth, Cast and automatic cookie rotation are also pending. Add real
+working sections progressively; do not show placeholder actions. The exact
+concrete desktop-action checklist and phone results are in MIGRATION.md.
+
+The release candidate must be tested from a clean app installation and profile,
+without inherited test cookies or development runtime: installation, first
+launch, sign-in, automatic takeover, library/playback, app and phone restarts,
+logout and fresh sign-in. Current development profile reuse is not that test.
+
+## Source and offline tests
+
+- `python/felismusic/direct_audio.py`: unchanged Desktop 1.0.1 resolver.
+- `audio.py`: direct download, authenticated yt-dlp fallback and cancellation.
+- `browser_login.py`, `session.py`: scoped cookies, verification and private storage.
+- `controller.py`: background operations and stale-result suppression.
+- `webview_profile.py`: deferred own-profile reset on logout.
+- `qml/`, `src/`, `rpm/`: Silica UI, Qt Multimedia playback and packaging.
+- `tools/`: build scripts, dependency payload preparation and standalone probes.
+- `MIGRATION.md`: development history and verified phone results (Czech).
+
+```bash
+python3 -B -m unittest discover -s tests -v
+```
+
+Queue-helper tests use the host Node executable when available; the phone uses
+Qt JavaScript and does not require Node.
+
+License: GPL-3.0-or-later. See `LICENSE`, `python/UPSTREAM.md` and the bundled
+third-party package licenses.

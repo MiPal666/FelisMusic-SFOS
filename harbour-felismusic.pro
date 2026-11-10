@@ -1,0 +1,58 @@
+TARGET = harbour-felismusic
+CONFIG += sailfishapp_no_deploy_qml sailfishapp c++11
+SOURCES += src/main.cpp
+# RPM passes its full version-release as the single source of build identity.
+isEmpty(FELISMUSIC_VERSION): FELISMUSIC_VERSION = development
+version_header.input = $$PWD/src/felismusic_version.h.in
+version_header.output = $$OUT_PWD/felismusic_version.h
+QMAKE_SUBSTITUTES += version_header
+INCLUDEPATH += $$OUT_PWD
+
+# Individual file installation avoids recursive copy EOVERFLOW on this SDK host.
+qml_root.files = qml/SongTitle.qml qml/BrowseMenu.qml qml/TrackActions.qml qml/harbour-felismusic.qml qml/Backend.qml qml/PlaybackBar.qml qml/TransportControls.qml qml/PlaybackModes.qml qml/Queue.js
+qml_root.path = /usr/share/$${TARGET}/qml
+qml_pages.files = qml/pages/AccountPage.qml qml/pages/NavigationPage.qml qml/pages/SectionChoicePage.qml qml/pages/CatalogPage.qml qml/pages/ContentPage.qml qml/pages/ArtistChoicePage.qml qml/pages/TrackInfoPage.qml qml/pages/SearchPage.qml qml/pages/MainPage.qml qml/pages/LoginPage.qml qml/pages/LibraryPage.qml qml/pages/PlaylistPage.qml qml/pages/QueuePage.qml
+qml_pages.path = /usr/share/$${TARGET}/qml/pages
+qml_cover.files = qml/cover/CoverPage.qml
+qml_cover.path = /usr/share/$${TARGET}/qml/cover
+python.files = python/felismusic/paging.py python/felismusic/browsing.py python/felismusic/__init__.py python/felismusic/audio.py \
+               python/felismusic/direct_audio.py python/felismusic/browser_login.py \
+               python/felismusic/session.py python/felismusic/controller.py python/felismusic/paths.py \
+               python/felismusic/webview_profile.py python/felismusic/library.py
+python.path = /usr/share/$${TARGET}/python/felismusic
+INSTALLS += qml_root qml_pages qml_cover python
+SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172
+TRANSLATIONS += translations/harbour-felismusic-cs.ts
+DISTFILES += harbour-felismusic.desktop rpm/harbour-felismusic.spec LICENSE README.md
+DISTFILES += qml/harbour-felismusic.qml qml/Backend.qml qml/PlaybackBar.qml qml/TransportControls.qml qml/PlaybackModes.qml qml/Queue.js qml/pages/MainPage.qml \
+             qml/cover/CoverPage.qml python/felismusic/__init__.py \
+             python/felismusic/audio.py python/felismusic/direct_audio.py \
+             python/felismusic/browser_login.py python/felismusic/session.py \
+             python/felismusic/controller.py python/felismusic/paths.py
+
+DISTFILES += qml/pages/LoginPage.qml python/felismusic/webview_profile.py \
+             tools/install_vendor.py tools/prepare_vendor.py
+
+DISTFILES += qml/pages/LibraryPage.qml qml/pages/PlaylistPage.qml python/felismusic/library.py
+
+DISTFILES += qml/pages/QueuePage.qml
+
+DISTFILES += qml/pages/SearchPage.qml
+
+DISTFILES += qml/SongTitle.qml qml/TrackActions.qml qml/pages/TrackInfoPage.qml
+
+DISTFILES += qml/pages/CatalogPage.qml qml/pages/ContentPage.qml qml/pages/ArtistChoicePage.qml python/felismusic/browsing.py
+
+DISTFILES += src/felismusic_version.h.in
+
+DISTFILES += qml/pages/SectionChoicePage.qml
+
+DISTFILES += qml/BrowseMenu.qml qml/pages/NavigationPage.qml
+
+DISTFILES += qml/pages/AccountPage.qml
+
+DISTFILES += python/felismusic/paging.py
+qml_pages.files += qml/pages/CreatePlaylistPage.qml qml/pages/SavePlaylistPage.qml qml/pages/EditPlaylistPage.qml
+DISTFILES += qml/pages/CreatePlaylistPage.qml qml/pages/SavePlaylistPage.qml qml/pages/EditPlaylistPage.qml
+qml_pages.files += qml/pages/DeletePlaylistPage.qml
+DISTFILES += qml/pages/DeletePlaylistPage.qml

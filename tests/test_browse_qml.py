@@ -1,0 +1,271 @@
+"""Page cancellation must never cancel a more recent nested browse request."""
+import json
+import shutil
+import subprocess
+import unittest
+from test_replay import qml_function
+
+NODE=shutil.which('node')
+
+
+@unittest.skipUnless(NODE,'Node is needed for the QML JS harness')
+class BrowseRequestsTests(unittest.TestCase):
+    def check_js(self,assertions):
+        code='\n'.join(qml_function(name) for name in (
+            'loadCatalog','loadContent','cancelPage','loadLibrary','libraryPlaylistRow','applyLibraryPage',
+            'beginPlaylistCreation','createPlaylist','finishPlaylistCreation',
+            'beginPlaylistSave','beginPlaylistSelection','savePlaylistSongs','finishPlaylistSave',
+            'beginPlaylistEdit','savePlaylistEdit','finishPlaylistEdit',
+            'playlistSnapshot','removePlaylistSong','finishPlaylistRemoval','appendPlaylistRows',
+            'canMovePlaylistSong','movePlaylistSong','finishPlaylistMove','applyPlaylistOrder',
+            'isPlaylistDeleted','beginPlaylistDelete','confirmPlaylistDelete','finishPlaylistDelete',
+        ))
+        script=r'''
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const calls=[];
+const rows=[];
+const songs=[];
+const searchRows=[];
+const state={sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},ready:true,accountName:'Test',_catalogRequest:0,_contentRequest:0,
+             _libraryRequest:0,_playlistCreateRequest:0,playlistCreation:{},_pendingCreatedPlaylists:[],
+             playlistLibraryRevision:0,canRateSongs:true,qsTr:text=>text,
+             playlistSave:{},_playlistSaveRequest:0,playlistItemsChanged(){},
+             playlistEdit:{},_playlistEditRequest:0,playlistEditor:null,_playlistRequest:0,_playlistLibraryId:'',
+             playlistBusy:false,playlistHasMore:false,playlistError:'',playlistMove:{},_playlistMoveRequest:0,
+             playlistRemove:{},_playlistRemoveRequest:0,_removedPlaylistRows:{},queueSourceId:'',
+             playlistDelete:{},_playlistDeleteRequest:0,_deletedPlaylists:[],playlistDeleted(){},
+             playlistSearchResults:{get count(){return searchRows.length;},get(index){return searchRows[index];},
+                 remove(index,count){searchRows.splice(index,count);}},
+             playlistResults:{
+                 get count(){return songs.length;},get(index){return songs[index];},
+                 clear(){songs.length=0;},
+                 append(row){songs.push(row);},remove(index,count){songs.splice(index,count);},
+                 move(from,to,count){songs.splice(to,0,...songs.splice(from,count));},
+             },
+             libraryResults:{
+                 get count(){return rows.length;},get(index){return rows[index];},
+                 clear(){rows.length=0;},append(row){rows.push(row);},
+                 remove(index,count){rows.splice(index,count);},insert(index,row){rows.splice(index,0,row);},
+                 setProperty(index,key,value){rows[index][key]=value;},
+             },
+             py:{call(method,args){calls.push([method,args]);}}};
+vm.createContext(state);
+'''
+        result=subprocess.run([NODE,'-e',script+'\nvm.runInContext('+json.dumps(code)+',state);\n'+assertions],
+                              capture_output=True,text=True,timeout=10)
+        self.assertEqual(result.returncode,0,result.stderr)
+
+    def test_old_page_destruction_cannot_cancel_new_nested_page(self):
+        self.check_js('''
+const old=state.loadContent('album','MPREold','songs');
+const fresh=state.loadContent('artist','UCmain','songs');
+state.cancelPage('content',old);
+assert.equal(state._contentRequest,fresh);
+assert.equal(calls.length,2);
+state.cancelPage('content',fresh);
+assert.equal(state._contentRequest,fresh+1);
+assert.equal(calls[2][0],'felismusic.controller.cancel_browse');
+assert.equal(calls[2][1][0],'content');
+''')
+
+    def test_catalog_cancellation_is_independent_of_content(self):
+        self.check_js('''
+const catalog=state.loadCatalog('albums');
+const content=state.loadContent('album','MPREalbum','songs');
+state.cancelPage('catalog',catalog);
+assert.equal(state._contentRequest,content);
+assert.equal(state._catalogRequest,catalog+1);
+state.cancelPage('catalog',-1);
+assert.equal(calls.length,3);
+''')
+
+    def test_personal_sections_require_account_but_catalog_details_can_be_anonymous(self):
+        self.check_js('''
+state.accountName='';
+assert.equal(state.loadCatalog('artists'),-1);
+assert.equal(calls.length,0);
+assert.equal(state.loadContent('artist','UCmain','songs'),1);
+state.ready=false;
+assert.equal(state.loadContent('album','MPREalbum','songs'),-1);
+assert.equal(calls.length,1);
+''')
+
+    def test_confirmed_creation_survives_delayed_pages_and_yields_to_server_metadata(self):
+        self.check_js('''
+state.beginPlaylistCreation();
+state.createPlaylist('  Same name  ','PRIVATE');
+state.createPlaylist('  Same name  ','PRIVATE');
+assert.equal(calls.length,1);
+assert.equal(state.beginPlaylistCreation(),false);
+state.finishPlaylistCreation({request:1,playlist:{playlistId:'PLnew',title:'Same name'}});
+assert.equal(state.playlistLibraryRevision,1);
+assert.equal(state.playlistCreation.playlist,null);
+const old={playlistId:'PLold',title:'Same name'};
+let request=state.loadLibrary();
+state.applyLibraryPage({request,playlists:[old],more:false});
+assert.deepEqual(rows.map(x=>x.playlistId),['PLnew','PLold']);
+request=state.loadLibrary();
+state.applyLibraryPage({request,playlists:[old],more:true});
+state.applyLibraryPage({request,playlists:[{playlistId:'VLPLnew',title:'Server title'}],more:false});
+assert.deepEqual(rows.map(x=>x.title),['Same name','Server title']);
+assert.equal(state._pendingCreatedPlaylists.length,0);
+request=state.loadLibrary();
+state.applyLibraryPage({request,playlists:[old],more:false});
+assert.deepEqual(rows.map(x=>x.playlistId),['PLold']);
+''')
+
+    def test_uncertain_creation_locks_submission_and_refreshes_library(self):
+        self.check_js('''
+state.beginPlaylistCreation();
+state.createPlaylist('Name','PRIVATE');
+state.finishPlaylistCreation({request:0,uncertain:true});
+assert.equal(state.playlistCreation.pending,true);
+state.finishPlaylistCreation({request:1,uncertain:true});
+state.createPlaylist('Name','PRIVATE');
+assert.equal(calls.length,1);
+assert.equal(state.playlistCreation.locked,true);
+assert.equal(state.playlistLibraryRevision,1);
+assert.equal(rows.length,0);
+''')
+
+    def test_playlist_save_keeps_original_song_and_locks_recheck_to_the_same_target(self):
+        self.check_js('''
+const song={videoId:'abcdefghijk',title:'Original',playable:true};
+assert.equal(state.beginPlaylistSave(song),true);
+song.videoId='12345678901';
+state.finishPlaylistSave({request:1,outcome:'targets',targets:[{playlistId:'PLmine'}]});
+state.savePlaylistSongs('PLother',true,false);
+state.savePlaylistSongs('PLmine',false,false);
+state.savePlaylistSongs('PLmine',false,false);
+assert.equal(calls.length,2);
+assert.deepEqual(JSON.parse(JSON.stringify(calls[1][1])),['PLmine',['abcdefghijk'],false,2]);
+state.finishPlaylistSave({request:2,outcome:'acknowledged',playlistId:'PLmine',minimum:{abcdefghijk:1}});
+state.savePlaylistSongs('PLmine',true,false);
+state.savePlaylistSongs('PLother',true,true);
+state.savePlaylistSongs('PLmine',false,true);
+assert.equal(calls.length,3);
+assert.deepEqual(JSON.parse(JSON.stringify(calls[2][1])),['PLmine',['abcdefghijk'],false,3,{abcdefghijk:1}]);
+''')
+
+    def test_creation_from_song_can_recheck_new_playlist_without_recreating(self):
+        self.check_js('''
+state.beginPlaylistSave({videoId:'abcdefghijk',title:'Original',playable:true});
+state.finishPlaylistSave({request:1,outcome:'targets',targets:[]});
+assert.equal(state.beginPlaylistCreation(true),true);
+state.createPlaylist('  New  ','PUBLIC');
+assert.deepEqual(JSON.parse(JSON.stringify(calls[1][1])),['New','PUBLIC',1,['abcdefghijk']]);
+assert.equal(state.beginPlaylistSave({videoId:'12345678901'}),false);
+state.finishPlaylistCreation({request:1,playlist:{playlistId:'VLPLnew',title:'New'},verified:false,minimum:{abcdefghijk:1}});
+assert.equal(state.playlistSave.outcome,'created_acknowledged');
+assert.equal(state.playlistCreation.completed,true);
+assert.equal(state.playlistCreation.playlist.playlistId,'VLPLnew');
+assert.equal(state.playlistCreation.expectedSongs.abcdefghijk,1);
+assert.equal(state.playlistSave.minimum.abcdefghijk,1);
+assert.deepEqual(rows.map(row=>row.playlistId),['VLPLnew']);
+assert.equal(state.beginPlaylistCreation(true),false);
+state.savePlaylistSongs('PLnew',false,true);
+assert.deepEqual(JSON.parse(JSON.stringify(calls[2][1])),['PLnew',['abcdefghijk'],false,2,{abcdefghijk:1}]);
+''')
+
+    def test_collection_save_captures_playable_occurrences_in_source_order(self):
+        self.check_js('''
+const a={videoId:'abcdefghijk',playable:true};
+const b={videoId:'12345678901',playable:true};
+const source=[a,{videoId:'00000000001',playable:false},b,a];
+assert.equal(state.beginPlaylistSelection(source,'Album',true),true);
+source.reverse();
+a.videoId='11111111111';
+state.finishPlaylistSave({request:1,outcome:'targets',targets:[{playlistId:'PLmine'}]});
+state.savePlaylistSongs('PLmine',true,false);
+assert.equal(state.playlistSave.collection,true);
+assert.deepEqual(JSON.parse(JSON.stringify(calls[1][1])),
+    ['PLmine',['abcdefghijk','12345678901','abcdefghijk'],true,2]);
+''')
+
+    def test_playlist_edit_stays_bound_to_loaded_id_and_updates_only_its_library_row(self):
+        self.check_js('''
+const details={title:'Original',description:'Old',privacy:'PRIVATE'};
+state._playlistLibraryId='PLmine';
+state.playlistEditor=details;
+rows.push({playlistId:'VLPLmine',title:'Original'},{playlistId:'PLother',title:'Original'});
+assert.equal(state.beginPlaylistEdit(1),false);
+assert.equal(state.beginPlaylistEdit(0),true);
+state._playlistLibraryId='PLother';
+state.playlistTitle='Original';
+state.savePlaylistEdit(' Renamed ','New','PUBLIC');
+state.savePlaylistEdit('Again','New','PUBLIC');
+assert.equal(calls.length,1);
+assert.deepEqual(Array.from(calls[0][1]),['PLmine','Renamed','New','PUBLIC',1]);
+state.finishPlaylistEdit({request:1,playlistId:'PLmine',outcome:'saved',details:{title:'Renamed'}});
+assert.equal(state.playlistTitle,'Original');
+assert.deepEqual(rows.map(row=>row.title),['Renamed','Original']);
+assert.equal(state.playlistEdit.locked,true);
+''')
+
+    def test_playlist_removal_keeps_duplicates_and_hides_stale_server_rows(self):
+        self.check_js('''
+const first={playlistVideoId:'abcdefghijk',setVideoId:'first'};
+const second={playlistVideoId:'abcdefghijk',setVideoId:'second'};
+state._playlistLibraryId='PLmine';
+state.playlistEditor={};
+state.queueSourceId='VLPLmine';
+state.appendPlaylistRows([first,second]);
+state.removePlaylistSong(1,'abcdefghijk','second');
+state.removePlaylistSong(0,'wrong','second');
+assert.equal(calls.length,0);
+state.removePlaylistSong(0,'abcdefghijk','second');
+assert.deepEqual(Array.from(calls[0][1]),['PLmine','abcdefghijk','second',1]);
+state.finishPlaylistRemoval({request:1,playlistId:'PLmine',setVideoId:'second',outcome:'removed'});
+assert.deepEqual(songs,[first]);
+assert.equal(state.queueSourceId,'');
+songs.length=0;
+state.appendPlaylistRows([first,second,{...second,setVideoId:'new'}]);
+assert.deepEqual(songs.map(song=>song.setVideoId),['first','new']);
+''')
+
+    def test_playlist_move_uses_neighbor_id_and_reorders_without_rebuilding_rows(self):
+        self.check_js('''
+const first={playlistVideoId:'abcdefghijk',setVideoId:'first'};
+const second={playlistVideoId:'abcdefghijk',setVideoId:'second'};
+state._playlistLibraryId='PLmine';
+state.playlistEditor={};
+state.queueSourceId='VLPLmine';
+state.appendPlaylistRows([first,second]);
+state.movePlaylistSong(0,0,-1);
+assert.equal(calls.length,0);
+state.movePlaylistSong(0,0,1);
+assert.deepEqual(JSON.parse(JSON.stringify(calls[0][1])),['PLmine',
+    {setVideoId:'first',videoId:'abcdefghijk'},{setVideoId:'second',videoId:'abcdefghijk'},1,[],1]);
+state.finishPlaylistMove({request:1,playlistId:'PLmine',outcome:'moved',order:['second','first']});
+assert.equal(songs[0],second);
+assert.equal(songs[1],first);
+assert.equal(state.queueSourceId,'');
+assert.equal(state.applyPlaylistOrder(['first','unknown']),false);
+assert.equal(songs[0],second);
+''')
+
+    def test_playlist_delete_preserves_same_name_and_filters_stale_rows(self):
+        self.check_js('''
+const own={playlistId:'VLPLmine',title:'Same'};
+const other={playlistId:'PLother',title:'Same'};
+state._playlistLibraryId='PLmine';
+state.playlistEditor={title:'Same'};
+state.playlistSave={targets:[own,other]};
+rows.push(own,other);
+searchRows.push(own,other);
+assert.equal(state.beginPlaylistDelete(0),true);
+assert.equal(calls.length,0);
+state.confirmPlaylistDelete();
+state.confirmPlaylistDelete();
+assert.deepEqual(Array.from(calls[0][1]),['PLmine','Same',1,false]);
+state.finishPlaylistDelete({request:1,playlistId:'PLmine',outcome:'uncertain'});
+assert.deepEqual(rows,[own,other]);
+state.confirmPlaylistDelete();
+assert.deepEqual(Array.from(calls[1][1]),['PLmine','Same',2,true]);
+state.finishPlaylistDelete({request:2,playlistId:'PLmine',outcome:'deleted'});
+assert.deepEqual(rows,[other]);
+assert.deepEqual(searchRows,[other]);
+assert.deepEqual(Array.from(state.playlistSave.targets),[other]);
+state.applyLibraryPage({request:0,playlists:[own],more:false});
+assert.deepEqual(rows,[other]);
+''')

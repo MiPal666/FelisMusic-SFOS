@@ -1,0 +1,15 @@
+# FelisMusic pro Sailfish OS
+
+Desktopová implementace `/home/michal/src/FelisMusic` je referencí pro chování
+aplikace. Před návrhem nebo implementací další funkce přečti příslušný desktopový
+kód a jeho testy. Nevymýšlej znovu již vyřešenou logiku a nečekej, až na ni Michal
+upozorní. Orientační mapa je v [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
+
+Přebíráme význam akcí, datové vazby a ověřené ochrany. Rozložení a způsob ovládání
+přizpůsobujeme Sailfish Silica a telefonu; desktopové GUI není vizuální předloha
+ke kopírování. Odchylku v chování výslovně popiš, nepovažuj ji automaticky za
+ekvivalent desktopového řešení.
+
+Mapa je orientační záznam, nikoli náhrada aktuálního zdrojového kódu. Pokud
+desktopové checkout není dostupný, uveď tuto skutečnost. Rozlišuj implementaci,
+automatické ověření a Michalův skutečný test na telefonu.

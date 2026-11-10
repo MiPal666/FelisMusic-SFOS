@@ -1,0 +1,35 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+
+Page {
+    id: page
+    property var sections: []
+    property string currentSection
+    signal sectionChosen(string key)
+    allowedOrientations: Orientation.All
+
+    SilicaListView {
+        id: list
+        anchors.fill: parent
+        model: page.sections
+        header: PageHeader { title: qsTr("Choose section") }
+        delegate: BackgroundItem {
+            id: row
+            width: list.width
+            highlighted: down || modelData.key === page.currentSection
+            onClicked: {
+                page.sectionChosen(modelData.key)
+                pageStack.pop()
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                anchors.verticalCenter: parent.verticalCenter
+                text: modelData.title
+                color: row.highlighted ? Theme.highlightColor : Theme.primaryColor
+                truncationMode: TruncationMode.Fade
+            }
+        }
+        VerticalScrollDecorator { }
+    }
+}

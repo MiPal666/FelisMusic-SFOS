@@ -1,0 +1,111 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+
+PullDownMenu {
+    id: menu
+    property var backend
+    property string currentDestination: ""
+    property bool showRefresh: false
+    property bool refreshEnabled: true
+    property bool showClearQueue: false
+    property bool showCollectionActions: false
+    property bool collectionReady: false
+    property bool showSaveCollection: false
+    property bool saveCollectionEnabled: false
+    property string collectionMixId: ""
+    property string libraryActionText: ""
+    property bool libraryActionEnabled: false
+    property bool showDeletePlaylist: false
+    property bool deletePlaylistEnabled: false
+    signal collectionAction(string action)
+    signal libraryActionRequested()
+    signal deletePlaylistRequested()
+    signal refreshRequested()
+
+    MenuLabel { text: "FelisMusic " + fcmVersion }
+    MenuItem {
+        text: qsTr("Account")
+        enabled: menu.currentDestination !== "account"
+        onClicked: menu.backend.navigateRequested("account")
+    }
+    MenuItem {
+        text: qsTr("Clear queue")
+        visible: menu.showClearQueue
+        enabled: menu.backend.queue.count > 0
+        onClicked: menu.backend.clearQueue()
+    }
+    MenuItem {
+        text: qsTr("Refresh")
+        visible: menu.showRefresh
+        enabled: menu.refreshEnabled
+        onClicked: menu.refreshRequested()
+    }
+    MenuItem {
+        text: menu.libraryActionText
+        visible: text.length > 0
+        enabled: menu.libraryActionEnabled
+        onClicked: menu.libraryActionRequested()
+    }
+    Item {
+        width: parent.width
+        height: visible ? Theme.paddingLarge : 0
+        visible: menu.showDeletePlaylist
+    }
+    MenuItem {
+        text: qsTr("Delete playlist…")
+        visible: menu.showDeletePlaylist
+        height: visible ? implicitHeight : 0
+        enabled: menu.deletePlaylistEnabled
+        onClicked: menu.deletePlaylistRequested()
+    }
+    Item {
+        width: parent.width
+        height: visible ? Theme.paddingLarge : 0
+        visible: menu.showDeletePlaylist
+    }
+    MenuItem {
+        text: qsTr("Shuffle collection")
+        visible: menu.showCollectionActions
+        enabled: menu.collectionReady
+        onClicked: menu.collectionAction("shuffle")
+    }
+    MenuItem {
+        text: qsTr("Start collection mix")
+        visible: menu.showCollectionActions && menu.collectionMixId.length > 0
+        enabled: menu.collectionReady
+        onClicked: menu.collectionAction("mix")
+    }
+    MenuItem {
+        text: qsTr("Play collection next")
+        visible: menu.showCollectionActions
+        enabled: menu.collectionReady
+        onClicked: menu.collectionAction("next")
+    }
+    MenuItem {
+        text: qsTr("Add collection to end of queue")
+        visible: menu.showCollectionActions
+        enabled: menu.collectionReady
+        onClicked: menu.collectionAction("end")
+    }
+    Item {
+        width: parent.width
+        height: visible ? Theme.paddingLarge : 0
+        visible: menu.showSaveCollection
+    }
+    MenuItem {
+        text: qsTr("Save collection to playlist…")
+        visible: menu.showSaveCollection
+        height: visible ? implicitHeight : 0
+        enabled: menu.saveCollectionEnabled
+        onClicked: menu.collectionAction("save")
+    }
+    Item {
+        width: parent.width
+        height: visible ? Theme.paddingLarge : 0
+        visible: menu.showSaveCollection
+    }
+    MenuItem {
+        text: qsTr("Go to…")
+        onClicked: menu.backend.navigateRequested("navigation")
+    }
+}

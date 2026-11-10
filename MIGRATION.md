@@ -1,0 +1,1604 @@
+# FelisMusic pro Sailfish OS
+
+## Sestavení 0.1.0-44 – uložení celé kolekce do playlistu
+
+Horní nabídka načteného alba nebo konečného playlistu nabízí uložení do
+existujícího či nového playlistu v pořadí zdroje. Výchozí režim vynechá
+duplicity. V existujícím playlistu je lze povolit. Ověření kontroluje
+počet výskytů každé přidávané skladby a lze ho zopakovat bez zápisu.
+
+## Sestavení 0.1.0-43 – smazání playlistu
+
+V horní nabídce vlastního playlistu přibyla volba Smazat playlist a
+samostatné potvrzení s názvem. Před zápisem se ověří název a vlastnictví.
+Nejednoznačný výsledek lze ověřit čtením. Po potvrzeném smazání se detail
+zavře a položka zmizí z knihovny i výsledků hledání.
+
+Michal ověřil smazání na Jolle.
+
+## Sestavení 0.1.0-42 – změna pořadí playlistu
+
+V nabídce skladby ve vlastním playlistu lze posunout konkrétní výskyt o
+jednu pozici. Před zápisem aplikace znovu ověří vlastnictví a sousední
+výskyty. Potvrzené pořadí se použije i při zpožděné odpovědi na obnovení.
+Rozehraná fronta zůstává samostatnou kopií.
+
+Michal ověřil přesuny v playlistu na Jolle.
+
+## Sestavení 0.1.0-41 – odebrání skladby z playlistu
+
+Nabídka skladby ve vlastním playlistu umožňuje odebrat konkrétní výskyt.
+Před zápisem lze akci zrušit v odpočtu Sailfish. Aplikace ověří vlastnictví
+i identitu položky. Potvrzené odebrání se promítne do detailu i při zpožděném
+obnovení. Rozehraná fronta na SFOS zůstává samostatnou kopií.
+
+Michal ověřil odebrání na Jolle.
+
+## Sestavení 0.1.0-40 – úprava údajů playlistu
+
+Horní nabídka vlastního playlistu umožňuje změnit název, popis a
+viditelnost. Formulář se předvyplní z detailu, před zápisem se ověří
+vlastnictví. Potvrzený název se promítne do detailu i knihovny.
+
+Michal ověřil úpravu na Jolle.
+
+## Sestavení 0.1.0-39 – otevření nového playlistu
+
+Po vytvoření playlistu ze skladby se otevře jeho detail. Tlačítko Zpět
+vede na původní stránku se skladbou. Pokud služba skladbu ještě nezobrazuje,
+lze obsah znovu načíst volbou Obnovit v detailu.
+
+Michal ověřil přechod na Jolle.
+
+## Sestavení 0.1.0-38 – nový playlist se skladbou
+
+Z nabídky skladby lze založit playlist přímo s vybranou skladbou. Vytvoření
+proběhne jedním zápisem a obsah lze znovu ověřit samostatným čtením.
+V nabídce skladby přibyla mezera před otevřením alba.
+
+Michal ověřil vytvoření playlistu se skladbou na Jolle.
+
+## Sestavení 0.1.0-37 – skladba do vlastního playlistu
+
+Nabídka skladby otevře výběr existujícího vlastního playlistu. Před zápisem
+se znovu ověří vlastnictví. Druhý výskyt se přidá po zapnutí duplicit.
+Po potvrzení zápisu lze při zpoždění zopakovat ověření obsahu.
+
+Michal ověřil přidání na Jolle.
+
+## Sestavení 0.1.0-36 – nový prázdný playlist
+
+Knihovna → Playlisty nabízí vytvoření prázdného playlistu a výběr
+viditelnosti. Potvrzený playlist je vidět hned po získání jeho ID a v přehledu
+vydrží, i když ho YouTube Music zařadí se zpožděním. Nepotvrzený výsledek
+zamkne odeslání v aktuálním formuláři a obnoví seznam ke kontrole.
+Mezi přesunem dolů a odebráním z fronty přibyla mezera.
+
+Michal ověřil vytvoření i volbu viditelnosti na Jolle.
+
+## Sestavení 0.1.0-35 – odebírání z fronty
+
+Nabídka skladby odebere konkrétní výskyt z fronty. Hrající či pozastavený
+výskyt se označí a odebere po dohrání, přechodu na jinou skladbu nebo
+zastavení. Při čekání na pokračování zůstává označený řádek ukazatelem,
+od kterého přehrávač najde první další skladbu. Mezi přesuny nahoru a dolů
+přibyla mezera.
+
+Michal ověřil odebírání na Jolle.
+
+## Sestavení 0.1.0-34 – přesuny ve frontě
+
+V nabídce skladby ve frontě je přesun nahoru a dolů. Přesouvá se konkrétní
+výskyt a přehrávač pokračuje na stejné pozici. Přednačtení sleduje nové
+pořadí. Při zapnutém náhodném přehrávání se upravuje náhodná posloupnost.
+
+Michal ověřil přesuny na Jolle.
+
+## Sestavení 0.1.0-33 – odběry interpretů
+
+Přihlášený uživatel může v horní nabídce detailu interpreta zapnout nebo
+zrušit odběr. Zápis míří na kanál z hlavičky interpreta. Při zpožděné odezvě
+se opakuje jen ověřovací čtení podle časování z desktopu. Čekání končí při
+změně účtu nebo ukončení aplikace. Přehled Knihovna → Interpreti se obnoví.
+
+Michal ověřil odběry na Jolle.
+
+## Sestavení 0.1.0-32 – cizí playlisty v knihovně
+
+Hledání má volbu Playlisty pro otevření cizího playlistu z katalogu. Horní
+nabídka detailu používá výslovné ovládání z jeho hlavičky. Aplikace ověří
+identitu, vlastnictví a stav před zápisem a stav po zápisu. Po změně se
+obnoví přehled Knihovna → Playlisty.
+
+Michal ověřil uložení cizího playlistu na Jolle.
+
+## Sestavení 0.1.0-31 – alba v knihovně
+
+Horní nabídka detailu alba nabízí přidání a odebrání alba pro přihlášený účet.
+Stav vychází z ovládacího prvku v hlavičce alba. Před zápisem aplikace znovu
+ověří cíl i stav a po zápisu ověří výsledek. Knihovna → Alba se při návratu
+načte z YouTube Music. Album se může v přehledu dál zobrazovat kvůli uloženým
+jednotlivým skladbám.
+
+Michal potvrdil funkčnost na Jolle.
+
+## Sestavení 0.1.0-30 – skladby v knihovně
+
+Michal ověřil srdíčka ze sestavení 29 na telefonu. V Informacích o skladbě
+přibylo přidání a odebrání z knihovny. Aplikace zjistí stav ze skladby ve watch
+playlistu, případně z odpovídající skladby na albu. Před zápisem načte čerstvý
+stav a použije příslušný feedback token. Po zápisu stav znovu ověří. Stránka
+Knihovna → Skladby se při návratu aktualizuje, a to i po neověřeném zápisu.
+
+Prošlo 229 offline testů a kontrola QML a českých překladů. Michal potvrdil
+funkčnost na telefonu.
+
+
+## Sestavení 0.1.0-29 – značka oblíbené skladby
+
+V seznamech skladeb a ve frontě má kladně hodnocená skladba vedle názvu
+malé srdíčko. Značka reaguje na potvrzené změny hodnocení během relace.
+Ovládání hodnocení je na stránce Informace.
+
+
+## Sestavení 0.1.0-28 – hodnocení skladby
+
+Stránka Informace nabízí přihlášenému uživateli kladné a záporné hodnocení
+a jeho zrušení. Zápis běží na pozadí s uloženou relací. Výsledek se přiřadí
+podle ID skladby a čísla požadavku. Zobrazení se aktualizuje po úspěšné odpovědi
+a Oblíbená hudba se obnoví při nejbližším zobrazení. Při chybě zůstává zobrazené
+předchozí hodnocení. U skladeb s chybějícím hodnocením se zobrazí stav
+Nezjištěno, dokud aplikace nedostane hodnocení ze seznamu nebo z vlastního zápisu.
+
+Prošlo 226 offline testů a kontrola QML a českých překladů.
+Michal ověřil hodnocení na telefonu.
+
+
+## Sestavení 0.1.0-27 – akce alba a playlistu
+
+Michal schválil pokračování po automatickém ověření chybové větve 26.
+Detail alba a konečného playlistu nabízí po úspěšném načtení čtyři akce v horním
+menu. Náhodně používá místní kopii kolekce s původními indexy a zachová opakované
+výskyty. Mix předává `RDAMPL` zdroj sestavený z playlist ID, u alba získaného
+z `audioPlaylistId`. Neúspěšný požadavek ponechá stávající frontu.
+
+Vložení kolekce přeskočí nedostupné skladby a přidá zbytek v původním pořadí
+jako jeden blok. Běžící audio a režimy přehrávání pokračují, prázdná fronta
+se připraví na ruční spuštění. Fronta používá dosavadní pravidla pro ruční úpravy,
+včetně odpojení průběžně načítaného zdroje při vložení.
+
+Prošlo 223 offline testů a kontrola syntaxe upravených QML souborů.
+Michal ověřil akce alba a playlistu na telefonu.
+
+
+## Sestavení 0.1.0-26: automatické pokračování mixu, ruční zásah jen po chybě
+
+Michal přijal Historii a Mixy pro vás z 25 jako funkční. Schválil odstranění
+rušivého tlačítka běžného dočítání a žádnou náhradu v pulldownu. Historii včetně
+současného get_history ponecháváme beze změny.
+
+PlaylistPage má pouze informaci o automatickém pokračování. QueuePage ukáže
+Zkusit načíst další skladby až po problému. U generovaného mixu se zachová živý
+API reader a poslední platný continuation cursor; ruční retry tedy neopakuje
+úvodní get_watch_playlist a nenahrazuje frontu. WatchPages nastavuje request
+phase před každým pokusem. Stejně jako Desktop se za retryable považuje selhání
+ve fázi request, nikoli rozbitý parser/odpověď nebo opakovaný token. Tyto trvalé
+chyby dál ponechávají prefix a odkazují na Obnovit.
+
+Dynamický generátor po retryable chybě vydá bezpečný error event a pozastaví se
+na controllerovém request_more. Backend podrží vazbu, označí dostupné retry a
+zastaví nové automatické pokusy do ručního zopakování. Úspěch připojí pouze
+novou dávku, vymaže hlášku a obnoví původní automatické pokračování. Čekající
+poslech může pokračovat; pokud uživatel stiskl Stop, doplnění neobnoví audio.
+Zrušení, změna fronty, odhlášení a shutdown dál ukončí starý reader.
+
+Stejná podmíněná frontová akce při problému skladbového rádia vynuluje jeho
+refill retry deadline a použije existující maybeRefill, bez nové fronty. Jeho
+původní 30s automatické opakování zůstává. Čekání bez právě běžícího požadavku
+po chybě nepředstírá aktivní síťový busy spinner.
+
+Ověření: 219 offline testů včetně skutečného watch parseru, timeout/retry se
+stejným tokenem, odmítnutí parse/token chyby, pozastavení readeru po chybě,
+QML ručního retry, ochrany po Stop a skladbového rádia. Syntaxe změněných QML,
+instalační seznam Python modulů a české hlášky ověřeny. SDK a telefonní test 26
+zůstávají na Michalovi. RPM Release 26; další plánovaný blok jsou akce kolekcí.
+
+
+## Sestavení 0.1.0-25: Historie a Mixy pro vás
+
+Po Michalově přijetí 24 a porovnání s desktopem schválen další krok: doplnit
+hlavní destinace Historie a Mixy pro vás. Finální přeuspořádání hlavní stránky a
+pulldownu zůstává odložené až po vyzkoušení funkčního celku.
+
+CatalogPage přidává osobní kategorie history/mixes a sdílenou navigaci se
+samostatnými objectName. Historie čte get_history a normalizuje skladby bez
+odstranění opakovaných poslechových výskytů. Personalizované mixy přebírají
+Desktop loadMixes: get_home(limit=20), ID RDTMAK, dedup ID, žádné hledání podle
+lokalizovaného názvu sekce. Karty mají obal a otevřou existující PlaylistPage.
+Oba osobní zdroje vyžadují přihlášení, podporují Obnovit a oddělují prázdný stav
+od chyby. Skladby Historie i obsahu mixu mají stávající TrackActions.
+
+Z Desktop paging.py převzat WatchPages s přesnými next/Radio continuation
+parametry, prvním get_watch_playlist(limit=0) na kopii klienta a shuffle=False.
+RD identifikátory včetně VLRD používají generovaný watch stream; běžné playlisty
+pokračují původními PlaylistPages. Zachovává se serverové pořadí a výskyty,
+opakovaný token či porušená odpověď vyvolá bezpečnou chybu. Po nejvýše třech
+úvodních blocích bez přehratelného preview a s pokračováním se čtení ukončí
+chybou, jako v desktopovém úvodním hledání.
+
+Controller drží autentizovaný stream/cursor po první části a další blok čte
+pouze na request_more. Čekající pracovní vlákno kontroluje zrušení; nepřipnutý
+starý stream se při novém požadavku probudí a ukončí, připnutý stream hrající
+fronty pokračuje nezávisle na aktuálním prohlížení. Fronta požádá o pokračování
+při nejvýše pěti zbývajících hratelných skladbách; lze jej vyžádat i tlačítkem
+Načíst další skladby v detailu. UI odděluje dostupné pokračování od právě
+probíhajícího HTTP načítání, nevydává idle dynamický preview za trvale busy.
+Stop zamezí pozdnímu autoplay i novým automatickým požadavkům. Další stránka
+se připne ke správné frontě bez restartu audia. Opuštěný dříve připnutý stream
+s již neexistujícím aktuálním playlistovým pohledem se při změně fronty ruší.
+
+Odchylka vůči Desktop dynamic mix: chyba pokračování zatím nepoužívá jeho
+30sekundové automatické retry; ponechá prefix a zobrazí pokyn k Obnovit.
+Předchozí skladbové rádio má svůj původní retry a nedotčenou normalizaci.
+Cover Play/Pause nyní respektuje také čekání na pokračování seznamu.
+
+Ověření: 212 offline testů včetně přibalených watch parserů, klasifikace zdrojů,
+History/home normalizace, čekání a zrušení streamů, osobní autentizace,
+navigace a skutečných QML funkcí pro on-demand doplňování a Stop. Syntaxe
+změněných QML a české pokrytí hlášek prošly. SDK build ani nové osobní stránky
+na telefonu v tomto prostředí neověřeny. RPM Release 25; scénáře jsou v README.
+
+
+## Sestavení 0.1.0-24: postupné načítání seznamů podle desktopu
+
+Michal potvrdil funkčnost buildu 23. Požádal o chování desktopu: první část
+seznamu ukázat hned, už načtené skladby umožnit přehrát a viditelně dočítat zbytek.
+
+Nový `python/felismusic/paging.py` přebírá PlaylistPages, LibrarySongPages a
+LibraryArtistSongPages z desktopu. Používá parsery přibaleného ytmusicapi 1.12.3,
+první dotaz s limit=0 na mělké kopii klienta a přesné pokračovací tokeny.
+Kopie nepřepisuje sdílený klient/session. LibraryCollectionPages obdobně obsluhuje
+přehled playlistů/alb/interpreta. Opakované tokeny jsou chyba, prázdná mezistránka
+s tokenem není konec. Zrušení se kontroluje před další stránkou i při HTTP dotazu.
+
+Controller odesílá jednotlivé dávky se stavem `more`. Každý browse požadavek má
+samostatný rušitelný token; právě přehrávaný neúplný zdroj se připne a přežije
+nový browse ve stejné kategorii. Nepřipnuté starší požadavky se ruší. Ukončená
+vlákna uklízejí tokeny, logout/shutdown potlačuje i pozdní připnuté výsledky.
+
+Backend připojí zbytek zdroje k vytvořené frontě. Zachová pořadí i duplicity,
+metadata, nedostupné řádky, index aktuální skladby a shuffle historii. Dávky se
+připojují bez restartu audia a bez přestavění dosavadních řádků fronty. Po dohrání
+prefixu lze čekat na další hratelný řádek; Stop toto čekání zruší. Repeat-all
+neobalí neúplný prefix; repeat-one zachovává dosavadní chování. Nová fronta, mix
+nebo ruční přidání skladby odpojí předchozí zdroj. Načítání osobních seznamů
+nezapisuje nic do YTM. Při chybě pokračování zůstává prefix a výslovná hláška,
+Obnovit opakuje načítání od začátku.
+
+CatalogPage/ContentPage mají dávkové doplňování vlastních modelů. Odejití ze
+zdrojové stránky při zahájení přehrávání nepřeruší připnutou frontu. Signály
+stránek se párují podle request ID i při souběžném prohlížení jiného seznamu.
+PlaylistPage/LibraryPage doplňují globální modely. Nativní UI ukazuje počet
+načtených položek, dočítání a možnost přehrát už načtenou část. Překlady doplněny.
+Album detail je jeden API dotaz; vydání alba/singly interpreta zatím zachovávají
+původní úplné čtení. Mix/radio a audio prefetch se nemění.
+
+Ověření: 190 offline testů včetně skutečných přibalených parserů a QML JS;
+syntaxe změněných QML a pokrytí českými překlady. Michal následně potvrdil
+postupné načítání ve 24 jako funkční na telefonu a výrazně příjemnější při
+používání. Nejde o samostatné potvrzení každého okrajového scénáře. SDK nebyl
+spouštěn v tomto prostředí. RPM Release 24; telefonní scénáře jsou v README.
+
+Po referenčním průchodu desktopu vzniklo `DESKTOP_PARITY.md`: srovnání aktuální
+SFOS 24 a desktopové 1.0.1 podle zapojeného kódu, včetně částečných shod a
+chybějících funkcí. Jde o dokumentační krok bez dalšího buildu.
+
+
+## Sestavení 0.1.0-23: knihovní Skladby a Oblíbená hudba
+
+Michal schválil další funkční krok. Součástí tohoto buildu je předem připravené
+odstranění přímého Hledat ze společného pulldownu; Hledat je pouze v Přejít na… .
+Kvůli samotnému odstranění položky nebylo děláno zvláštní RPM.
+
+Hlavní Knihovna doplňuje Skladby mezi Playlisty a Alba. Přejít na… doplňuje
+Oblíbenou hudbu mezi Knihovnu a Frontu. Oba seznamy obsluhuje rozšířený
+CatalogPage s vlastním modelem a snapshotem pro přehrání od vybraného řádku.
+Skladby čte get_library_songs(limit=None), Oblíbená hudba get_liked_songs(limit=None)
+a její tracks (API je autentizovaný playlist LM). Nejde o záměnu těchto dvou
+zdrojů. Celé načítání přes session zachovává rušení před dalšími HTTP dotazy.
+Není zaveden limit 25/100; pořadí, duplicity, chybějící metadata a nedostupné
+řádky se zachovávají stejně jako u playlistu. Chybějící likeStatus v oblíbeném
+seznamu se odvozuje jako LIKE z jeho členství, bez zápisu do služby nebo úpravy
+původního API objektu. Hodnocení stále není editovatelné.
+
+Krátké klepnutí vytvoří novou frontu od vybrané položky a otevře ji; režimy se
+resetují podle dohody. Podržení má společné TrackActions (Jako další, Na konec,
+album/interpret podle dostupných ID, Informace, Mix). Covery a navigace se
+přenášejí přes stejnou normalizaci. Obnovit načte seznam znovu, prázdné zdroje
+mají vlastní stav, chyba není vydávána za úspěšný prázdný seznam. Načtení ani
+přepnutí nezmění hrající queue a uložené lokální modely jiných browse stránek.
+
+Oblíbená hudba má hlavní route/tag liked, aby šel opakovaný návrat na existující
+stránku bez růstu stacku a se zachováním scrollu. Osobní seznamy vyžadují ready
+ověřený účet, nikdy se nenahrazují anonymní odpovědí. Fronta/vlastní data se
+nenačítají ani nemažou pouhým vstupem do osobního seznamu. Historie a Mixy pro vás
+zůstávají dalším krokem; nejsou přidány nefunkční odkazy ani zápisové operace.
+
+Release 23. Upraveny browsing.py/controller.py, CatalogPage/MainPage/
+NavigationPage, ApplicationWindow route, již připravený BrowseMenu, spec a
+překlady. Prošlo 166 testů, syntaxe všech QML a pokrytí českých textů.
+Nové testy: přesné osobní endpointy s limit=None, zachování duplicit a metadat,
+prázdný seznam, LIKE bez mutace raw dat, chybový stav bez anonymní náhrady,
+pozdní knihovní odpověď po volbě oblíbených, autorizace a opakovaná navigace
+se zachováním stavu. SDK build a oba skutečné osobní seznamy na Jolle čekají.
+
+## Potvrzení 0.1.0-22 a drobnost připravená pro další funkční build
+
+Michal potvrdil ostatní změny 22 jako v pořádku, ale nechce dvojí Hledat:
+jednou přímo v pulldownu a jednou v Přejít na…. Má zůstat pouze v Přejít na… .
+Výslovně nechce kvůli tomu samostatný build, oprava se přibalí k další funkci.
+
+Z BrowseMenu odstraněn přímý vstup Hledat. Ve zdrojích tak společné pořadí
+shora tvoří verze, Účet, případné akce stránky a Přejít na… jako první odspodu.
+NavigationPage nadále obsahuje Hledat, Knihovnu a Frontu. Syntaxe BrowseMenu
+ověřena; Release zůstává 22 a nebylo vyžádáno sestavení. Změna zatím není
+telefonicky ověřená; musí být zahrnutá a popsaná v příštím funkčním buildu.
+Další navržený krok podle dosavadního plánu: knihovní Skladby a Oblíbená hudba,
+poté Historie a Mixy pro vás. Nové funkce v tomto kroku neimplementovány.
+
+## Sestavení 0.1.0-22: pořadí pulldownu a společný Účet
+
+Michal upřesnil navigační návrh: Přejít na… má být nejbližší položka odspodu,
+nad ním Hledat. Samostatná Fronta v pulldownu je zbytečná, protože je v Přejít na.
+Přihlášení a odhlášení chce pod jediným Účtem nahoře pod verzí. Nejde o telefonní
+potvrzení celé 21; je to navazující úprava rozložení.
+
+BrowseMenu nyní definuje celé pořadí shora: verze, Účet, případné akce stránky
+(Vyprázdnit frontu / Obnovit), Hledat, Přejít na…. Stránkové akce jsou předávané
+přes showRefresh/refreshEnabled/refreshRequested a showClearQueue, aby nemohly
+připojením dalších menu children odsunout Přejít na z poslední pozice.
+Fronta zůstává v rozcestníku a v dolní liště. Verze i Účet jsou jednotně dostupné
+na browse stránkách. Přejít na zůstává nejbližší výběr i při Obnovit/vyprázdnění.
+
+Nová AccountPage ukazuje stav/jméno účtu, kontrolu a případnou chybu. Nepřihlášený
+má tlačítko Přihlásit se do dosavadního vlastního WebView; přihlášený Odhlásit se
+a zavřít do stejné dříve ověřené logout operace. Návrat z úspěšného přihlášení
+je na nativní stránku Účet. Samotné otevření Účtu nic neodhlašuje a nepřerušuje
+hudbu. Account má vlastní route/tag a stejně jako hlavní sekce používá již
+existující stránku. Rozcestník ho nezobrazuje jako hlavní obsahovou sekci.
+
+Release 22. Upraveny BrowseMenu, MainPage, stránkové konfigurace menu, App route,
+nová AccountPage, .pro, spec a překlady. test_navigation přidává otevření a
+opakované použití Účtu bez zásahu do fronty. Syntaxe všech QML a pokrytí českých
+textů ověřeny. Finální sada má 158 testů. SDK build, pořadí pohybem pulldownu
+a přihlášení/odhlášení přes novou stránku ještě čekají na Jollu.
+
+## Sestavení 0.1.0-21: jednotné vstupy do hlavních sekcí
+
+Michal schválil další krok sjednocení mobilní navigace podle zaznamenaného návrhu.
+Tento build implementuje navigační základ, nepředstírá chybějící obsah:
+NavigationPage nabízí Hledat, Knihovnu a Frontu. Oblíbená hudba, Historie a Mixy
+pro vás přibudou až s reálným napojením. Knihovna zůstává první stránkou.
+
+BrowseMenu je společný pulldown s Přejít na…, Hledat a Fronta ve stejném pořadí.
+Používají jej hlavní knihovna, seznam playlistů, playlist, hledání, přehledy
+alb/interpreta, obsah alba/interpreta, výběr interpreta, informace a fronta.
+Vlastní akce stránek (Obnovit, Vyprázdnit frontu, přihlášení/odhlášení, verze)
+zůstávají za společnými vstupy. Přímý vstup právě otevřené sekce je zakázán,
+Fronta je dostupná při neprázdném seznamu i po Stop, hledání po ready a mimo
+ověřování účtu. Krátký výběr sekce a přihlašovací WebView tento browse menu
+nedostávají: nejde o běžné prohlížení hudby.
+
+Backend pouze emituje navigateRequested; ApplicationWindow spravuje UI stack.
+Main/Search/Queue/Navigation mají jednoznačné objectName. Přejít na už otevřenou
+hlavní sekci provede pop na tutéž instanci, zachová její obsah/pozici a odstraní
+stránky nad ní. Opakovaný vstup do aktuální sekce nic nepřidává. Nový cíl z
+NavigationPage nahrazuje navigační rozcestník, aby při zpětném gestu nepřekážel;
+nový cíl přímo z browse menu se běžně přidá nad zdrojovou stránku. Dolní lišta
+používá stejný centrální vstup do Fronty a nevytváří kopii při pouhém návratu.
+
+Spuštění skladby a vytvoření mixu ze zdrojových seznamů ponechává dosavadní
+push fronty: zpětné gesto má vrátit právě tento zdroj, i když dřívější fronta
+existovala hlouběji ve stacku. Deduplikace se týká vstupů hlavní navigace a
+mini lišty, nikoli odstranění zdrojové historie při každém novém přehrání.
+Přehrávání, přednačítání, radio refill a API se tímto buildem nemění.
+
+Release 21. Nové BrowseMenu.qml a NavigationPage.qml, upravené browse stránky,
+PlaybackBar.qml, ApplicationWindow/Backend, .pro, spec a překlady. Prošlo 157
+testů a syntaxe všech QML i kontrola českých textů. Nový test_navigation.py
+spouští skutečnou navigate funkci s modelem stacku: návrat do stejné knihovny/
+hledání včetně stavu, nahrazení rozcestníku novým cílem, zvýraznění zdroje,
+opakované vstupy bez růstu stacku, zakázaný/neznámý cíl bez zásahu.
+API find/pop/push/replace ověřeno v cílovém Silica PageStack. SDK build a
+přehlednost/skutečné návraty na Jolle zatím čekají.
+
+## Ověřená 0.1.0-20 a návrh jednotného mobilního ovládání
+
+Michal potvrdil nový výběr sekce jako v pořádku a přehlednější; řešení přijímá,
+přestože nahrazuje problematické inline menu jiným ovládáním. Verze 20 je tím
+telefonicky ověřená v rozsahu tohoto výběru. Dále dodal desktopové screenshoty
+navigace a knihovny a žádá nezapomenout na jednotné, intuitivní ovládání se stejným
+funkčním rozsahem. Nechce kopii desktopového GUI. V tomto kroku jen plánujeme,
+žádná nová implementace ani RPM build.
+
+Následující rozložení je návrh k dalšímu vývoji; ne hotová/schválená změna celé
+navigace. Dřívější dohoda o Knihovně jako první stránce zůstává platná.
+
+| Desktopová oblast | Navržená podoba SFOS |
+| --- | --- |
+| Hledat, Knihovna, Oblíbená hudba, Historie, Mixy pro vás, Fronta | Společná navigační stránka Přejít na… dostupná konzistentně z prohlížení; Hledat a Fronta zůstanou rychle dostupné |
+| Knihovna: Playlisty, Skladby, Alba, Interpreti, Profily, Podcasty, Nahrané | Viditelné položky knihovny, zaváděné po skutečném napojení funkcí; první stránkou nadále Knihovna |
+| Řadit podle | Zřetelné tlačítko se samostatným výběrem, který respektuje výřez; stejný význam řazení napříč seznamy |
+| Akce nad celým playlistem/albem/interpretem | Konzistentní pulldown: přehrát/náhodně/mix/celý seznam do fronty a příslušné změny knihovny či playlistu podle práv |
+| Akce jednotlivé skladby nebo položky | Podržení, jednotný slovník a pořadí akcí; zobrazovat pouze podporované akce |
+| Výstupy, Účet, Info | Společné pomocné vstupy; Výstupy až s podporou odpovídajících zařízení, účet a informace bez zabírání místa v obsahu |
+| Přehrávání při prohlížení | Jednotná dolní lišta s přístupem k frontě, stejné ovládání a chování návratu |
+
+Rozlišovat Mixy pro vás (osobní doporučené seznamy z hlavní navigace) a Spustit
+mix (rádio podle zvoleného obsahu). Přenést také knihovní Skladby, Profily,
+Podcasty a vlastní Nahrané, které na SFOS zatím chybí. Řazení, hodnocení,
+členství v knihovně/odběry, vytváření/úpravy/smazání playlistů, hromadné operace,
+editace fronty a kolektivní přehrání/mix zůstávají v seznamu parity s desktopem.
+MPRIS/BT a Cast nejsou touto UI diskusí zrušené ani hotové.
+
+Doporučený další postup: nejprve sjednotit vstupy do hlavních sekcí a jejich
+názvy; následně připojovat chybějící obsah (knihovní Skladby, Oblíbená hudba,
+Historie, Mixy pro vás), řazení a akce nad celými seznamy. Další sekce a zápisové
+operace navazují podle priorit. Nezobrazovat nefunkční budoucí tlačítka.
+Před konkrétní úpravou vysvětlit výsledné chování; mobilní navigaci ověřovat na
+Jolle a zachovat přehled o tom, odkud uživatel přišel.
+
+## Sestavení 0.1.0-20: výběr sekce mimo horní výřez
+
+Michal potvrdil ostatní úpravy 0.1.0-19 jako v pořádku. Zjistil, že opětovné
+otevření Sekce po volbě Skladby umístí inline nabídku směrem nahoru pod výřez
+JP2026; doložil screenshot. Cílový Silica ComboBoxController předává krátkou
+nabídku přímo ContextMenu, který ji zarovnává k vybrané položce. Samotný rámeček
+ani přidaná šipka umístění nabídky neměnily.
+
+ContentPage nyní používá běžné tlačítko Sekce: aktuální hodnota a samostatnou
+SectionChoicePage. Nativní PageHeader má v cílovém SDK rezervu Screen.topCutout,
+položky jsou v seznamu pod záhlavím, tedy bez přesahu inline menu nahoru.
+Aktuální sekce je zvýrazněna. Výběr jiné sekce se vrátí a načte ji; stejná sekce
+zbytečně nenačítá hotová data, zpětné gesto bez volby ponechá původní sekci.
+Pokud se odchodem zrušilo dříve rozpracované načítání, návrat obnoví dosavadní
+standardní načtení stránky. Přehrávání a práce s frontou beze změny.
+
+Release 20. Změněny ContentPage.qml, nová SectionChoicePage.qml, .pro,
+spec a české překlady. Prošla syntaxe obou stránek a kontrola překladů/instalace.
+Na tuto malou UI změnu nebyly přidávány nové testy ani opakována celá sada 151.
+Michal potvrdil instalovanou verzi 20 a nový výběr sekcí jako v pořádku
+a přehlednější. Úspěšné sestavení vyplývá z instalovaného testu, výpis již
+podle dohody neposílal.
+
+## Sestavení 0.1.0-19: viditelné ovládání sekcí, reset režimů a verze
+
+Michal potvrdil fungující sekci alb v 0.1.0-18. Požádal o zřetelně klikací
+přepínač sekcí interpreta, mezeru mezi Otevřít album a Otevřít interpreta a
+vypnutí shuffle/repeat při vytvoření nové fronty. Také zjistil verzi 0.1.0-10
+v pulldownu, přestože instaluje 18. Nová dohoda: úspěšné RPM buildy již nemusí
+posílat, hlásí jen chybu sestavení a výsledky testování.
+
+ContentPage má kolem ComboBoxu rámeček a podbarvení a u Sekce šipku dolů;
+je zachovaný původní nativní způsob otevírání a výběru. TrackActions přidává
+prázdný prostor mezi obě navigační akce, pouze pokud jsou obě dostupné.
+startQueue po platném výběru resetuje shuffleEnabled=false a repeatMode=0 před
+sestavením pořadí. Nové playlist/album/interpret/hledání tedy nepřebírají režimy
+předchozího poslechu. Mix je už vypínal. Přidávání do stávající fronty je zachová,
+přidání do prázdné fronty je resetuje. Neplatný výběr dosavadní režimy nemění.
+Ruční posun/přirozený přechod uvnitř existující fronty režimy zachovává.
+
+Příčina verze doložená místními artefakty: Makefile měl již parametr 0.1.0-18,
+ale strings -el harbour-felismusic našlo 0.1.0-10; main.o a binárka byly stále
+z buildu 10. Pouhá změna DEFINES negarantovala inkrementální překlad main.cpp.
+Verze nyní vzniká přes QMAKE_SUBSTITUTES v generované felismusic_version.h,
+include v main.cpp vytváří skutečnou build závislost. Template je ve zdrojích,
+generovaný header v .gitignore. RPM nadále posílá version-release automaticky.
+Hostitelský regresní test qmake/make přeložil 18 a pak 19 beze změny main.cpp
+a ověřil oba výstupy; nejde o simulaci porovnání textu. SDK build musí potvrdit
+aktuální 0.1.0-19 i na telefonu.
+
+Přiložený výpis telefonu neobsahoval Python traceback, chybu QML ani hlášené
+selhání přehrávání. Obsahoval start sandboxu, hybris/Mali/Android knihovní varování
+a GST_MESSAGE_STREAM_COLLECTION. Vzhledem k funkční aplikaci je nepovažujeme za
+potvrzenou závadu aplikace; neposuzujeme tím obecně bezchybnost všech systémových
+komponent ani bezpečnost sandboxu. Hlášky v tomto kroku nepotlačujeme.
+Pro více interpretů navržen ověřený duet Lady Gaga/Bruno Mars – Die With A Smile;
+přesné vystavení dvou ID závisí na konkrétní vybrané YTM položce.
+
+Release 19. Změny ContentPage.qml, TrackActions.qml, Backend.qml, main.cpp,
+.pro, src/felismusic_version.h.in, .gitignore, spec a dokumentace. Regresní testy
+v test_build_version.py, test_new_queue_modes.py a doplněném test_enqueue.py.
+Syntaxe QML prošla. Počet všech testů po finálním průchodu: 151.
+SDK build, viditelnost sekce/mezer a nové číslo verze na Jolle ještě čekají.
+
+## Sestavení 0.1.0-18: alba, interpreti a navigace ze skladby
+
+Michal doložil build/instalaci 0.1.0-17, aplikaci otestoval. Rozdíl přednačítání
+nedokáže jednoznačně poznat: jednou bez mezery, jindy čeká každá druhá skladba.
+Výslovně chce téma uzavřít a sledovat v běžném používání. Přednačítání tím není
+na telefonu potvrzené jako spolehlivě rychlejší. Schválil další krok: Alba a
+Interpreti v knihovně a otevření jejich stránek z nabídky skladby.
+
+Hlavní Knihovna má vedle Playlistů položky Alba a Interpreti. Nový CatalogPage
+načítá celé get_library_albums/artists(limit=None) v ověřené osobní session.
+Nový ContentPage má vlastní lokální model a snapshot pro přehrání od vybrané
+skladby; album → interpret → jiné album tak nepřepíše obsah stránky pod ním.
+Každá stránka má Frontu/Hledat/Obnovit, dolní přehrávací lištu, loading/error/empty
+stav. Rozpracované načítání se při odchodu zruší a po návratu zkusí znovu;
+hotový obsah a scroll zůstanou ve vlastní stránce. Stará destrukce nesmí zrušit
+novější request jiného vnořeného detailu. Python i QML hlídají generace.
+
+Album dědí do skladeb svůj cover, album ID/název a chybějící interprety.
+Zachovává pořadí, duplicity i zakázané nedostupné řádky. Interpret nabízí sekce
+Skladby/Alba/Singly, u MPLAUC navíc výchozí Z knihovny. Katalogové skladby se
+načítají celé přes playlist pointer, alba/singly přes get_artist_albums(limit=None).
+MPLA knihovní skladby používají přesný raw endpoint s continuacemi podle
+Desktop LibraryArtistSongPages, bez tichého přesměrování na katalog po odstranění
+MPLA. Zastaví se před dalším dotazem po cancel; opakovaný token či rozbitá shelf
+je chyba. Deduplikují se seznamy alb/interpreta podle browseId, nikoli skladby.
+
+TrackActions na všech skladbách doplňuje Otevřít album a Otevřít/Vybrat interpreta.
+Více platných interpretů otevírá ArtistChoicePage, která po výběru nahradí sebe
+detailem interpreta. Položky bez platného ID akci nezobrazují. albumId a
+artistLinksJson se přenášejí od API přes snapshot do fronty, mixu i Informací;
+JSON string zabraňuje vázání fronty na vnořený QML ListModel. Hosté se zachovají,
+chybějící ID se nehádá podle cizího hlavního interpreta. Bez nového stahování
+metadat pro pouhé otevření menu. Prohlížení nepřerušuje hudbu/přednačítání/radio.
+
+Backend má nové catalog/content signály a dva oddělené request lane. Modely
+jsou lokální ve stránkách; pyotherside chyba ukončí jejich busy přes error signal.
+Osobní přehledy nepřecházejí na anonymní API. Katalogové detaily lze otevřít i
+z anonymního hledání; _api nyní podporuje cancellation mezi HTTP požadavky.
+Logout a nové přihlášení ruší i nové browse lane. Chyby posílají pouze request,
+ne surové URL/credentials. Úpravy knihovny, odběry a kolektivní mix/náhodné
+přehrávání nad interpretem/albem ještě nejsou přeneseny; akce skladby jsou stejné
+jako na ostatních stránkách. Vlastní upload knihovna je samostatný budoucí krok.
+
+Release 18. Nové browsing.py, CatalogPage.qml, ContentPage.qml a ArtistChoicePage.qml;
+upraveny library.py/controller.py, Queue.js/Backend.qml, TrackActions.qml, hlavní
+a tři dosavadní skladbové stránky, .pro, spec, překlady a UPSTREAM.md.
+Prošlo 147 testů, syntaxe všech QML a pokrytí českých textů. Nové test_browsing.py
+pokrývá skutečné přibalené parsery a continuation requesty včetně prázdné mezistránky,
+opakovaného tokenu, duplicit a cancel. Controller/QML testy pokrývají izolaci
+requestů, stale výsledky, logout, bezpečné chyby a zachování přehrávaného souboru.
+Modely/test fronty ověřují album kontext, hosty a více interpretů a zachování
+navigace po snapshotu. SDK build a skutečný telefonní průchod teprve čekají.
+
+## Sestavení 0.1.0-17: přednačítání audia následující skladby
+
+Michal uvedl, že doplňování v 0.1.0-16 funguje (bez samostatného rozpisu všech
+síťových scénářů). Po vysvětlení rozdílu mezi přímým stahováním, přednačítáním
+a metadatovým doplňováním mixu schválil další krok: přednačítání audia.
+
+Po přijetí audio_ready QML syncPrefetch vybere následující dostupnou pozici
+ve skutečném _playOrder a pošle videoId Pythonu. Přepočítá ji i po vložení
+skladby, změně shuffle/repeat, vytvoření mixu se zachovaným audiem a doplnění
+rádia. Při repeat-song, konci bez opakování nebo opakované jednopoložkové frontě
+se nepotřebný prefetch zruší. Duplicitní ID na různých pozicích zůstávají
+samostatné položky. Za běžící přípravy aktuálního audia sync nezasahuje do
+handoffu; další cíl spočítá až po audio_ready. Pauza dokončení prefetch nebrání.
+
+Controller má jediný standby slot _Prefetch (ID, cancel/done Event, výsledek).
+Foregound i prefetch používají společnou _prepare_track se stejnými scoped
+credentials, přímým resolverem a yt-dlp/Deno fallbackem. Žádná změna direct_audio
+ani audio.prepare_audio. Hotový výsledek se při play převede do dosavadního
+_files/QML vlastnictví; rozpracovaný cíl se převezme a asynchronní play worker
+počká na tentýž download. Nevytváří druhé stahování stejného čekajícího cíle.
+Při selhání prefetch běžná foreground příprava zkusí skladbu znovu. Chyba
+spekulativního downloadu nepublikuje audio_error a neruší aktuální poslech.
+Stejný cíl se po selhání na každé UI aktualizaci nestahuje znovu.
+
+Změna cíle ruší původní standby soubor i práci; Stop, odhlášení, import účtu
+a shutdown ruší prefetch. Zrušený claimed worker kontroluje play generaci a
+odstraní pozdní výsledek. _start může pro play vždy vstoupit do cleanup větve,
+i když před startem threadu přišel novější požadavek. Uzavřený controller
+odmítá spuštění a uvolní převzatý job. Hotový prefetch není před převzetím
+v _files, release proto nemůže omylem smazat standby soubor. Chrání se i úklid
+při výjimce z credentials context manageru po dokončeném downloadu.
+Audio_ready obsahuje prefetched boolean pro ověření, bez URL/credentials v logu.
+Normální přechod nadále neruší souběžný metadatový refill rádia.
+
+Release 17. Změněny controller.py, Backend.qml, spec a dokumentace; nové
+tests/test_prefetch.py a tests/test_prefetch_qml.py, aktualizované JS harnessy
+pro mix/refill/frontu zahrnují syncPrefetch. Prošlo 128 testů a syntaxe všech
+QML. Regrese zahrnují hotový i běžící handoff bez druhého stažení, Stop při
+čekání, změnu cíle, nezasažení hrajícího souboru, pozdní výsledek, tichou chybu
+a foreground retry, Stop/logout/shutdown, scoped credentials a selhání jejich
+úklidu. QML testy kontrolují další dostupnou pozici, shuffle, wrap fronty,
+repeat-song/singleton a ochranu připravovaného/stopped stavu.
+
+SDK build a rychlost přechodů na Jolle zatím čekají. Přednačítá se jedna
+následující skladba, ne celá fronta. První spuštění a nepřednačtený skok stále
+čekají na přípravu celého souboru; nejde o gapless přehrávač ani streaming.
+
+## Sestavení 0.1.0-16: průběžné doplňování rádia
+
+Michal schválil automatické doplňování mixu po ověřené opravě coverů v 0.1.0-15.
+Při nejvýše pěti zbývajících dostupných skladbách běží na pozadí samostatný
+refill dotaz (limit 100, radio=True) podle poslední skladby plánovaného pořadí.
+QML kontroluje podmínky jednou za sekundu, včetně pauzy s připraveným souborem;
+po Stop je časovač neaktivní. Současně může běžet jen jeden refill. Dotaz má
+v Pythonu samostatný lane/token, aby jej normální přechod na jinou skladbu
+nerušil. Controller.play proto ruší audio/mix, ale ponechá refill; explicitní
+Stop, logout, import účtu a shutdown jej zneplatní.
+
+Queue.appendRadio filtruje opakovaná videoId vůči celé frontě i uvnitř bloku,
+vynechává neplatné/nedostupné položky a zachovává cover/album/hodnocení. Stávající
+pozice, hudba, pauza, historie Vzad i náhodný plán se nemění, nové pozice se
+připojí na konec. Běžné připojení jen přidá modelové řádky; nemaže staré delegáty
+ani otevřené kontextové menu. Ruční vložení či změna režimů zneplatní rozpracovaný
+refill; rádio může později načíst nový podle upravené fronty. Nový playlist/
+jedna skladba a vyprázdnění ukončí radioActive. Stop ponechá frontu a režim rádia,
+ale odjistí _radioArmed; teprve nové ruční Play a audio_ready rádio znovu odjistí.
+
+Po přirozeném dohrání poslední skladby v neopakovaném rádiu se uvolní dokončený
+soubor a čeká se na doporučení. Úspěšný refill přejde na první novou položku.
+Chyba či blok bez nových ID nemění frontu a nastaví prodlevu 30 sekund; po ní
+se zkusí další dotaz. Ve frontě je stav načítání/čekání a přeložená informace
+o dalším pokusu. Čekání zruší Stop i tlačítko pauzy (také na coveru a mini liště).
+Pozdní úspěch nesmí spustit hudbu. Uživatelský přechod na jinou skladbu během
+čekání zruší jen automatický návrat, nový blok se může dál připojit.
+Opakování jedné skladby i celé fronty má před čekáním přednost. Prohlížení jiných
+stránek neruší průběžné rádio (zrušení při odchodu se týká jen vytváření nového
+mixu). Síťové operace nemusejí být fyzicky přerušené, jejich staré výsledky se
+odmítají přes request/refillBusy/radioActive/_radioArmed.
+
+Release 16. Změny Queue.js/Backend.qml, controller.py, QueuePage.qml,
+TransportControls.qml/PlaybackBar.qml/cover/CoverPage.qml, překlady a spec.
+Nové tests/test_refill.py a controller testy, aktualizované původní JS harnessy
+používají skutečné sdílené funkce cancelRefill/appendQueueRow. Prošlo všech 112
+testů, syntaxe všech QML a pokrytí překladů. Pokryta hranice 5, jediný souběžný
+dotaz, deduplikace a metadata, průchod shuffle, zachování pauzy a audia,
+dohrání/čekání/pokračování, opakování, 30s retry, Stop/pauza/ruční edit/nový mix,
+vypnuté rádio, logout/shutdown a refill během přípravy dalšího audia.
+SDK build a běh se skutečnými dalšími bloky YTM na telefonu zatím čekají.
+
+## Sestavení 0.1.0-15: oprava coverů rádia
+
+Michal potvrdil funkce 0.1.0-14 jako funkční, ale doporučené skladby mixu
+neměly cover ve frontě ani v Informacích. SDK build 14 doložil výpisem RPM.
+Nejde o bezvýhradné vizuální potvrzení buildu 14: obrázky rádia selhaly.
+
+Potvrzená příčina ve skutečně přibaleném ytmusicapi/parsers/watch.py:
+parse radio/watch používá singular thumbnail, zatímco naše library.song četla
+jen thumbnails. Desktop _thumbnail zpracovává oba klíče a seznam/dict/URL.
+SFOS nyní zpracovává oba klíče i tyto tvary; prázdné/neplatné URL přeskočí.
+Opravená normalizace naplní stejné thumbnail, které už fronta i informace
+přenášejí. Bez změn QML, přehrávání a generování mixu; nestahuje metadata navíc.
+
+Release 15, změna library.py a testů test_library.py/test_controller.py/test_mix.py.
+Prošlo všech 100 testů. Regrese pokrývají skutečný singular radio formát,
+varianty list/dict/URL, zachování priorit library obrázku, náhradní singular,
+API → normalizovaný mix a Backend → model fronty → snapshot informací.
+SDK build 0.1.0-15 prošel dle Michalova výpisu RPM. Po instalaci a výzvě
+k vytvoření nového mixu a ověření coverů ve frontě i Informacích Michal
+potvrdil „potvrzuji, funguje“. Oprava coverů je tím ověřená na Jolle.
+
+## Sestavení 0.1.0-14: Informace a Spustit mix nad skladbou
+
+Michal potvrdil telefonní test 0.1.0-13 jako funkční; přímé vstupy do fronty
+z playlistů prošly. Build 13 doložil výpisem RPM. Schválil pokračování.
+
+TrackActions je společná nabídka podržením v hledání, playlistu i frontě:
+Jako další, Na konec, Informace a Spustit mix. Informace jsou vlastní Silica
+stránka s coverem, názvem, interprety, albem, délkou a hodnocením; ve frontě
+přidává snapshot názvu a zobrazené pozice (respektuje shuffle). Metadata se
+nekontrolují dalším dotazem stejně jako na desktopu; chybějící jsou označená
+jako neznámá/nezjištěná. API normalizace i Queue.snapshot zachovávají album
+a likeStatus; radio length se převádí na duration. Ovládání hodnocení zatím
+není implementováno. Informace nezasahují do audia ani aktuálního výběru.
+
+Mix používá stejný základní dotaz jako desktop get_radio_block:
+get_watch_playlist(videoId=seed, limit=100, radio=True). Vytvoří první blok
+skutečného rádia od YouTube Music, nikoli zamíchání playlistu. Vybranou skladbu
+vkládá na začátek, ostatní blok filtruje podle platných a dostupných videoId,
+vynechá seed a deduplikuje. Prázdný/nepoužitelný blok je chyba, ne náhrada fronty.
+Aktuálně hrající či pozastavený seed zachová soubor, pozici a stav; jiný seed
+začne až po úspěšném načtení. Nový mix vypne shuffle a opakování jako desktop.
+
+Při načítání původní hudba hraje dál. Fronta ukazuje Vytvářím mix a spinner.
+Chyba ponechá původní frontu/audio, nepublikuje raw výjimky. Stop, změna skladby,
+ruční vložení do fronty, změna režimů, odchod ze stránky fronty, odhlášení a nový
+mix ruší/stárnou čekající odpověď. Python má vlastní mix lane/token; QML navíc
+hlídá request a mixBusy. Síťový dotaz nemusí být ihned přerušen, výsledek se
+po zrušení zahodí. Žádné logování cookies ani přihlašovacích URL.
+
+Důležitá mez tohoto kroku: načítá se jeden blok s API limitem 100; průběžné
+doplňování rádia před koncem jako v desktopu ještě není převedené. Bez opakování
+se proto konec načteného bloku zastaví. Toto není finální shoda všech funkcí.
+Další doporučený krok: doplňování rádia, potom album/interpreti a jejich akce.
+
+Release 14. Změny v library.py/controller.py, Queue.js/Backend.qml, společné
+TrackActions.qml, nové pages/TrackInfoPage.qml a třech stránkách s nabídkou,
+instalaci .pro, překladech a specu. Testy v test_controller.py, test_library.py,
+novém test_mix.py; existující JS harnessy doplněné o mixBusy. Prošlo 98 testů,
+syntax všech QML a pokrytí českých překladů. Testy ověřují API parametry,
+filtraci/deduplikaci, prázdný blok a chybu, zrušení/Stop/logout/shutdown/nový mix,
+zachování souboru a pauzy při stejném seedu, staré výsledky po ruční úpravě,
+snapshot informací a pozici při shuffle. SDK build a skutečný YTM mix i nové
+stránky na telefonu zatím čekají.
+
+## Sestavení 0.1.0-13: přímý vstup do fronty z prohlížení
+
+Michal potvrdil všech pět bodů testu 0.1.0-12 jako funkční: Jako další z hledání,
+Na konec z playlistu, obě akce v náhodném režimu, zachování pauzy/Stop a přidání
+do prázdné fronty bez automatického spuštění. Build 12 také prošel dle výpisu.
+
+Na jeho přání přidaná Fronta do pulldownu seznamu playlistů i detailu playlistu;
+na hlavní stránce a v hledání už byla. Stejně jako tam je dostupná při neprázdné
+frontě, včetně zastavené. Návrat vede zpět do zdrojové stránky. Přihlášení a
+vlastní stránka fronty nedostávají odkaz na další instanci fronty.
+Změněny dvě QML stránky, české překlady, Release 13 a dokumentace.
+Kontrola syntaxe obou stránek prošla. SDK build a zobrazení na telefonu čekají.
+Další plán: Informace o skladbě a Spustit mix (skutečné rádio), poté další sekce
+knihovny a odpovídající desktopové akce.
+
+## Sestavení 0.1.0-12: přidávání skladeb do fronty
+
+První krok desktopových kontextových akcí: podržení skladby v hledání nebo
+playlistu otevře nativní ListItem/ContextMenu s Přehrát jako další a Přidat na
+konec fronty. Krátké klepnutí nadále spouští nový výběr a otevírá frontu.
+Nedostupné skladby zůstávají zakázané. Akce přidávání nechává uživatele na
+zdrojové stránce; počet skladeb je vidět v dolní přehrávací liště.
+
+Queue.insertSong vytváří samostatnou kopii a zachovává duplicity. Jako další
+vkládá za aktuální pozici, na konec za poslední položku. Při shuffle se zachová
+stávající plán včetně historie Vzad, jen se přemapují indexy po vložení a nová
+položka se vloží do odpovídajícího místa plánu; znovu se nelosuje. Vypnutí
+shuffle obnoví běžné pořadí včetně vložené skladby. Opakované Jako další vkládá
+nejnovější volbu bezprostředně za aktuální skladbu.
+
+enqueueSong nesahá na audio, přehrávací generaci ani rozběhnutou přípravu;
+nezruší pauzu a nic nespustí po Stop. V prázdné frontě nastaví první vybranou
+skladbu a čeká na Play. Ručně upravená fronta má název Fronta a zruší původní
+mapování queueSourceId, aby posunuté indexy nezvýrazňovaly špatný řádek playlistu.
+Režim opakování zůstává stejný. Není přidáno přednačítání ani síťové operace.
+
+Změny: qml/Queue.js, Backend.qml, pages/SearchPage.qml, pages/PlaylistPage.qml,
+české překlady a Release 12 ve specu. Nové testy v tests/test_queue.py a
+tests/test_enqueue.py pokrývají běžné i náhodné pořadí, duplicity, nedostupné
+položky, prázdnou frontu, opakované vložení, stav audia při pauze/přípravě/Stop
+a zachování aktuální skladby. Prošlo všech 87 testů, syntaxe QML a kontrola
+pokrytí českých textů. API ListItem/menu/contentHeight ověřeno v cílovém SDK.
+SDK build a telefonní potvrzení nabídky podržením a přidávání zatím čekají.
+Informace a mix zůstávají navazujícím krokem.
+
+## Telefonní potvrzení 0.1.0-11 a rozsah desktopových akcí
+
+Michal potvrdil nainstalovanou 0.1.0-11 jako správnou a v pořádku; výpis RPM
+neposílal. Záhlaví účet vlevo / Knihovna vpravo i ostatní úpravy jsou přijaté.
+
+Výslovná priorita: port zachová desktopové funkce nad skladbami, playlisty,
+alby a interprety, zejména Spustit mix a Informace. Právě ty Michalovi na Jolle
+chybí. FinTune není cílový rozsah funkcí; referencí je FelisMusic Desktop.
+Níže ověřeno v aktuálním desktop/Main.qml (trackMenu a collectionMenu):
+
+| Oblast | Funkce k přenesení do SFOS |
+| --- | --- |
+| Skladba | Přehrát jako další, přidat na konec fronty, přidat do playlistu, spustit mix, informace, otevřít album/interpreta (výběr při více interpretech) |
+| Hodnocení a knihovna | Oblíbená/neoblíbená/zrušit hodnocení, přidat/odebrat skladbu, album či playlist z knihovny, odebírat/zrušit odběr interpreta |
+| Playlist a album | Přehrát náhodně, spustit mix, celý seznam jako další / na konec fronty, přidat seznam do playlistu |
+| Správa playlistů | Vytvořit, upravit, smazat, přidat/odebrat skladby a měnit jejich pořadí |
+| Interpret | Náhodné přehrávání a mix interpreta |
+| Fronta | Měnit pořadí, odebírat položky; u právě hrající respektovat desktopové odebrání po dohrání |
+| Odkazy | Kopírovat odkaz a otevřít v prohlížeči, pokud veřejný odkaz existuje |
+| Vlastní nahrávky a výběry | Odpovídající navigace na nahraná alba/interprety, mix nahraného interpreta, hromadné akce nad výběrem tam, kde je desktop podporuje |
+
+Tyto akce nejsou tímto zápisem implementované. Port má zachovat desktopové
+podmínky dostupnosti podle typu položky, práv a metadat; žádná nefunkční tlačítka.
+Spustit mix znamená navazující výběr skladeb/rádio, nikoli jen zamíchat stávající
+playlist. Mobilní ovládání přizpůsobit Silice: nabídka podržením položky,
+akce nad otevřeným seznamem v pulldownu a informace na vlastní stránce.
+Doporučené pořadí: základ kontextových akcí a fronta → informace a mix skladby
+→ další sekce knihovny/detailů a jejich odpovídající akce. Nový funkční krok
+zatím neimplementován; tento záznam potvrzuje rozsah a prioritu.
+
+## Sestavení 0.1.0-11: účet vlevo, Knihovna vpravo
+
+Michal upřesnil umístění: účet má být malým písmem vlevo nahoře, Knihovna
+standardně vpravo jako nadpisy ostatních stránek. Ostatní změny 0.1.0-10
+potvrdil jako v pořádku; SDK build 10 také prošel.
+
+PageHeader nyní používá title Knihovna a jeho veřejné extraContent obsahuje
+účet písmem ExtraSmall vlevo, zarovnaný k řádku titulku. Šířka je omezena
+volným prostorem před titulkem; dlouhé jméno se zkrátí pomocí Fade a nepřekryje
+Knihovnu. Nevzniká další řádek. Verze zůstává v pulldownu, automaticky 0.1.0-11.
+Ověřeno API extraContent/topMargin/titleHeight v cílovém SDK a syntaxe QML.
+Sestavení 11 a vizuální potvrzení na telefonu zatím čekají.
+
+## Sestavení 0.1.0-10: kompaktní záhlaví a úplné číslo buildu
+
+Michal potvrdil všech pět bodů telefonního testu 0.1.0-9: knihovna a playlisty,
+přechod do fronty s covery a návrat, oddělené hledání, opakování jedné skladby
+i Stop při opakování. Ovládání hodnotí jako intuitivnější. SDK build 9 prošel.
+
+Na jeho přání je účet nyní hlavní text PageHeader úplně nahoře, Knihovna je
+jeho podtitulek. Samostatný řádek účtu, verze a nadbytečný nadpis Tvoje knihovna
+už nezabírají další místo nad sekcemi. Verze je neinteraktivní MenuLabel v pulldownu.
+RPM předává %{version}-%{release} do qmake proměnné FELISMUSIC_VERSION, z níž
+C++ nastavuje applicationVersion i fcmVersion pro QML. Tím další buildy automaticky
+zobrazí správné číslo bez ručního přepisování C++; build mimo RPM bez explicitní
+verze uvádí development. Nové sestavení bude 0.1.0-10.
+
+Ověřena syntaxe MainPage.qml a existence MenuLabel v cílovém SDK. Stejná qmake
+definice byla zkompilována v malém hostitelském C++ ověření a vrací 0.1.0-10.
+Nejde o ARM/SDK build celé aplikace; ten a zobrazení na Jolle ještě čekají.
+
+Další navržený krok: akce Přehrát jako další / Přidat na konec v hledání a
+playlistech, poté zbývající sekce knihovny (alba, interpreti, oblíbené) a detail
+alba/interpreta. Následují úpravy playlistů, rádio, systémové MPRIS/BT ovládání,
+Cast a přednačítání. Přihlášení/vstupní web zůstává odložený.
+
+## Sestavení 0.1.0-9: knihovna jako domov a oprava opakování
+
+Michal potvrdil telefonní test 0.1.0-8: náhodné pořadí, opakování celé fronty,
+neopakování a Stop fungují. Opakování jedné skladby selhalo: po dohrání zůstala
+vybraná, ale znovu nehrála. Před dalším rozšiřováním požádal o změnu navigace.
+
+Hlavní stránka je nyní Knihovna s účtem a viditelnou položkou Playlisty;
+budoucí sekce přibudou přímo na stránku, zatím nejsou nefunkční zástupci.
+Hledat je v pulldownu hlavní stránky, seznamu playlistů, playlistu a fronty;
+výsledky mají vlastní SearchPage s dolní přehrávací lištou. Klepnutí na skladbu
+v playlistu nebo hledání po přijetí výběru otevře frontu. Zpět vede do zdrojové
+stránky. Fronta má malé covery, náhradní hudební ikonu a dosavadní zvýraznění
+podle pozice včetně duplicit. Hledání zachová thumbnail i v jednopoložkové frontě.
+
+Po EndOfMedia už opakování nevolá seek(0)/play() ve stejném handleru, ale odpojí
+zdroj a v následujícím průchodu událostí znovu otevře stejný lokální soubor.
+Soubor zůstává držený controllerem, nestahuje se znovu. Timer se ruší při Stop,
+chybě a změně skladby; kontrola generace a URI odmítá opožděné opakování.
+Stejnou cestu používá i jednopoložková opakovaná fronta. Skutečné chování
+Qt/GStreamer se musí znovu ověřit na Jolle; logické testy ho nenahrazují.
+
+Přihlášení beze změny podle Michalova přání. Prozkoumaný desktop:
+legacy_core.YTM_LOGIN_URL je https://music.youtube.com/library; _launch_command
+otevírá samostatný profil Firefoxu/Chromia, nikoli vlastní přihlašovací formulář.
+SFOS LoginPage otevírá https://music.youtube.com/. Úprava vstupní stránky odložena.
+
+Release 9. Prošlo 78 offline testů a kontrola syntaxe všech QML stránek. Čtyři
+nové regresní testy spouštějí skutečné JS funkce z Backend.qml s přehrávačem,
+který po EndOfMedia vyžaduje odpojení zdroje: opakování bez stahování/uvolnění,
+Stop během čekání, změna skladby a chyba při opětovném načtení. České překlady
+i instalační seznam obsahují SearchPage. SDK build a telefonní test zatím čekají. Pokus spustit tools/build-rpm.sh
+z Work narazil na odepřený přístup k /var/run/docker.sock a cache informací
+o build enginu; čekající sfdk byl ukončen. Sestavení je potřeba spustit
+z Michalova běžného terminálu jako v předchozích krocích.
+
+## Sestavení 0.1.0-8: náhodné přehrávání a opakování připravené
+
+PlaybackModes na hlavní stránce a ve frontě nabízí Náhodně a cyklus
+Neopakovat → Celá fronta → Jedna skladba. Zapnutí náhodného pořadí ponechá
+aktuální skladbu a sestaví Fisher–Yates permutaci ostatních dostupných pozic.
+Celá permutace včetně aktuální pozice se přehraje jednou bez duplicit pozic;
+opakovaná videoId jsou samostatné řádky. Vzad jde stejným plánem. Fronta zobrazuje
+plánované pořadí, nedostupné řádky jsou na konci; každá položka nese sourceIndex,
+takže vybrání i zvýraznění zdrojového playlistu zůstávají správné. Vypnutí
+náhodného režimu vrátí původní pořadí bez přerušení audia.
+
+Opakování celé fronty obaluje stávající plán, bez nového losování každého cyklu.
+Jedna skladba po dohrání přehraje stejný lokální soubor (pokud podporuje seek);
+ruční Další režim jedné skladby ignoruje. Stop/chyby/zrušený zdroj automatické
+pokračování stále blokují. Režimy se drží při nové i vyprázdněné frontě v rámci
+procesu, po restartu aplikace jsou vypnuté. Příprava audia ani autentizace se
+neměnily. Pokud soubor nepodporuje seek, opakování použije dosavadní přípravu.
+
+Release 8. Prošlo 74 testů, včetně návratu náhodným pořadím, duplicit, mapování
+zobrazených pozic, obou druhů opakování, ignorování repeat-song ručním posunem,
+jednopoložkové/prázdné fronty a Stop ochrany ve všech režimech. QML syntaxe
+a API ikon ověřené; SDK sestavení a nové režimy na telefonu zatím nepotvrzené.
+
+## Telefonní test 0.1.0-7 potvrzený
+
+Michal úspěšně sestavil 0.1.0-7 a na navazující testovací postup odpověděl
+„ano vše funguje“. Tím potvrzené: přehrání od skladby uprostřed playlistu,
+otevření fronty z dolní lišty, vpřed/vzad, přirozené dohrání po seeku ke konci
+a automatický přechod na další skladbu i zastavení pomocí Stop. Tyto funkce
+už nejsou označené jen jako lokálně testované. Vyprázdnění fronty, poslední
+položka, nedostupné řádky a rychlé souběhy nejsou touto stručnou odpovědí
+samostatně potvrzené na telefonu; zůstávají pokryté logickými testy a plánem
+rozšířených telefonních kontrol.
+
+## Sestavení 0.1.0-7: fronta připravená k testu
+
+Michal potvrdil sestavení a telefonní test 0.1.0-6: knihovna playlistů viditelná,
+namátkou zkontrolované skladby a pořadí správné, přehrávání/pauza/Stop/seek
+funkční, různé playlisty mají správný obsah. Celkovou intuitivní navigaci chce
+doladit později; další krok schválil. Test nad 25 playlistů či 100 skladeb tím
+není samostatně potvrzený.
+
+Release 7 přidává nezávislou kopii playlistu pro frontu. Klepnutí začíná od
+vybraného řádku, přirozené dohrání pokračuje na další dostupnou položku.
+Duplicity zůstávají oddělené a zvýraznění ve zdrojovém playlistu i frontě je
+podle pozice. Vpřed/vzad přeskakuje nedostupné; vzad po 3 s vrací na začátek
+aktuální skladby. Na konci se zastaví bez opakování. Hledání tvoří jednopoložkovou
+frontu. Prohlížení jiného playlistu ani obnovení načteného obsahu frontu nemění.
+
+Stop vypne automatický posun před zastavením QML audia a zachová výběr/frontu.
+Vyprázdnit frontu navíc odstraní její obsah. Chyba nepřeskočí sama na další
+skladbu. Přihlašování/odhlášení frontu vyčistí. Dosavadní request ID a Python
+rušení přípravy audia zůstávají, přidána ochrana proti dohrání zrušeného zdroje.
+
+QueuePage se otevírá klepnutím na název v dolní PlaybackBar nebo z nabídky
+hlavní stránky. Má pozice, aktuální řádek a pevné dolní ovládání se seekem.
+TransportControls sdílí hlavní stránka a fronta; mini lišta má také Další.
+Cover zachovává ověřené pauza/Stop. Queue.js je čistá JS logika kopírování
+a posunu, šest testů spouští skutečný helper přes Node pouze na vývojovém hostu.
+Celkem prošlo 67 testů. Opakování/shuffle, úpravy a ukládání fronty, MPRIS
+a prefetch nejsou tímto krokem implementované. QML kontrola/API enum EndOfMedia
+ověřené v SDK; reálné dohrání a nové UI vyžadují telefonní test 0.1.0-7.
+
+## Sestavení 0.1.0-6: nativní playlisty připravené k telefonnímu testu
+
+Nabídka Knihovna otevírá samostatnou LibraryPage a z ní PlaylistPage. Osobní
+API vždy používá uloženou session, nikdy anonymní náhradu. Knihovna i playlist
+se načítají celé (ytmusicapi 1.12.3, limit=None), na pozadí. Obě stránky mají
+obnovení, indikátor načítání, oddělené chyby a prázdný stav. Playlist zachovává
+pořadí, opakované videoId i nedostupné řádky; nedostupné nelze spustit.
+Klepnutí přehraje jednu skladbu dosavadní direct/fallback cestou; nejde ještě
+o frontu. Společná PlaybackBar má pauzu/pokračování a Stop.
+
+Request ID chrání QML modely a controller má oddělené generace pro knihovnu
+a detail. Opuštění stránky ani odhlášení nesmí publikovat starší výsledek.
+Session.api má volitelnou kontrolu zrušení před a po každém HTTP požadavku;
+po zrušení se nespouštějí další continuation requesty. Aktuální síťový dotaz
+doběhne nebo vyprší (timeout 20 s), nejde o okamžité zavření socketu.
+
+Změněny controller.py, session.py, Backend.qml, menu MainPage, balení a překlady;
+nové library.py, LibraryPage.qml, PlaylistPage.qml a PlaybackBar.qml. Release 6.
+Prošlo 61 offline testů, včetně celých seznamů, prázdného playlistu, nedostupných
+řádků, duplicit, chyb bez úniku raw zprávy, přepnutí playlistu, návratu zpět,
+odhlášení během načítání a zrušení HTTP návazností. SDK build a reálné zobrazení
+nových stránek na telefonu zatím nepotvrzené. Postup testu je v README.
+
+## Sestavení 0.1.0-5: 150 % a nové přihlášení potvrzené
+
+Michal potvrdil v 0.1.0-4 odhlášený stav po restartu a nové vyžádání Google
+přihlášení. Vyčištění vlastního WebView profilu tím prošlo telefonním testem.
+Čerstvý formulář je ale příliš drobný. Release 5 nastavuje WebEngineSettings
+pixelRatio podle Theme.pixelRatio a násobku 1.5, s volbou 100/125/150 % na
+přihlašovací stránce. Škáluje obsah enginu, nikoli QML povrch; zachovává ověřený
+user agent, explicitně desktopMode=false. API ověřené v SDK qmltypes a zdroji
+QMozEngineSettings (layout.css.devPixelsPerPx). Michal sestavil a nainstaloval
+0.1.0-5 a potvrdil: 150 % je akorát, nové přihlášení proběhlo v pořádku a hudba
+hraje. Tím prošel i návrat k přehrávání po odhlášení a novém přihlášení.
+Do účtu ani hudebního backendu se nesahalo.
+
+## Sestavení 0.1.0-4: sandbox, převzetí účtu a přehrávání potvrzené
+
+Michal úspěšně sestavil Release 4; nové SDK Requires už neobsahují chybné
+python3dist(idna), python3dist(pyopenssl) ani python3dist(sqlite3).
+Při navazujícím telefonním testu podle postupu se Sailjailem potvrdil:
+
+- Přihlásit se → vlastní web YTM → Ověřit přihlášení → automatický návrat
+  do nativní aplikace bez ručního návratu.
+- V nativní aplikaci se zobrazuje ověřený účet Michal Kasík.
+- Po úplném ukončení a znovuspuštění je účet zachovaný a přehrávání funguje.
+- Hledání, slyšitelná hudba, pauza a Stop fungují v této kombinované verzi.
+
+Tím je potvrzené propojení přibalených knihoven, vlastního přihlašovacího
+WebView a nativního přehrávače v sandboxu. Ruční tlačítko Ověřit přihlášení
+bylo použité; samostatné automatické periodické rozpoznání zatím nepotvrzené.
+Neověřeno v tomto sestavení: odhlášení s vyčištěním profilu a nové přihlášení,
+restart telefonu, vynucená yt-dlp/Deno fallback cesta a zrušení během ověřování.
+Čistý RC průchod od instalace bez zděděného WebView profilu zůstává plánovaný.
+
+
+## Oprava RPM závislostí po sestavení 0.1.0-3
+
+Michal úspěšně sestavil 0.1.0-3, ale automatický Python import scanner do
+Requires přidal python3dist(idna), python3dist(pyopenssl) a python3dist(sqlite3).
+Idna je přibalená, pyOpenSSL je volitelná a sqlite3 patří do systémového Pythonu.
+Nový Release 4 vyřazuje z generování závislostí/Provides jen soukromé Pythonové
+stromy aplikace a vendor/python. ELF kontrola launcheru i Dena zůstává zapnutá.
+Explicitně vyžaduje python3-base a python3-libs >= 3.11. Lokální rpmspec parser
+specifikaci přijal a expanze filtru odpovídá těmto dvěma adresářům. Výsledek
+SDK generování Requires musí potvrdit nové sestavení; 0.1.0-3 neinstalovat.
+
+
+## Integrace vlastního přihlášení a sandboxu — připraveno k testu
+
+Další vývojové sestavení 0.1.0-3 už nemá `Sandboxing=Disabled`. Vyžaduje
+Internet, Audio a WebView. Nativní UI otevírá vlastní LoginPage; po nalezení
+YouTube cookies backend ověří účet u Googlu a teprve potom uloží session a
+vrátí UI do nativní stránky. URL slouží pouze jako impuls ke kontrole, není
+důkazem přihlášení. Opuštění stránky zruší import i pozdní odpovědi.
+Pravidelné kontroly mají limit 12 pokusů po 5 sekundách a ruční opakování.
+Systémový browser se z aplikačního controlleru vůbec nečte.
+
+Odhlášení uloží požadavek na reset vlastního profilu, smaže aplikační session
+a aplikaci ukončí. Při dalším startu backend před načtením WebEngine odstraní
+vlastní `.mozilla` profil v cache. Živé SQLite soubory Gecko se nemažou za běhu.
+Ostatní Felis aplikace a systémový browser zůstávají mimo tento proces.
+
+`tools/prepare_vendor.py` vytváří na vývojovém počítači payload pro RPM:
+pevné verze yt-dlp, EJS, ytmusicapi a requests závislostí v čistě Pythonových
+wheelech a Deno 2.9.0 Linux ARM64. Kontroluje publikované SHA-256 a ELF architekturu,
+nespouští ARM binárku na hostu. Zachovává licence/metadatové adresáře. RPM instaluje
+soubory jednotlivě do `/usr/share/harbour-felismusic/vendor`; controller už nečte
+domácí vývojový venv a nic neinstaluje při startu. Volitelné nativní yt-dlp extras
+nejsou v tomto balíku, přibaleny jsou requests a EJS. Celá kombinace včetně Deno
+fallbacku musí projít reálným testem v Sailjailu. SDK sestavení zatím nepotvrzené.
+
+Lokálně prošlo 51 offline testů a qmllint všech aplikačních QML souborů.
+Payload `vendor/runtime.zip` byl skutečně stažený a rozbalený; v izolovaném
+Pythonu byly ověřené importy všech 8 přibalených balíků, jejich původ z payloadu,
+metadata klienta visionos a vytvoření yt-dlp klienta bez síťové extrakce.
+Přímý resolver má stejný SHA-256 jako desktopový soubor. Deno má vlastní
+`DENO_DIR` v namespacované app cache. ARM binárka se na hostu nespouštěla.
+
+
+**Dohodnutý RC test:** čistá instalace a profil bez zděděných cookies i dev-runtime,
+první spuštění v sandboxu, Google přihlášení, automatické převzetí, knihovna a
+přehrávání, restart aplikace i telefonu, odhlášení a nové přihlášení. Vývojové
+použití dosavadního WebView profilu tento test nenahrazuje.
+
+
+## Vlastní WebView session ověřená pro nativní API
+
+Telefonní `probe_login.py --own-webview` prošel:
+`session_source=felismusic_webview`, `account_verified=true`, účet potvrzený
+Googlem, `library_access=ok`, vzorek 25 playlistů. Načteno 16 YouTube cookies
+z vlastního profilu přes soukromý snapshot. Session zůstala jen v paměti
+(`credentials_saved=false`). Tím je ověřeno, že nativní ytmusicapi umí použít
+session vytvořenou vlastním WebView, včetně stavu po ukončení WebView app.
+
+Test běžel pomocným SSH Pythonem mimo sandbox; nenahrazuje telefonní test
+celého nativního přehrávače v Sailjailu. Nové `SessionStore.import_webview`
+už umí import jen tohoto vlastního profilu se stejným ověřením, atomickým
+uložením a rušením jako dřívější browser import. Nikdy se nevrací k profilu
+systémového browseru; tuto izolaci pokrývá nový test. CLI má odpovídající
+volbu `--import-webview`. UI a runtime se do plného sandboxu teprve propojí.
+
+Pokus o `--own-webview` zatím nespustil Python: starý dev-runtime na telefonu
+už není přítomný (`.../venv/bin/python3: not found`). Přihlášení tím nebylo
+odmítnuté, k jeho ověření vůbec nedošlo. Opravený postup používá
+`tools/setup_device_runtime.py --login-only`: vytvoří minimální venv s
+ytmusicapi v `~/.local/share/cz.feliscatus/felismusic/runtime`, bez Dena,
+yt-dlp a přehrávacích knihoven. Nezmění WebView profil ani systémové RPM.
+Tento pomocný runtime není ještě produkční balení pro sandboxovaný přehrávač.
+
+## WebView přihlášení přijato Googlem — 2026-11-04
+
+Michal sestavil `harbour-felismusic-webview-test` 0.1.0-1, podle poskytnutého
+postupu ho nainstaloval a hlásí úspěšné Google přihlášení do webového YTM.
+Po ukončení a znovuspuštění se vrací na YTM. Návrat na stránku sám o sobě
+ještě nepotvrzuje, že API backend může použít zachovanou session.
+
+Další diagnostika `tools/probe_login.py --own-webview` hledá cookies pouze
+pod vlastním cache kořenem `cz.feliscatus/felismusic`, bez návratu na systémový
+browser profil. Ověří účet a knihovnu u Googlu dosavadním testem v paměti.
+Použije zatím existující starý dev-runtime z SSH mimo sandbox; to je kontrola
+kompatibility vlastní session s backendem, nikoli ještě důkaz běhu nativního
+Python přehrávače v Sailjailu. Nativní sandboxová integrace je další krok.
+Nový test ověřuje, že vyhledání vlastního profilu nikdy nevybere systémový.
+
+## Namespace adresářů a samostatný sandboxovaný WebView test
+
+Michal potvrdil odinstalaci nativní testovací RPM. Na jeho požadavek jsou
+konfigurace, data a cache sjednocené pod `cz.feliscatus/felismusic`:
+
+| Obsah | Výchozí uživatelský kořen |
+| --- | --- |
+| Session a nastavení | `~/.config/cz.feliscatus/felismusic` |
+| Trvalá data a budoucí runtime | `~/.local/share/cz.feliscatus/felismusic` |
+| Audio cache a WebView profil | `~/.cache/cz.feliscatus/felismusic` |
+
+Python `paths.py` respektuje odpovídající XDG kořeny. Native controller
+už nečte starý `~/.local/share/harbour-felismusic/dev-runtime`; nový runtime
+očekává v namespacovaném datovém kořeni pod `runtime`. Pomocné setup/audio
+skripty byly přizpůsobené novým cestám. Staré soubory na telefonu zatím
+nepřenesené a nesmazané. Runtime packaging/běh fallback Dena v sandboxu
+není tímto krokem vyřešený; plnou nativní RPM zatím neinstalovat.
+
+Připraven `webview-test/`, samostatný projekt/RPM
+`harbour-felismusic-webview-test` 0.1.0-1. Oprávnění jen `Internet;WebView`,
+žádné `Sandboxing=Disabled`. Má identitu budoucího FelisMusic
+(`cz.feliscatus`, `felismusic`) a vlastní standardní Gecko profil v cache.
+Neimportuje cookies systémového browseru, neinjektuje skripty ani nemění UA,
+nemá Python ani závislost na vývojovém runtime. C++ používá QStandardPaths
+a vytvoří soukromé finální app adresáře (ne adresáře ostatních Felis aplikací).
+Jde jen o ověření Google přihlášení v nativním WebView, nikoli o hudební GUI.
+Testovací QML používá ověřený inicializační vzor z FelisChatGPT a SDK API.
+
+Ověření lokálně: 40 Python testů prošlo, syntaxe testovacího QML i shell
+skriptu prošla. RPM testu zatím nesestavené a přihlášení zatím neověřené.
+Další krok:
+
+```bash
+bash /home/michal/src/FelisMusic-SFOS/tools/build-webview-test.sh
+```
+
+Po instalaci zkoušet z Lipsticku nebo `sailjail /usr/bin/harbour-felismusic-webview-test`
+(samotná binárka z SSH by sandbox neověřila). Přihlásit se, ověřit vlastní
+knihovnu, úplně zavřít a znovu otevřít. Před instalací budoucí plné aplikace
+odinstalovat testovací RPM, protože záměrně sdílejí identitu/user profil.
+Podklady: https://github.com/sailfishos/sailjail-permissions a oficiální
+Sailfish WebView/WebEngine dokumentace; namespace nic nemění v systémovém /usr.
+
+## Sjednocení identity s Felis aplikacemi
+
+Michal požaduje konfigurační kořen `~/.config/cz.feliscatus/felismusic/`.
+Pro další build (Release 3, zatím nesestavené) změněna Qt i Sailjail identita
+na organizaci `cz.feliscatus`, aplikaci `felismusic`. SessionStore nově používá
+`XDG_CONFIG_HOME/cz.feliscatus/felismusic/auth/session.json`; výchozí kořen
+je `~/.config`. Instalační cesty/binárka/RPM zůstávají `harbour-felismusic`;
+launcher načítá resources z explicitního instalačního kořene, aby změna
+Qt applicationName nepřesměrovala QML a Python do neexistujícího adresáře.
+
+Michal oznámil odinstalaci testovací RPM. Správný příkaz na telefonu je
+`sudo rpm -e harbour-felismusic` po úplném zavření aplikace. Odinstalace
+uživatelem zatím není v tomto záznamu potvrzená. Starý dev-runtime a auth
+pod `~/.local/share/harbour-felismusic` nemažeme ani automaticky nepřenášíme.
+Nová session vznikne explicitním importem v další verzi. Stále je to
+vývojový prototyp; tyto změny samy nezapínají Sailjail.
+
+## GUI 0.1.0-2 potvrzené na Jolle — 2026-11-04
+
+Michal potvrdil start z SSH terminálu i z Lipsticku, funkční hledání,
+slyšitelné přehrávání a zastavení z aplikace i coveru. Oprava odebráním
+`Audio.notifyInterval` odstranila chybu při načítání QML.
+
+V logu zůstávají hlášky EGL/hybris (nedostupné Android/vendor knihovny,
+`invalid handle: (nil)` a upozornění na ukončení EGL). V tomto konkrétním
+testu nezabránily uvedeným funkcím; nejsou tím prohlášené obecně za neškodné.
+Do systémových knihoven telefonu kvůli nim nezasahujeme.
+
+Michal následně potvrdil všech pět požadovaných scénářů: pauza/pokračování
+v aplikaci i na coveru, seek vpřed/vzad, poslech po zamknutí, výběr jiné
+skladby nebo Stop během přípravy a úplné zavření aplikace s ukončením zvuku.
+Základní lokální přehrávání přes QML Qt Multimedia je tím ověřené na Jolle.
+Zobrazení jména účtu v GUI zatím nebylo samostatně potvrzené.
+Aplikace stále běží s vypnutým Sailjail. Další navazující téma je cílové
+sandboxování a ověření možnosti přihlášení přes vlastní WebView profil.
+
+## První start GUI — oprava 0.1.0-2
+
+RPM 0.1.0-1 se nainstalovalo, ale QML odmítlo načíst Backend kvůli
+`Audio.notifyInterval`: telefonní Qt Multimedia Audio tuto vlastnost nemá.
+Odstraněna; přehrávač použije vlastní standardní oznamování pozice.
+Spec Release zvýšen na 2. Předchozí `qmllint` kontrolovalo syntaxi, ne
+existenci této vlastnosti v telefonním typu. Sestavení a nový start čekají
+na Michala. Na telefonu se pro instalaci používá **sudo**, nikoli devel-su;
+samotná aplikace se spouští jako defaultuser bez sudo přes SSH terminál.
+
+Michal požaduje Sailjail jako cílové řešení; `Sandboxing=Disabled` je stav
+vývojového prototypu. Navrhl vlastní WebView profil v sandboxu pro přihlášení.
+To by odstranilo čtení browser profilu, ale přijetí Google přihlášení v tomto
+WebView je nutné ověřit (Google omezuje embedded browser sign-in). Závislosti
+je zároveň nutné přesunout z dev-runtime do cesty dostupné sandboxované app.
+Současný prototyp nadále běží s vypnutým Sailjail; oprava startu to nemění.
+
+## RPM sestavené — 2026-11-04
+
+Michalův SDK build úspěšně vytvořil
+`RPMS/harbour-felismusic-0.1.0-1.aarch64.rpm`. Kontrola `rpm -qpl` potvrdila
+launcher, všechny 4 QML soubory, 6 Python modulů, český QM překlad,
+4 velikosti ikony a licenci. Kontrola závislostí kromě explicitních požadavků
+ukázala automatické `python3dist(sqlite3)`; dostupnost poskytujícího RPM na
+telefonu zatím není známá. Před instalací zkontrolovat `rpm -q --whatprovides`
+na telefonu. Samotný Python import sqlite3 už na telefonu prokazatelně funguje.
+Instalace a první spuštění GUI teprve následují.
+
+## První Silica aplikace 0.1.0-1 — zdroje připravené
+
+Přidaný nativní launcher, QML rozhraní a RPM spec `harbour-felismusic`:
+
+- Zobrazení ověřeného účtu, menu pro otevření browseru, import a odhlášení.
+- Hledání skladeb přes ytmusicapi, výsledky s obrázkem/interpretem/délkou.
+- Výběr skladby → příprava lokálního souboru přes direct/yt-dlp → QML
+  Qt Multimedia Audio. Pauza, pokračování, Stop, seek a akce na coveru.
+- Síť a příprava souborů běží v Python workerech přes PyOtherSide.
+  Nový výběr, Stop, logout a shutdown ruší staré požadavky. Opožděné výsledky
+  nesmí přepsat aktuální výběr; hotové nepoužité audio se uklidí.
+- Audio soubory se udržují ve vlastní cache s adresářem 0700 a uvolňují se
+  po zastavení/výměně zdroje nebo při normálním ukončení aplikace.
+- Využívá již nainstalovaný vývojový runtime a uloženou aplikační session.
+  Anonymní hledání je možné bez session; expirovaná session neblokuje
+  anonymní přípravu veřejného audia. Import má callback pro rušení i při
+  zavírání aplikace, aby opožděné ověření neuložilo zrušené přihlášení.
+- Čeština/angličtina, PNG ikony vyrenderované z existujícího desktop SVG.
+- Launcher vývojové verze má `Sandboxing=Disabled` kvůli přístupu k browser
+  profilu a externímu dev-runtime. Produkční distribuce závislostí není hotová.
+
+Lokálně: 37 Python testů prošlo, syntaktická kontrola 4 QML souborů prošla,
+ověřena úplnost překladů a přítomnost deklarovaných zdrojů/ikon. Nové testy
+pokrývají Stop/shutdown/nový výběr během přípravy a odmítnutí opožděných
+výsledků. Testy nenahrazují ověření zvuku, seeku, resource policy, chování
+na pozadí, Qt/QML typů ani layoutu na telefonu.
+
+SDK engine není z Work přístupný (zamítnutí lokálního socketu); `sfdk`
+dotaz byl přerušen. RPM zatím nebylo sestavené. Další krok pro Michala:
+
+```bash
+bash /home/michal/src/FelisMusic-SFOS/tools/build-rpm.sh
+```
+
+Použije aarch64 target stávajícího SDK. Po sestavení následuje instalace
+a první telefonní test GUI. Původní poslechové testy používaly přímo Gst;
+nová cesta přes Qt Multimedia zatím telefonním testem neprošla.
+Plná knihovna, fronta, MPRIS, Cast a obnova cookies jsou další etapy.
+
+## Aplikační session ověřená na telefonu — 2026-11-04
+
+Michalův telefonní test prošel: první proces vrátil
+`IMPORTED_AND_VERIFIED`, druhý nezávislý proces `SAVED_SESSION_VERIFIED`.
+V obou případech `credentials_saved=true`, `account_verified=true` a
+`library_access=ok` se vzorkem 25 playlistů. Druhý proces načetl výhradně
+aplikační soubor session, ne browser cookies. Trvalý import a obnovení
+session po ukončení procesu jsou tím ověřené na Jolle. Telefonní odhlášení,
+automatická rotace a dlouhodobá životnost session zatím ověřeny nejsou.
+Následuje malé Silica rozhraní pro tento ověřený základ.
+
+Ověřený reader přesunut do `python/felismusic/browser_login.py`.
+`tools/probe_login.py` je symlink na tento jediný zdroj; starý stdin příkaz
+pro test v paměti zůstává funkční. Volitelný návrat cookie scope zachovává
+doménu, cestu, expiraci a secure flag pro pozdější export do yt-dlp.
+
+`python/felismusic/session.py` implementuje:
+
+- Import přes známé Sailfish browser profily; účet se ověřuje u Googlu
+  před uložením, bez nahrazování existující session při síťové chybě.
+- Uložení do `~/.local/share/harbour-felismusic/auth/session.json`
+  (respektuje XDG_DATA_HOME), adresář 0700 a atomicky nahrazený soubor 0600.
+- Načtení po restartu nezávisle na browser profilu, kontrola expirace,
+  nové auth hlavičky při volání API. Žádné heslo ani uložený SAPISIDHASH.
+- Odhlášení maže jen soubor session aplikace; browser session a ostatní
+  soubory ponechá. Stav importu je generačně chráněný v rámci instance,
+  takže cancel/logout během ověřování zabrání pozdějšímu uložení.
+- Kontext pro yt-dlp vytváří dočasný Netscape cookie soubor 0600
+  v adresáři 0700, zachovává cookie scope a při ukončení ho smaže.
+  Vrací jen cookie_file a User-Agent, nikoli obecnou Cookie/Authorization
+  hlavičku, která by se mohla dostat mimo doménu YouTube.
+
+Síťová práce je určená pro worker, nikoli UI vlákno. Automatická rotace
+cookies zatím není implementovaná; expirovanou session bude nutné znovu
+importovat. Při odhlášení budoucí přehrávač musí také zrušit svoje aktivní
+úlohy a zavřít API klienty. Synchronizace více samostatných procesů není
+implementovaná; aplikace má vlastnit jedinou instanci SessionStore.
+
+29 offline testů prošlo (včetně původního audia a browser readeru).
+Nové testy pokrývají privátní práva, atomický zápis, zachování staré session,
+obnovení bez browseru, expiraci, cancel/logout během ověřování, scope a
+úklid dočasného Netscape jaru. Síťový test importu i uložené session na Jolle
+prošel, viz výše. `tools/build_login_test.py` vytváří `dist/felismusic-login-test.pyz`
+z aplikačních modulů a CLI; balík neobsahuje žádné přihlašovací údaje.
+
+Telefonní test importu a následného načtení druhým procesem:
+
+```bash
+ssh defaultuser@192.168.9.101 'cd .local/share/harbour-felismusic/dev-runtime && umask 077 && cat > login-test.pyz && venv/bin/python3 -B login-test.pyz --import-browser && venv/bin/python3 -B login-test.pyz --check' < /home/michal/src/FelisMusic-SFOS/dist/felismusic-login-test.pyz
+```
+
+## Přihlášení na telefonu ověřeno — 2026-11-04
+
+`probe_login.py` na Jolle úspěšně načetl 17 YouTube cookies ze soukromé
+dočasné kopie zamčené browser DB. Google přes `get_account_info` potvrdil
+Michalův účet; `get_library_playlists` prošlo a vrátilo vzorek 25 položek.
+Tento počet je velikost vráceného vzorku/stránky, nikoli potvrzený celkový
+počet playlistů účtu. Výsledek `VERIFIED_IN_MEMORY`, `credentials_saved=false`.
+Session nebyla trvale uložená a browser profil nebyl změněný.
+
+Tím je ověřen princip Sailfish přihlášení přes systémový prohlížeč pro
+ytmusicapi. Následně byl implementován aplikační import, soukromé atomické
+uložení, načtení po restartu procesu a odhlášení. Import a obnovení
+prošly telefonním testem, odhlášení zatím lokálními testy. Ověření musí
+předcházet nahrazení existující session; selhání sítě nesmí staré přihlášení
+smazat. Obnova/rotace cookies, další účty a přehrání vlastních nahrávek
+vyžadují samostatné ověření. Poté následuje napojení do Silica rozhraní.
+
+Telefonní diagnostika upřesnila překážku: SQLite 3.50.4 vrací
+`SQLITE_BUSY / database is locked`. DB i WAL jsou čitelné/zapisovatelné
+pod defaultuser, SHM není přítomné. Tento stav se podařilo lokálně
+zreprodukovat s výhradně zamčenou WAL databází; samotný výstup telefonu
+neprokazuje, který proces tam zámek drží. Šlo o překážku před voláním Googlu.
+
+Při SQLITE_BUSY/SQLITE_LOCKED nyní `probe_login.py` použije dočasnou
+soukromou kopii DB a WAL (bez původního SHM). Adresář má režim 0700,
+kopie 0600; SQLite si v kopii může vytvořit SHM. Kopie zahrnuje celý
+browser cookie store, ale následný výběr a síťová autentizace používají
+jen vhodné YouTube cookies. Vše zůstává na telefonu a kopie se smaže
+ještě před ověřováním u Googlu, také při chybě. Do profilu se nezapisuje.
+Kontrola inode/velikosti/mtime/ctime před a po kopírování odmítne měnící
+se zdroj, nejvýše po třech pokusech. Není to atomická záloha živé DB;
+prohlížeč má uživatel nadále před testem zavřít. Síťové chyby zůstávají
+bez surového textu a hodnot cookies. Sedm login testů prošlo včetně
+výhradního zámku, úklidu a odmítnutí změněného zdroje. Následný telefonní
+test i ověření u Googlu prošly, viz výše.
+
+## Ověření přihlášení v systémovém prohlížeči
+
+Michal schválil ověření přihlášení před GUI. Připraven `tools/probe_login.py`:
+po přihlášení na music.youtube.com v běžné kartě Sailfish Browseru a úplném
+zavření prohlížeče načte YouTube session z jeho známých Gecko cest.
+Čte databázi přes standardní SQLite `mode=ro`, které zahrne potvrzená data
+z WAL. Původní kontrola neprázdného WAL chybně blokovala telefonní test;
+byla odstraněna spolu s `immutable=1`, které by novější WAL ignorovalo.
+Testy ověřují čtení potvrzených změn z WAL a ignorování nepotvrzených změn
+bez změny obsahu DB/WAL. Pro zamčenou DB existuje výše popsaný dočasný
+soukromý snapshot. Žádné trvalé uložení přihlašovacích údajů.
+Respektuje expiraci, doménu, cestu a výchozí kontejner cookies.
+
+Přes ytmusicapi ověří `get_account_info` a čtení vzorku knihovny playlistů.
+Účet potvrzuje až odpověď Googlu, nikoli pouze nalezené cookies. Výstup
+obsahuje jméno účtu a výsledky ověření, ne email, hodnoty cookies ani tokeny.
+Session žije pouze v paměti procesu; trvalý import pro aplikaci následuje
+až po úspěšném testu. Žádný zápis do browser profilu ani systémových balíčků.
+
+Lokální testy: filtrování cookies, čtení WAL a omezení chybového výstupu.
+Telefonní test byl původně zablokovaný kontrolou WAL a potom zámkem DB;
+po doplnění soukromé kopie prošel, viz potvrzený výsledek výše.
+
+```bash
+ssh defaultuser@192.168.9.101 '.local/share/harbour-felismusic/dev-runtime/venv/bin/python3 -B -' < /home/michal/src/FelisMusic-SFOS/tools/probe_login.py
+```
+
+## Převzetí desktopové 1.0.1
+
+Michal předal stav vydané verze `b9887b3` z `MiPal666/FelisMusic-Desktop`:
+direct lokální audio i Cast (včetně skupiny Music a seeku), yt-dlp fallback
+pro vlastní nahrávky a nepodporované případy, retry odmítnutého Cast LOAD
+se zachováním pozice/pauzy. Podle předání ověřeno na openSUSE a Debianu.
+Lokální checkout `/home/michal/src/FelisMusic` má odpovídající HEAD.
+
+Do `python/felismusic/direct_audio.py` převzat nezměněný desktopový resolver;
+původ a licence jsou v `python/UPSTREAM.md`. Nová telefonní vrstva
+`python/felismusic/audio.py` připravuje lokální audio přes direct a potom
+yt-dlp. Zrušení je samostatná výjimka `PreparationCancelled`: nezahajuje
+fallback a uklízí i soubor vrácený těsně před zrušením. Částečné soubory
+yt-dlp zůstávají v adresáři konkrétního požadavku a při chybě se uklidí.
+Dokončený soubor vlastní volající. Rušení je kooperativní; probíhající
+blokující síťová operace může doběhnout do svého timeoutu.
+
+Rozhraní pro budoucí přihlášení předává `cookie_file` a `auth_headers` do
+fallbacku. Telefonní přihlášení není implementováno a vlastní nahrávky
+proto zatím nejsou na telefonu ověřeny. Cast integraci z desktopového
+`cast_output.py` zatím nepřenášíme do telefonního přehrávače.
+
+Ověření: 11 lokálních testů prošlo, včetně přímého úspěchu bez fallbacku,
+selhání s fallbackem, předání auth parametrů a rušení před/během/po
+stažení. Kopie resolveru je bajtově shodná s desktopovým zdrojem.
+Nová telefonní vrstva zatím nemá vlastní síťový test na Jolle ani GUI;
+další krok je její napojení do malé Silica aplikace a test na zařízení.
+
+## Výsledek přímé cesty — 2026-11-04
+
+Michal spustil `probe_direct.py --play` na Jolle. Oba pokusy pro
+`ojvldIzbaMo` získaly a ověřily celé audio (4 132 005 bajtů, itag 140).
+
+| Fáze | První pokus | Opakovaný pokus, stejná skladba |
+| --- | ---: | ---: |
+| Visitor ID | 0,08 s | znovu použité |
+| PLAYER požadavek | 0,11 s | 0,11 s |
+| Získání formátů včetně visitor ID | 0,20 s | 0,12 s |
+| Přenos celého audia | 1,41 s | 0,15 s |
+| Požadavek → soubor připraven | 1,61 s | 0,26 s |
+| Požadavek → kladná pozice přehrávače | 2,22 s | 0,58 s |
+
+První rozběh od startu skriptu nastal v +3,57 s včetně importu metadat.
+Michal následně potvrdil slyšitelný zvuk v obou pokusech přímého testu.
+Původní yt-dlp test měl slyšitelný zvuk také potvrzený.
+Opakování stejné skladby není důkazem rychlosti přechodu
+na jinou skladbu ani celé knihovny; přenos mohl těžit ze zahřátého spojení
+a CDN. Příčinu rozdílu přenosových časů nemáme samostatně změřenou.
+
+Architektonický směr: oddělený primární resolver přes přímý PLAYER,
+yt-dlp jako záložní cesta, zachování datové logiky desktopu přes ytmusicapi.
+Přednačítání další skladby a případná streamovací proxy navazují až na
+ověřený resolver; plné stažení zatím zůstává ověřenou přehrávací cestou.
+Další implementační krok: převést experiment do znovupoužitelného resolveru
+s chybovými stavy a fallbackem, pak připojit minimální Silica aplikaci.
+
+Připravený navazující test: `tools/probe_direct.py --play` (spouštět v
+telefonním dev-runtime). Používá stejný videoId `ojvldIzbaMo`, dva nové
+PLAYER požadavky v jednom procesu a metadata klienta visionOS z nainstalovaného
+yt-dlp. Nepoužívá vyhledávání, extrakci yt-dlp, Deno ani cache hotových URL.
+První pokus zahrnuje vytvoření visitor ID, druhý znovu používá visitor ID
+a HTTPS spojení. API i audio používají IPv4. Stále stahuje celou skladbu
+do dočasného souboru a volitelně přehrává 5 s na 30 % streamové hlasitosti;
+ověřuje i skutečnou délku staženého audia. Chyba rychlé cesty je viditelná,
+bez automatického návratu na yt-dlp. Jde o vlastní diagnostický skript podle
+prozkoumaného protokolu, nikoli převzetí celého enginu FinTune.
+Lokální kontroly nepředstavují síťový test na telefonu.
+
+```bash
+ssh defaultuser@192.168.9.101 '.local/share/harbour-felismusic/dev-runtime/venv/bin/python3 -B - --play' < /home/michal/src/FelisMusic-SFOS/tools/probe_direct.py
+```
+
+## Poznatek z FinTune — další směr ověření
+
+Michal odkázal na https://github.com/sandstorm244/harbour-fintune při řešení
+pomalého startu. Prohlédnutý stav `main`: commit
+`eeda872f8f63a3e1381329736c1482ab0e6d588c`.
+
+- `python/youfish.py`, `_resolve_uncached` (ř. 3480): před yt-dlp zkouší
+  `_fast_player_data` přes vlastní `python/innertube.py`. Úspěšná rychlá cesta
+  přeskočí yt-dlp, JS řešení a PO-token sidecar. Selhání vrací na yt-dlp.
+- `innertube.py` používá malý PLAYER JSON požadavek přes opakovaně používaná
+  HTTPS spojení; zvolený JS-less klient konfiguruje i podle dostupného yt-dlp.
+  Ve zkoumaném stavu je výchozí klient visionOS. Jde o neoficiální API,
+  jeho funkčnost na naší síti a skladbách je třeba ověřit.
+- Záložní yt-dlp běží uvnitř Python procesu s klientem zachovaným pro každé
+  pracovní vlákno a zapnutou diskovou cache. Náš test už yt-dlp importuje,
+  takže úsporu proti spouštění samostatné binárky nelze počítat znovu.
+- Cache celých výsledků respektuje expiraci URL; přednačtení další skladby
+  běží na pozadí, souběžné požadavky na stejnou skladbu se spojují.
+- Audio streamuje přes localhost proxy do C++ GStreamer přehrávače;
+  proxy řeší HTTP hlavičky, částečné požadavky a obnovu URL. Má záložní
+  audio formáty Opus/AAC. Nečeká na stažení celé skladby.
+- README uvádí přibližně 0,2 s pro start skladby. Není to naše měření
+  studeného startu ani záruka pro nepřipravenou skladbu.
+
+Další ověření má porovnat přímou PLAYER cestu a yt-dlp se stejným videoId.
+Ponechat ytmusicapi pro knihovnu a další ověřenou datovou logiku desktopu;
+rychlou cestu zkoumat jako oddělený resolver s návratem na yt-dlp.
+Nejdřív ověřit použitelnost URL skutečným stažením/přehráním, ne pouze
+úspěšnou JSON odpovědí. Žádný kód FinTune zatím nebyl převzat.
+Rozpracovaná úprava dvouskladbového testu kvůli výpadku nástroje nebyla
+zapsána; `probe_track.py` stále měří jednu skladbu s vypnutou yt-dlp cache.
+
+Zdroje v uvedeném commitu: `python/innertube.py`, `python/youfish.py`
+(`_fast_player_data`, `_resolve_uncached`, `_inproc_ydl`, `prefetch_resolve`),
+`qml/harbour-fintune.qml` (`prefetchNext`), `README.md`.
+
+## Výchozí stav — 2026-11-04
+
+Zdroj: `/home/michal/src/FelisMusic`, FelisMusic Desktop 1.0.0,
+commit `73d670683110250f8353ce4fc5775780b691b77f`.
+Desktop má vlastní vývojový projekt; změny pro telefon patří sem.
+
+Tento projekt zatím obsahuje průzkum migrace a diagnostiku prostředí,
+nikoli spustitelný přehrávač. Cílové zařízení: Jolla Phone 2026, aarch64.
+Základní inventura telefonu byla ověřena výstupem od Michala; viz níže.
+Na hostiteli je SDK v `/home/michal/SailfishOS`; mezi lokálními targety
+je `SailfishOS-5.1.0.11-aarch64.default`. To není verze systému telefonu.
+
+## Návrh rozdělení
+
+| Oblast desktopu | Postup pro telefon |
+| --- | --- |
+| `desktop/Main.qml`, Qt Quick Controls / PySide6 | Nové nativní Silica stránky a cover. |
+| `backend.py`, QObject a modely PySide6 | Nový adaptér; rozhraní zvolit po kontrole Pythonu a PyOtherSide. |
+| `search.py`, knihovna, alba, playlisty, profily, stránkování | Převzít postupně datovou logiku a související regresní testy; ověřit verzi ytmusicapi. |
+| `legacy_core.py` | Rozdělit potřebné části; import nyní vyžaduje i Cast a inicializuje GStreamer a dočasnou cache. |
+| `login.py`, `AuthManager` | Nový způsob přihlášení; desktop používá izolovaný profil desktopového prohlížeče a extrakci cookies. |
+| yt-dlp / získání audia | Nejdřív skutečný test na telefonu, včetně Pythonu a dostupného JavaScriptového runtime. |
+| GStreamer přes PyGObject | Porovnat s nativním přehráváním přes Qt Multimedia; rozhodnout podle testu audia, seeku a systémového řízení zvuku. |
+| `mpris.py` | Zachovat chování Play/Pause/Next/Previous a metadata; implementaci přizpůsobit novému adaptéru. |
+| Cast discovery, cache a přepojování | Navazující etapa po ověření lokálního přehrávání. |
+
+Preferovaný směr je Silica s nativním Qt launcherem a oddělenou Python
+datovou vrstvou přes PyOtherSide. Balíček QML pluginu je na telefonu
+potvrzený; propojení QML/Python ještě vyžaduje skutečný test aplikace.
+Nevytvářet synchronní síťová volání v UI vlákně.
+
+## Pořadí ověřitelných kroků
+
+1. Zjistit prostředí telefonu (`tools/probe_device.py`) a dostupný build target.
+2. Ověřit získání jedné skutečné YT Music skladby na telefonu. Zjistit,
+   které verze Pythonu, yt-dlp, ytmusicapi a JS runtime lze provozovat.
+   Případný import přihlašovacích údajů z desktopu je pouze vývojový
+   prostředek; přihlášení pro běžného uživatele zůstává samostatný úkol.
+3. Vytvořit malé instalovatelné RPM: Silica stránka, přehrání/pauza/stop,
+   seek a čitelné chyby. Ověřit zvuk na zařízení a chování na pozadí.
+4. Doplnit přihlášení, hledání a základní frontu; přebírat datové moduly
+   jednotlivě podle kompatibility.
+5. Doplnit knihovnu, alba, interprety, playlisty a rádio.
+6. Doplnit cover, MPRIS a ověřit ovládání sluchátky, přerušení hovorem,
+   zamknutí a změny sítě. Výstup při spuštění je vždy lokální zařízení.
+7. Doplnit Cast a přepojování s frontou, pozicí a stavem pauzy.
+
+Offline stahování a obnova fronty po restartu nejsou součástí prvního portu.
+Angličtina jako zdrojový jazyk, čeština jako překlad, stejně jako u dalších
+Felis aplikací. Funkční shodu s desktopem ověřovat průběžně na telefonu.
+
+## Pracovní postup
+
+- Před změnou funkční aplikace ji úplně zavřít, včetně coveru.
+- Před úpravou vysvětlit chování a zamýšlený krok.
+- Po úpravě uvést změněné soubory, důležité změny a rizika.
+- Automatické testy umisťovat do `tests/`; ověřovat skutečné chování.
+- Před commitem umožnit Michalovi vyzkoušení a schválení daného kroku.
+- V tomto adresáři zatím není funkční Git repozitář; inicializaci bude
+  potřeba provést v prostředí, které dovoluje zápis do `.git`.
+- Do projektu ani logů neukládat cookies, tokeny nebo jiné přihlašovací údaje.
+
+## Diagnostika telefonu
+
+Na telefonu spusť `python3` se skriptem `tools/probe_device.py`.
+Skript neprovádí přihlášení, síťové požadavky ani instalace a nic nezapisuje.
+Vypisuje verze, přítomnost modulů, cesty k runtime a relevantní RPM.
+Přítomnost modulu sama o sobě nepotvrzuje funkční import nebo kompatibilitu.
+
+### Výsledky telefonu — 2026-11-04
+
+- Připojení: `defaultuser@192.168.9.101` (alias `jolla`), SSH klíčem.
+  Síť je ve Work sandboxu blokována (`socket: Operation not permitted`);
+  vzdálené příkazy spouští Michal ve svém terminálu.
+- aarch64, Python 3.11.17, Qt Quick 5.6.3, Qt Multimedia 5.6.2.
+- PyOtherSide QML plugin 1.5.9 je nainstalovaný. Neúspěšné vyhledání
+  `pyotherside` ze samostatného Pythonu nepotvrzuje závadu QML pluginu.
+- GStreamer 1.26.11 včetně libav a sady pluginů; modul `gi` nalezený,
+  ale import Gst a konkrétní přehrávací elementy zatím neověřeny.
+- `ytmusicapi`, `yt_dlp`, `requests` ani `dbus` nejsou nalezené v systémovém
+  Pythonu. Deno, Node ani QuickJS nejsou nalezené v PATH.
+- Navazující kontrola `tools/probe_audio_environment.py` ověří import Gst,
+  elementy pro audio, Python instalační nástroje a lokální TLS konfiguraci.
+  Nepřehrává zvuk, neinstaluje balíčky a neprovádí síťové požadavky.
+- Nejbližší brána: připravit oddělené závislosti pro zkoušku extrakce audia;
+  rozhodnout podle skutečného testu, ne podle pouhé přítomnosti RPM.
+
+### Ověření audia a příprava runtime
+
+Druhá diagnostika na telefonu potvrdila import Gst 1.26.11 a elementy
+`playbin`, `pulsesink`, `souphttpsrc`, `uridecodebin`, `avdec_aac`, `opusdec`,
+`vorbisdec`, `qtdemux` a `matroskademux`. `faad` není přítomný; AAC má
+alternativní dekodér `avdec_aac`. Skutečný poslech a seek dosud neověřeny.
+Python má `venv`, `ensurepip`, TLS i systémové certifikáty, ale nemá pip.
+
+`tools/setup_device_runtime.py` připravuje výhradně uživatelský vývojový
+adresář `~/.local/share/harbour-felismusic/dev-runtime`:
+
+- Deno 2.9.0 (verze z Kočičky), oficiální Linux ARM64 ZIP a kontrola SHA-256
+  z odpovídajícího `.sha256sum`; ověřit spuštění před instalací knihoven.
+- Venv s přístupem k systémovému GI; yt-dlp 2026.10.26 s `default` extras
+  (včetně EJS), ytmusicapi 1.12.3. Verze odpovídají desktopovému prostředí.
+- pip povoluje pouze binární distribuce, žádnou kompilaci na telefonu.
+- Závislosti extras zatím řeší pip; přesné nainstalované hlavní verze se
+  zaznamenají do `runtime-info.json`. Toto ještě není zamčený release build.
+- Bez roota, bez změn systémových balíčků a bez přihlašovacích údajů.
+  Stahuje z GitHub Releases a PyPI. Instalační test na telefonu teprve následuje.
+
+Spuštění z Kočičky:
+
+```bash
+ssh defaultuser@192.168.9.101 python3 -B < /home/michal/src/FelisMusic-SFOS/tools/setup_device_runtime.py
+```
+
+Referenční dokumentace:
+- https://docs.deno.com/runtime/getting_started/installation/
+- https://github.com/yt-dlp/yt-dlp/wiki/EJS
+
+### Runtime potvrzený na telefonu
+
+Michalův výstup potvrdil funkční Deno 2.9.0 pro aarch64 a úspěšnou
+instalaci/importy yt-dlp 2026.10.26, EJS 0.8.0, ytmusicapi 1.12.3,
+requests 2.34.2 a Gst 1.26.11 v odděleném runtime. Instalátor zapisuje
+do uvedeného vývojového adresáře; pip může využít i `~/.cache/pip`.
+Systémové RPM neměnil. Účet ani přihlášení zatím nebyly použity.
+
+`tools/probe_track.py` je další telefonní test: anonymní hledání,
+stažení jedné skladby a volitelně 15 sekund poslechu přes GStreamer.
+Výchozí dotaz je `Depeche Mode Enjoy the Silence`, měnitelný přes `--query`.
+Používá přímou cestu k Deno a stejnou preferenci audio formátu jako desktop.
+Dočasný soubor uklízí i při Python výjimce; při násilném ukončení procesu
+nebo vypnutí telefonu může zůstat v `dev-runtime/probe-cache`.
+Bez `--play` pouze stáhne a smaže soubor. Test přehrávání nastavuje hlasitost
+svého streamu na 30 %, systémovou hlasitost ani routing nepřepíná.
+Slyšitelný zvuk musí potvrdit Michal; postupující pozice sama není důkazem.
+
+První test na telefonu prošel: Michal potvrdil slyšitelný poslech skladby
+`ojvldIzbaMo`, staženo 4 132 005 bajtů, m4a/AAC. Před přehráváním ale bylo
+velmi dlouhé čekání. Původní hláška spojovala extrakci a stažení, proto
+z ní nelze určit příčinu. Varování o DASH m4a v tomto testu přehrání
+nezablokovalo; zprávy droid-hybris také nezabránily slyšitelnému zvuku.
+
+Navazující verze testu odděluje měření hledání, extrakce YouTube/JS,
+výběru formátu a přenosu, prvních dat a rozběhu přehrávání. Zachovává
+původní preferenci formátů a vypnutou yt-dlp cache pro srovnatelný základ.
+Příčinu čekání zatím nepřisuzujeme konkrétní fázi. Celá skladba se stále
+stahuje před poslechem; rychlý start, streaming a prefetch zatím neověřeny.
+
+Druhý výstup: hledání 1,19 s, inicializace yt-dlp + extrakce/JS 6,48 s,
+výběr formátu a přenos 1,02 s (asi 3,9 MiB/s), rozběh audia 0,72 s.
+Michal pozoroval zhruba 20 s do zvuku, takže tato dílčí měření nepokrývají
+celé čekání. Úvodní importy nebyly zahrnuté; jejich podíl zatím neznáme.
+Další verze přidává časovou osu `[+... s]` od prvního příkazu v Pythonu,
+měří importy ytmusicapi/yt-dlp/GI a odděluje vytvoření klienta od extrakce.
+`TOTAL START TO PLAYBACK` zahrnuje všechny tyto fáze, ale nezahrnuje SSH
+připojení ani start interpretu před spuštěním skriptu. Měří první kladnou
+pozici přehrávače, nikoli hardwarově změřený okamžik slyšitelného zvuku.
+
+```bash
+ssh defaultuser@192.168.9.101 '.local/share/harbour-felismusic/dev-runtime/venv/bin/python3 -B - --play' < /home/michal/src/FelisMusic-SFOS/tools/probe_track.py
+```
