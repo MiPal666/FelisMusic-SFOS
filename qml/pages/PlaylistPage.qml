@@ -49,16 +49,28 @@ Page {
             : selectedSongIndices.filter(function(selected) { return selected !== index })
     }
 
-    function beginSelectedSongsSave() {
-        if (!selectingSongs || !selectionReady || !selectedSongIndices.length)
-            return false
-        var songs = backend.playlistSnapshot().filter(function(song, index) {
+    function selectedSongs() {
+        if (!selectingSongs || !selectionReady)
+            return []
+        return backend.playlistSnapshot().filter(function(song, index) {
             return selectedSongIndices.indexOf(index) >= 0
         })
+    }
+
+    function beginSelectedSongsSave() {
+        var songs = selectedSongs()
+        if (!songs.length)
+            return false
         var opened = backend.beginPlaylistSelection(songs, qsTr("Selected songs: %1").arg(songs.length), songs.length > 1)
         if (opened)
             selectionSaveRequest = backend._playlistSaveRequest
         return opened
+    }
+
+    function enqueueSelectedSongs(next) {
+        var songs = selectedSongs()
+        if (songs.length && backend.enqueueSongs(songs, next))
+            clearSongSelection()
     }
 
     onSelectionReadyChanged: {
@@ -101,23 +113,26 @@ Page {
         model: backend.playlistSongs
         BrowseMenu {
             backend: page.backend
-            showCollectionActions: page.finitePlaylist
+            showCollectionActions: page.finitePlaylist && !page.selectingSongs
             collectionReady: page.collectionReady
-            showSaveCollection: page.finitePlaylist && backend.canRateSongs
+            showSaveCollection: page.finitePlaylist && backend.canRateSongs && !page.selectingSongs
             saveCollectionEnabled: page.collectionReady && !backend.playlistSave.pending
-            showSelectSongs: page.finitePlaylist && backend.canRateSongs
-            selectSongsEnabled: page.selectionReady && !page.selectingSongs
+            showSelectSongs: page.finitePlaylist && backend.canRateSongs && !page.selectingSongs
+            selectSongsEnabled: page.selectionReady
             onSelectSongsRequested: {
                 if (page.selectionReady)
                     page.selectingSongs = true
             }
+            showSelectionQueueActions: page.selectingSongs
+            selectionQueueEnabled: page.selectionReady && page.selectedSongIndices.length > 0
+            onSelectionQueueRequested: page.enqueueSelectedSongs(next)
             collectionMixId: page.playlistId
-            libraryActionText: page.canEdit ? qsTr("Edit playlist…") : page.libraryControls
+            libraryActionText: page.selectingSongs ? "" : page.canEdit ? qsTr("Edit playlist…") : page.libraryControls
                 ? (page.libraryControls.inLibrary ? qsTr("Remove playlist from library") : qsTr("Add playlist to library")) : ""
             libraryActionEnabled: page.canEdit ? !backend.playlistBusy && !backend.playlistEdit.pending
                 && !backend.playlistDelete.pending
                 : !backend.playlistLibraryTarget.length
-            showDeletePlaylist: page.canEdit
+            showDeletePlaylist: page.canEdit && !page.selectingSongs
             deletePlaylistEnabled: !backend.playlistBusy && !backend.playlistHasMore && !backend.playlistError.length
                 && !backend.playlistDelete.pending && !backend.playlistMove.pending && !backend.playlistRemove.pending
                 && !backend.playlistEdit.pending && !removeRemorse.active

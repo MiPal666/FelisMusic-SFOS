@@ -14,6 +14,8 @@ PullDownMenu {
     property bool saveCollectionEnabled: false
     property bool showSelectSongs: false
     property bool selectSongsEnabled: false
+    property bool showSelectionQueueActions: false
+    property bool selectionQueueEnabled: false
     property string collectionMixId: ""
     property string libraryActionText: ""
     property bool libraryActionEnabled: false
@@ -23,6 +25,7 @@ PullDownMenu {
     signal libraryActionRequested()
     signal deletePlaylistRequested()
     signal selectSongsRequested()
+    signal selectionQueueRequested(bool next)
     signal refreshRequested()
 
     MenuLabel { text: "FelisMusic " + fcmVersion }
@@ -93,7 +96,7 @@ PullDownMenu {
     Item {
         width: parent.width
         height: visible ? Theme.paddingLarge : 0
-        visible: menu.showSaveCollection || menu.showSelectSongs
+        visible: menu.showSaveCollection || menu.showSelectSongs || menu.showSelectionQueueActions
     }
     MenuItem {
         text: qsTr("Select songs")
@@ -102,6 +105,11 @@ PullDownMenu {
         enabled: menu.selectSongsEnabled
         onClicked: menu.selectSongsRequested()
     }
+    Item {
+        width: parent.width
+        height: visible ? Theme.paddingLarge : 0
+        visible: menu.showSelectSongs && menu.showSaveCollection
+    }
     MenuItem {
         text: qsTr("Save collection to playlist…")
         visible: menu.showSaveCollection
@@ -109,10 +117,24 @@ PullDownMenu {
         enabled: menu.saveCollectionEnabled
         onClicked: menu.collectionAction("save")
     }
+    MenuItem {
+        text: qsTr("Play selected songs next")
+        visible: menu.showSelectionQueueActions
+        height: visible ? implicitHeight : 0
+        enabled: menu.selectionQueueEnabled
+        onClicked: menu.selectionQueueRequested(true)
+    }
+    MenuItem {
+        text: qsTr("Add selected songs to end of queue")
+        visible: menu.showSelectionQueueActions
+        height: visible ? implicitHeight : 0
+        enabled: menu.selectionQueueEnabled
+        onClicked: menu.selectionQueueRequested(false)
+    }
     Item {
         width: parent.width
         height: visible ? Theme.paddingLarge : 0
-        visible: menu.showSaveCollection || menu.showSelectSongs
+        visible: menu.showSaveCollection || menu.showSelectSongs || menu.showSelectionQueueActions
     }
     MenuItem {
         text: qsTr("Go to…")

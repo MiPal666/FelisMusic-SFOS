@@ -71,7 +71,8 @@ assert.equal(calls[2][1][0],'content');
 
     def test_playlist_multiselect_saves_occurrences_in_list_order_without_playing(self):
         functions = [qml_function(name, 'qml/pages/PlaylistPage.qml') for name in (
-            'clearSongSelection', 'toggleSongSelection', 'beginSelectedSongsSave',
+            'clearSongSelection', 'toggleSongSelection', 'selectedSongs', 'beginSelectedSongsSave',
+            'enqueueSelectedSongs',
         )]
         self.check_js('''
 state.backend = state;
@@ -96,7 +97,15 @@ assert.equal(state.playlistSave.collection, true);
 assert.equal(calls.length, 1);
 assert.equal(calls[0][0], 'felismusic.controller.playlist_save_targets');
 assert.equal(state.selectionSaveRequest, state._playlistSaveRequest);
-state.clearSongSelection();
+state.enqueueSongs = (items, next) => {
+    assert.deepEqual(Array.from(items, item => item.videoId), [repeated, repeated, last]);
+    calls.push(['enqueue', next]);
+    return !next;
+};
+state.enqueueSelectedSongs(true);
+assert.equal(state.selectingSongs, true);
+state.enqueueSelectedSongs(false);
+assert.deepEqual(calls.slice(1), [['enqueue', true], ['enqueue', false]]);
 assert.equal(state.selectingSongs, false);
 assert.equal(state.selectedSongIndices.length, 0);
 assert.equal(state.selectionSaveRequest, -1);

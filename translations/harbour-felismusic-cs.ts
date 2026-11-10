@@ -852,6 +852,14 @@
   <context>
     <name>BrowseMenu</name>
     <message>
+      <source>Play selected songs next</source>
+      <translation>Přehrát vybrané jako další</translation>
+    </message>
+    <message>
+      <source>Add selected songs to end of queue</source>
+      <translation>Přidat vybrané na konec fronty</translation>
+    </message>
+    <message>
       <source>Select songs</source>
       <translation>Vybrat skladby</translation>
     </message>

@@ -1,10 +1,19 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-46 – vybrané skladby do fronty
+
+V režimu výběru lze označené skladby z horní nabídky vložit za právě hrající
+skladbu nebo na konec fronty. Skupina zachová pořadí zdrojového playlistu.
+V běžné nabídce playlistu přibyla mezera mezi výběrem skladeb a uložením
+celého playlistu.
+
 ## Sestavení 0.1.0-45 – výběr více skladeb v playlistu
 
 V horní nabídce kompletně načteného konečného playlistu lze zapnout
 výběr skladeb. Klepnutí přepíná jednotlivé výskyty. Spodní lišta ukazuje
 počet vybraných a otevře formulář pro uložení v pořadí playlistu.
+
+Michal ověřil výběr a uložení na Jolle.
 
 ## Sestavení 0.1.0-44 – uložení celé kolekce do playlistu
 

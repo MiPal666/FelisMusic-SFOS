@@ -13,3 +13,6 @@ ekvivalent desktopového řešení.
 Mapa je orientační záznam, nikoli náhrada aktuálního zdrojového kódu. Pokud
 desktopové checkout není dostupný, uveď tuto skutečnost. Rozlišuj implementaci,
 automatické ověření a Michalův skutečný test na telefonu.
+
+Při změně nabídky zkontroluj mezery mezi sousedními skupinami akcí ve všech
+dotčených stavech. Mezeru zobrazuj jen tehdy, když jsou viditelné obě skupiny.
