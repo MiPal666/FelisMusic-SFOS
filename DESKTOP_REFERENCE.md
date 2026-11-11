@@ -117,6 +117,67 @@ Aktuální otevřený cíl se může vynechat, ostatní hostující interpret mu
 Testy: `test_enqueue.py`, `test_artist.py`, `test_track_info.py`,
 `test_track_rating.py`, `test_song_library.py`, `test_public_links.py`.
 
+## Výběr skladeb napříč kolekcemi – kontrola 2026-11-11
+
+Znovu porovnáno s desktopem 1.0.1 po ověření SFOS 0.1.0-54 na telefonu.
+Srovnání doplněno o implementaci SFOS 55, která čeká na telefonní ověření.
+Při této kontrole byl čten aktuální kód a související testy. Testy desktopu
+se v rámci této kontroly nespouštěly.
+
+Desktop sdílí výběr přes zdroje `library`, `liked`, `history`, `search`,
+`detail` a `playing`. Rozhoduje přítomnost `videoId` v konkrétním řádku.
+Karty alb, interpretů, profilů a playlistů bez `videoId` slouží k otevření
+obsahu. Samotná karta se do výběru skladeb nezařadí.
+
+| Obsah | Desktop | SFOS 55 |
+| --- | --- | --- |
+| Knihovní skladby, Oblíbená hudba, Historie | Společný výběr a akce skladeb. | Dostupné od 52. |
+| Hledání skladeb/videí | Výběr přehratelných řádků i mezi jinými typy výsledků. | Výběr výsledků skladeb od 54. Hledání videí zbývá. |
+| Konečný vlastní/cizí playlist | Výběr po úplném načtení; vlastní playlist navíc hromadné odebrání. | Dostupné, hromadné odebrání od 48. |
+| Album a skladby interpreta | Výběr ze skladeb alba nebo aktuální sekce interpreta. | Album od 50, interpret od 51. |
+| Dynamický mix, včetně Mixů pro vás | Načtený náhled má `detailComplete=True`; výběr pracuje s náhledem. | Implementováno v 55. |
+| Fronta, včetně fronty mixu | Výběr z aktuálního pořadí fronty. | Implementováno v 55, včetně shuffle. |
+| Nahrané skladby, nahrané album/interpret | Stejné akce, zachování typu `upload_song`. | Sekce zatím chybí. |
+| Videa na profilu | Výběr z řádků videí; playlist na profilu se nejdřív otevře. | Profily zatím chybí. |
+| Podcasty a epizody | Řádky s `videoId` lze vybrat a vložit do fronty. Uložení závisí na skutečném typu řádku. | Sekce zatím chybí. |
+
+Společné hromadné akce v `Main.qml/selectedActionsMenu` jsou Přehrát jako
+další, Přidat na konec fronty a Přidat do playlistu. Uložení podporuje
+typy `song`, `video`, `upload_song` a prázdný výchozí typ, vždy s `videoId`.
+Explicitní typ `episode` tímto filtrem neprojde. Vlastní playlist navíc nabízí
+Odebrat vybrané z playlistu podle přesných `setVideoId`.
+
+Přesuny ve frontě/playlistu, odebrání z fronty, hodnocení, informace, navigace
+na album/interpreta a spuštění mixu jsou v kontextové nabídce akcemi jednoho
+řádku. Při více označených řádcích se tyto jednotlivé akce skryjí.
+Desktop nenabízí hromadné odebrání z fronty ani hromadné přesouvání řádků.
+
+Pravidla, která musí přenos zachovat:
+
+- Ctrl+klik přepíná výskyty, Shift vybírá rozsah, Ctrl+A všechny řádky
+  s `videoId`. Duplicity stejné skladby jsou samostatné výskyty.
+- Označení nespouští přehrávání. Dvojklik nebo Enter přehraje zvolený řádek.
+- Výsledné položky mají pořadí zdrojového seznamu. Při vkládání z fronty
+  se všechny položky zachytí před první změnou cílového modelu.
+- U konečných postupně načítaných seznamů hromadné akce čekají na úplnost.
+  Dynamický mix je zvláštní případ: pracuje se s aktuálním náhledem.
+  Zdroj `playing` pracuje s aktuálně načtenou frontou.
+- `modelReset`, `rowsInserted`, `rowsRemoved` a `rowsMoved` ruší výběr
+  daného zdroje. Aktualizace hodnocení přes `dataChanged` jej zachová.
+- Potvrzené vložení do fronty nebo ověřené uložení do playlistu ruší původní
+  výběr. Pozdní výsledek ukládání nesmí zrušit novější výběr.
+- SFOS zatím nabízí ruční označování. Ekvivalent Vybrat vše zbývá.
+- SFOS při odebrání z playlistu zachovává rozehranou frontu jako samostatnou
+  kopii. Desktop synchronizuje navázané výskyty a hrající položku řeší po dohrání.
+
+Zdroj: `BackendBridge._source_model`, `selectTrack`, `selectAllTracks`,
+`_source_complete`, `detailComplete`, `openSelectedPlaylistSave`,
+`enqueueSelection`, `_enqueue_items`, `selectionCanRemovePlaylist`
+a `Main.qml/TrackDelegate`, `TrackListView`, `selectedActionsMenu`.
+Testy: `test_multiselect.py`, `test_playlist_paging.py`,
+`test_dynamic_mix.py`, `test_playlist_remove_selection.py`,
+`test_upload_actions.py`, `test_podcast_details.py`.
+
 ## Hodnocení, knihovna a odběr jsou různé operace
 
 `rateTrackFrom` / `toggleRating`: LIKE, DISLIKE, INDIFFERENT; aktualizace

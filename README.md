@@ -419,6 +419,10 @@ and search-type changes clear the selection.
 Build **0.1.0-54** fixes search selection menu visibility by keeping the
 search-type state on the page, accessible outside the list header.
 
+Build **0.1.0-55** adds selection to loaded dynamic mix previews and the
+playback queue, including shuffled queues. Structural model changes clear
+the selection. Automatic queue scrolling pauses while selecting.
+
 Build **0.1.0-42** can move a track occurrence one position up or down in an
 owned playlist. The active playback queue keeps its own order.
 
@@ -464,7 +468,7 @@ fallback inside Sailjail must be checked on the phone.
 
 SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
 `FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
-`RPMS/harbour-felismusic-0.1.0-54.aarch64.rpm`.
+`RPMS/harbour-felismusic-0.1.0-55.aarch64.rpm`.
 
 ## Device check
 

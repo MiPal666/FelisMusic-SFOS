@@ -82,6 +82,37 @@ assert.equal(calls[2][1][0],'content');
     def test_search_multiselect_saves_occurrences_in_result_order_without_playing(self):
         self.check_song_selection('SearchPage')
 
+    def test_queue_multiselect_saves_occurrences_in_display_order_without_playing(self):
+        self.check_song_selection('QueuePage')
+
+    def test_dynamic_mix_selection_uses_the_loaded_preview(self):
+        source = (ROOT / 'qml/pages/PlaylistPage.qml').read_text()
+        expression = re.search(
+            r'readonly property bool selectionReady: (.*?)(?=\n    readonly)',
+            source, re.DOTALL,
+        ).group(1)
+        getter = 'Object.defineProperty(this, "selectionReady", {get: function() {return (' + expression + ');}});'
+        self.check_js('''
+state.backend=state; state.request=0; state.finitePlaylist=false;
+state.playlistLoaded=true; state.playlistDynamic=true;
+state.playlistHasMore=true; state.playlistBusy=false; state.mixBusy=false;
+state.moveState={}; state.removal={};
+songs.push({videoId:'abcdefghijk',playable:true});
+assert.equal(state.selectionReady,true);
+state.playlistBusy=true;
+assert.equal(state.selectionReady,true);
+state.playlistError='Continuation failed';
+assert.equal(state.selectionReady,true);
+state.playlistDynamic=false;
+assert.equal(state.selectionReady,false);
+state.finitePlaylist=true; state.playlistError=''; state.playlistBusy=false;
+assert.equal(state.selectionReady,false);
+state.playlistHasMore=false;
+assert.equal(state.selectionReady,true);
+state.playlistLoaded=false;
+assert.equal(state.selectionReady,false);
+''', [getter])
+
     def test_search_selection_requires_finished_song_results(self):
         source = (ROOT / 'qml/pages/SearchPage.qml').read_text()
         expression = re.search(
@@ -185,6 +216,7 @@ assert.equal(state.selectionActionsReady,false);
 state.backend = state;
 state.selection = songs;
 state.songs = {get count(){return songs.length;},get(index){return songs[index];}};
+state.queue = state.songs;
 state.qsTr = text => ({arg(count){return text.replace('%1', count);}});
 state.selectingSongs = true;
 state.selectionActionsReady = false;

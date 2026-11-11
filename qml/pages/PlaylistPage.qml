@@ -25,7 +25,11 @@ Page {
         && backend.ready && backend.playlistLoaded && !backend.playlistBusy && !backend.playlistHasMore
         && !backend.playlistError.length && !backend.mixBusy
         && backend.playlistSnapshot().some(function(song) { return song.playable })
-    readonly property bool selectionReady: collectionReady && backend.canRateSongs
+    readonly property bool selectionReady: request === backend._playlistRequest && backend.canRateSongs
+        && backend.playlistLoaded && !backend.mixBusy
+        && (finitePlaylist ? !backend.playlistBusy && !backend.playlistHasMore && !backend.playlistError.length
+                           : backend.playlistDynamic)
+        && backend.playlistSnapshot().some(function(song) { return song.playable })
         && !moveState.pending && !removal.pending && !backend.playlistDelete.pending
     readonly property bool selectionActionsReady: selectionReady && !removeRemorse.active
     readonly property var selectedRemovalItems: canEdit && selectedSongIndices.length > 1
@@ -125,7 +129,7 @@ Page {
             collectionReady: page.collectionReady
             showSaveCollection: page.finitePlaylist && backend.canRateSongs && !page.selectingSongs
             saveCollectionEnabled: page.collectionReady && !backend.playlistSave.pending
-            showSelectSongs: page.finitePlaylist && backend.canRateSongs && !page.selectingSongs
+            showSelectSongs: backend.canRateSongs && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
             onSelectSongsRequested: {
                 if (page.selectionActionsReady)
@@ -367,6 +371,13 @@ Page {
             tracksDirty = false
             request = backend.loadPlaylist(playlistId, title)
         }
+    }
+    Connections {
+        target: backend.playlistSongs
+        onModelReset: page.clearSongSelection()
+        onRowsInserted: page.clearSongSelection()
+        onRowsRemoved: page.clearSongSelection()
+        onRowsMoved: page.clearSongSelection()
     }
     Connections {
         target: backend

@@ -1,9 +1,23 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-55 – výběr v mixech a frontě
+
+Výběr lze zapnout v načteném náhledu dynamického mixu i přímo ve frontě.
+Horní nabídka dovoluje označené výskyty uložit do playlistu nebo vložit
+do fronty. Výběr fronty respektuje zobrazené pořadí včetně shuffle.
+
+Při změně struktury seznamu se výběr zruší podle pravidel desktopu.
+Změna hodnocení jej zachová. Během výběru ve frontě se pozastaví
+automatické posouvání na právě hrající skladbu. Vložení do stávající
+fronty používá dosavadní pravidla ruční úpravy, včetně odpojení jejího
+průběžně načítaného zdroje.
+
 ## Sestavení 0.1.0-54 – dostupnost nabídky výběru v hledání
 
 Stav filtru hledání patří stránce. Nabídka výběru a její dostupnost
 tak používají stav dostupný i mimo komponentu hlavičky seznamu.
+
+Michal ověřil výběr ve výsledcích hledání na Jolle.
 
 ## Sestavení 0.1.0-53 – výběr ve výsledcích hledání
 

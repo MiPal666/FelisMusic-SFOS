@@ -11,11 +11,12 @@ NODE = shutil.which('node')
 
 @unittest.skipUnless(NODE, 'Node is needed for the QML JavaScript harness')
 class EnqueueTests(unittest.TestCase):
-    def check_js(self, assertions):
+    def check_js(self, assertions, extra_functions=()):
         functions = '\n'.join(qml_function(name) for name in (
             'enqueueSong', 'enqueueSongs', 'rebuildQueueView', 'appendQueueRow', 'cancelRefill',
             'syncPrefetch', 'canMoveQueueItem', 'moveQueueItem',
         ))
+        functions += '\n' + '\n'.join(extra_functions)
         setup = r'''
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -142,6 +143,40 @@ assert.equal(state.enqueueSongs([last,added],false),true);
 assert.equal(JSON.stringify(Array.from(state._playOrder.slice(-2),i=>state._queueSnapshot[i].title)),
              '["Last","Added"]');
 ''')
+
+    def test_queue_selection_captures_shuffled_duplicate_occurrences_before_inserting(self):
+        functions = [qml_function(name, 'qml/pages/QueuePage.qml') for name in (
+            'selectedSongs', 'enqueueSelectedSongs', 'clearSongSelection', 'showCurrent',
+        )]
+        self.check_js('''
+state.backend=state;
+const first={...added,title:'First copy'};
+const second={...added,title:'Second copy'};
+Object.assign(state, {
+    _queueSnapshot:queue.snapshot([first,added,current,second]),
+    _playOrder:[2,3,0,1],queueIndex:2,shuffleEnabled:true,repeatMode:1,
+    selectingSongs:true,selectedSongIndices:[2,1],selectionActionsReady:true,
+    queue:{get count(){return rows.length;},get(index){return rows[index];}},
+});
+state.rebuildQueueView();
+let scrolls=0;
+state.queueViewIndex=0;
+state.ListView={Contain:0};
+state.list={positionViewAtIndex(){scrolls++;}};
+state.showCurrent();
+assert.equal(scrolls,0);
+state.enqueueSelectedSongs(true);
+assert.deepEqual(Array.from(state._playOrder, index=>state._queueSnapshot[index].title),
+                 ['Current','Second copy','First copy','Second copy','First copy','Added']);
+assert.equal(state.currentSong,current);
+assert.equal(state._uri,'file:///current.m4a');
+assert.equal(state._playRequest,12);
+assert.equal(state.repeatMode,1);
+assert.equal(state.selectingSongs,false);
+assert.equal(state.selectedSongIndices.length,0);
+state.showCurrent();
+assert.equal(scrolls,1);
+''', functions)
 
     def test_move_exact_duplicate_and_current_keeps_audio_and_paged_source(self):
         self.check_js('''
