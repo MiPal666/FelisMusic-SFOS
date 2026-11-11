@@ -1,10 +1,23 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-54 – dostupnost nabídky výběru v hledání
+
+Stav filtru hledání patří stránce. Nabídka výběru a její dostupnost
+tak používají stav dostupný i mimo komponentu hlavičky seznamu.
+
+## Sestavení 0.1.0-53 – výběr ve výsledcích hledání
+
+Výsledky hledání skladeb podporují výběr více výskytů a společné uložení
+do playlistu nebo vložení do fronty v pořadí výsledků. Nové hledání,
+přepnutí typu hledání nebo odhlášení výběr zruší.
+
 ## Sestavení 0.1.0-52 – výběr v knihovně, oblíbených a historii
 
 Knihovní Skladby, Oblíbená hudba a Historie podporují výběr více výskytů
 a společné uložení do playlistu nebo vložení do fronty. Akce jsou v horní
 nabídce. Obnovení seznamu, změna kategorie nebo odhlášení výběr zruší.
+
+Michal ověřil výběr a hromadné akce na Jolle.
 
 ## Sestavení 0.1.0-51 – výběr skladeb interpreta
 

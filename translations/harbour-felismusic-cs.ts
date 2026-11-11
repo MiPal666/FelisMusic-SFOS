@@ -415,6 +415,18 @@
   <context>
     <name>SearchPage</name>
     <message>
+      <source>Selected songs: %1</source>
+      <translation>Vybrané skladby: %1</translation>
+    </message>
+    <message>
+      <source>Cancel selection</source>
+      <translation>Zrušit výběr</translation>
+    </message>
+    <message>
+      <source>Tap songs to select them. Actions are in the pull-down menu.</source>
+      <translation>Klepnutím označíš skladby. Akce najdeš v horní nabídce.</translation>
+    </message>
+    <message>
       <source>Search for</source>
       <translation>Typ výsledků</translation>
     </message>
