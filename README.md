@@ -407,6 +407,9 @@ Build **0.1.0-50** adds song selection to fully loaded albums. Selected
 occurrences can be queued or saved to a playlist in album order using
 the same pull-down actions.
 
+Build **0.1.0-51** extends selection to fully loaded artist song lists,
+including the artist's library songs. Switching sections clears the selection.
+
 Build **0.1.0-42** can move a track occurrence one position up or down in an
 owned playlist. The active playback queue keeps its own order.
 
@@ -452,7 +455,7 @@ fallback inside Sailjail must be checked on the phone.
 
 SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
 `FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
-`RPMS/harbour-felismusic-0.1.0-50.aarch64.rpm`.
+`RPMS/harbour-felismusic-0.1.0-51.aarch64.rpm`.
 
 ## Device check
 

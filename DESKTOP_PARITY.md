@@ -1,6 +1,6 @@
 # Funkční srovnání SFOS a desktopu
 
-Stav 2026-11-11: SFOS **0.1.0-50**, desktopový checkout **1.0.1**.
+Stav 2026-11-11: SFOS **0.1.0-51**, desktopový checkout **1.0.1**.
 Porovnáno s aktuálním kódem obou aplikací, nikoli pouze s historickým TODO.
 Technická mapa desktopových funkcí a testů je v
 [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
@@ -28,7 +28,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Reset režimů při vytvoření nové fronty | Hotovo | Nová fronta začíná bez shuffle/repeat; přidání do existující fronty režimy zachovává. |
 | Náhodné pořadí rozehrané fronty | Částečně / jinak | SFOS má přepínač shuffle a vlastní pořadí. Desktop má akci zamíchat frontu, ponechá aktuální výskyt a nepovolí ji u neúplných zdrojů. Není to stejný ovládací kontrakt. |
 | Jednotlivá skladba jako další / na konec | Hotovo | Společná nabídka, bez přerušení právě hrajícího audia. |
-| Přidat celé album / playlist / výběr do fronty | Částečně | Od 27 celé načtené album a konečný playlist, od 46 také výběr z konečného playlistu a od 50 výběr z alba. |
+| Přidat celé album / playlist / výběr do fronty | Částečně | Celé načtené album a konečný playlist, také výběr skladeb z playlistu, alba a od 51 od interpreta. |
 | Posunout položku fronty nahoru/dolů | Implementováno v 34 | Zachovává hrající výskyt a přepočítává prefetch. V režimu shuffle SFOS upravuje náhodnou posloupnost a po vypnutí obnoví běžné pořadí. |
 | Odebrat konkrétní výskyt z fronty | Implementováno v 35 | Hrající nebo pozastavená položka se odebere po dohrání, přechodu na jinou skladbu nebo po zastavení. |
 | Vyprázdnit frontu | Hotovo | Akce v menu Fronty. |
@@ -71,9 +71,9 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Přidat/odebrat skladbu z knihovny | Implementováno v 30 | Informace o skladbě, zápis přes feedback token a následné ověření stavu. |
 | Uložit/odebrat album nebo cizí playlist v knihovně | Implementováno | Alba od 31, cizí playlisty od 32. Stav vychází z explicitního ovládání hlavičky. |
 | Odebírat/přestat odebírat interpreta | Implementováno v 33 | Ověření podle kanálu z hlavičky interpreta a opakované čtení při zpožděné odezvě. |
-| Přidat skladbu/výběr/celou kolekci do playlistu | Částečně | Skladba, album nebo konečný playlist do vlastního playlistu. Od 45 také výběr z konečného playlistu a od 50 výběr z alba. |
+| Přidat skladbu/výběr/celou kolekci do playlistu | Částečně | Skladba, album nebo konečný playlist do vlastního playlistu. Také výběr skladeb z playlistu, alba a od 51 od interpreta. |
 | Veřejný odkaz: kopírovat / otevřít v prohlížeči | Chybí | Desktop má validovaný generátor podle druhu a ID entity. |
-| Multivýběr a hromadné akce | Částečně | Výběr z konečného playlistu a od 50 také z alba, uložení do playlistu a vložení do fronty. Vlastní playlist podporuje hromadné odebrání. Další zdroje zbývají. |
+| Multivýběr a hromadné akce | Částečně | Výběr z konečného playlistu, alba a od 51 ze skladeb interpreta, uložení do playlistu a vložení do fronty. Vlastní playlist podporuje hromadné odebrání. Další zdroje zbývají. |
 | Vytvořit prázdný playlist / playlist se skladbami | Částečně | Prázdný playlist, jedna skladba a od 44 celé album nebo konečný playlist. |
 | Upravit název/popisek/viditelnost vlastního playlistu | Implementováno v 40 | Formulář vychází z načteného detailu. Před zápisem se ověří vlastnictví. |
 | Přesunout/odebrat výskyty ve vlastním playlistu | Částečně | Od 41 odebrání jednoho výskytu, od 42 přesun o jednu pozici, od 48 také hromadné odebrání. SFOS uchovává rozehranou frontu jako samostatnou kopii. |

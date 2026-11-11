@@ -26,10 +26,12 @@ Page {
     property bool collectionActionFailed: false
     readonly property bool collectionActionPending: kind === "album"
         ? backend.albumLibraryTarget === browseId : matchesArtistSubscription(backend.artistSubscriptionTarget)
-    readonly property bool collectionReady: kind === "album" && loaded && !busy
+    readonly property bool songList: kind === "album" || (kind === "artist" && (section === "songs" || section === "library"))
+    readonly property bool songsReady: songList && loaded && !busy
         && !errorText.length && backend.ready && !backend.mixBusy
         && selection.some(function(song) { return song.playable })
-    readonly property bool selectionActionsReady: collectionReady && backend.canRateSongs
+    readonly property bool collectionReady: kind === "album" && songsReady
+    readonly property bool selectionActionsReady: songsReady && backend.canRateSongs
     readonly property bool releases: section === "albums" || section === "singles"
     readonly property var sectionKeys: browseId.indexOf("MPLAUC") === 0 ? ["library", "songs", "albums", "singles"] : ["songs", "albums", "singles"]
     allowedOrientations: Orientation.All
@@ -72,6 +74,7 @@ Page {
     }
 
     onSelectionChanged: clearSongSelection()
+    onSectionChanged: clearSongSelection()
     onSelectionActionsReadyChanged: {
         if (!selectionActionsReady)
             clearSongSelection()
@@ -124,7 +127,7 @@ Page {
             collectionReady: page.collectionReady
             showSaveCollection: page.kind === "album" && backend.canRateSongs && !page.selectingSongs
             saveCollectionEnabled: page.collectionReady && !backend.playlistSave.pending
-            showSelectSongs: page.kind === "album" && backend.canRateSongs && !page.selectingSongs
+            showSelectSongs: page.songList && backend.canRateSongs && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
             onSelectSongsRequested: {
                 if (page.selectionActionsReady)

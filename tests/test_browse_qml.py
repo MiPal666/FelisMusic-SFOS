@@ -1,9 +1,10 @@
 """Page cancellation must never cancel a more recent nested browse request."""
 import json
+import re
 import shutil
 import subprocess
 import unittest
-from test_replay import qml_function
+from test_replay import ROOT, qml_function
 
 NODE=shutil.which('node')
 
@@ -74,6 +75,42 @@ assert.equal(calls[2][1][0],'content');
 
     def test_album_multiselect_saves_occurrences_in_list_order_without_playing(self):
         self.check_song_selection('ContentPage')
+
+    def test_artist_selection_requires_a_complete_song_section(self):
+        source = (ROOT / 'qml/pages/ContentPage.qml').read_text()
+        properties = []
+        for name in ('songList', 'songsReady', 'collectionReady', 'selectionActionsReady'):
+            expression = re.search(
+                rf'readonly property bool {name}: (.*?)(?=\n    readonly)',
+                source, re.DOTALL,
+            ).group(1)
+            properties.append(f'Object.defineProperty(this, "{name}", {{get: function() {{return ({expression});}}}});')
+        self.check_js('''
+state.backend=state;
+state.kind='artist'; state.loaded=true; state.busy=false; state.errorText='';
+state.selection=[{videoId:'abcdefghijk',playable:true}];
+for (const section of ['library','songs']) {
+    state.section=section;
+    assert.equal(state.selectionActionsReady,true);
+    assert.equal(state.collectionReady,false);
+}
+for (const section of ['albums','singles']) {
+    state.section=section;
+    assert.equal(state.selectionActionsReady,false);
+}
+state.kind='album';
+assert.equal(state.selectionActionsReady,true);
+assert.equal(state.collectionReady,true);
+state.kind='artist'; state.section='songs';
+state.busy=true;
+assert.equal(state.selectionActionsReady,false);
+state.busy=false; state.errorText='Incomplete';
+assert.equal(state.selectionActionsReady,false);
+state.errorText=''; state.canRateSongs=false;
+assert.equal(state.selectionActionsReady,false);
+state.canRateSongs=true; state.selection=[];
+assert.equal(state.selectionActionsReady,false);
+''', properties)
 
     def check_song_selection(self, page):
         functions = [qml_function(name, f'qml/pages/{page}.qml') for name in (

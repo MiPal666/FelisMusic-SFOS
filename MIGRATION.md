@@ -1,10 +1,18 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-51 – výběr skladeb interpreta
+
+Výběr více skladeb je dostupný i v sekcích skladeb interpreta, včetně
+sekce V knihovně. Po dokončení načítání lze označené výskyty uložit
+do playlistu nebo vložit do fronty v pořadí seznamu. Změna sekce výběr zruší.
+
 ## Sestavení 0.1.0-50 – výběr skladeb z alba
 
 Na kompletně načteném albu přibyla možnost Vybrat skladby. Označené
 výskyty lze z horní nabídky vložit do fronty nebo uložit do playlistu
 v pořadí alba. Změna obsahu, obnovení nebo odhlášení výběr zruší.
+
+Michal ověřil výběr a hromadné akce alba na Jolle.
 
 ## Sestavení 0.1.0-49 – společná nabídka akcí výběru
 
