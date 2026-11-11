@@ -237,6 +237,10 @@
   <context>
     <name>PlaylistPage</name>
     <message>
+      <source>Removing selected songs (%1)</source>
+      <translation>Odebírám vybrané skladby (%1)</translation>
+    </message>
+    <message>
       <source>Tap songs to select them.</source>
       <translation>Klepnutím označíš skladby.</translation>
     </message>
@@ -851,6 +855,10 @@
   </context>
   <context>
     <name>BrowseMenu</name>
+    <message>
+      <source>Remove selected from playlist…</source>
+      <translation>Odebrat vybrané z playlistu…</translation>
+    </message>
     <message>
       <source>Play selected songs next</source>
       <translation>Přehrát vybrané jako další</translation>

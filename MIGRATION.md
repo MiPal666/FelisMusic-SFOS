@@ -1,9 +1,18 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-48 – odebrání vybraných skladeb z playlistu
+
+Ve vlastním playlistu lze odebrat více vybraných výskytů jedním zápisem.
+Odpočet lze zrušit. Aplikace před zápisem ověří vlastnictví a ID všech
+dosud přítomných výskytů. Po potvrzení odebrání zachová přehrávanou frontu
+jako samostatnou kopii. Při nejistém výsledku nabídne obnovení playlistu.
+
 ## Sestavení 0.1.0-47 – rozestup v nabídce výběru
 
 Mezi vložením vybraných skladeb jako dalších a vložením na konec fronty
 přibyl rozestup.
+
+Michal ověřil rozestup na Jolle.
 
 ## Sestavení 0.1.0-46 – vybrané skladby do fronty
 

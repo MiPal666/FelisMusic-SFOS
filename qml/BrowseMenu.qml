@@ -16,6 +16,8 @@ PullDownMenu {
     property bool selectSongsEnabled: false
     property bool showSelectionQueueActions: false
     property bool selectionQueueEnabled: false
+    property bool showSelectionRemove: false
+    property bool selectionRemoveEnabled: false
     property string collectionMixId: ""
     property string libraryActionText: ""
     property bool libraryActionEnabled: false
@@ -26,6 +28,7 @@ PullDownMenu {
     signal deletePlaylistRequested()
     signal selectSongsRequested()
     signal selectionQueueRequested(bool next)
+    signal selectionRemoveRequested()
     signal refreshRequested()
 
     MenuLabel { text: "FelisMusic " + fcmVersion }
@@ -135,6 +138,18 @@ PullDownMenu {
         height: visible ? implicitHeight : 0
         enabled: menu.selectionQueueEnabled
         onClicked: menu.selectionQueueRequested(false)
+    }
+    Item {
+        width: parent.width
+        height: visible ? Theme.paddingLarge : 0
+        visible: menu.showSelectionQueueActions && menu.showSelectionRemove
+    }
+    MenuItem {
+        text: qsTr("Remove selected from playlist…")
+        visible: menu.showSelectionRemove
+        height: visible ? implicitHeight : 0
+        enabled: menu.selectionRemoveEnabled
+        onClicked: menu.selectionRemoveRequested()
     }
     Item {
         width: parent.width

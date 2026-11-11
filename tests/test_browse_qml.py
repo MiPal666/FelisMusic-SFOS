@@ -16,7 +16,7 @@ class BrowseRequestsTests(unittest.TestCase):
             'beginPlaylistCreation','createPlaylist','finishPlaylistCreation',
             'beginPlaylistSave','beginPlaylistSelection','savePlaylistSongs','finishPlaylistSave',
             'beginPlaylistEdit','savePlaylistEdit','finishPlaylistEdit',
-            'playlistSnapshot','removePlaylistSong','finishPlaylistRemoval','appendPlaylistRows',
+            'playlistSnapshot','canRemovePlaylistSongs','removePlaylistSongs','finishPlaylistRemoval','appendPlaylistRows',
             'canMovePlaylistSong','movePlaylistSong','finishPlaylistMove','applyPlaylistOrder',
             'isPlaylistDeleted','beginPlaylistDelete','confirmPlaylistDelete','finishPlaylistDelete',
         ))
@@ -78,7 +78,7 @@ assert.equal(calls[2][1][0],'content');
 state.backend = state;
 state.qsTr = text => ({arg(count){return text.replace('%1', count);}});
 state.selectingSongs = true;
-state.selectionReady = false;
+state.selectionActionsReady = false;
 state.selectedSongIndices = [];
 const repeated = 'abcdefghijk';
 const last = '12345678901';
@@ -86,7 +86,7 @@ songs.push({videoId:repeated, playable:true}, {videoId:'zzzzzzzzzzz', playable:t
            {videoId:repeated, playable:true}, {videoId:last, playable:true});
 state.toggleSongSelection(0);
 assert.equal(state.beginSelectedSongsSave(), false);
-state.selectionReady = true;
+state.selectionActionsReady = true;
 for (const index of [3, 1, 2, 0, 1])
     state.toggleSongSelection(index);
 assert.equal(calls.length, 0);
@@ -245,24 +245,52 @@ assert.deepEqual(rows.map(row=>row.title),['Renamed','Original']);
 assert.equal(state.playlistEdit.locked,true);
 ''')
 
+    def test_batch_removal_waits_for_countdown_and_rejects_changed_selection(self):
+        function = qml_function('confirmRemoval', 'qml/pages/PlaylistPage.qml')
+        self.check_js('''
+state.backend=state;
+state.request=0;
+state._playlistLibraryId='PLmine';
+state.playlistEditor={};
+state.selectedSongIndices=[0,1];
+let confirm;
+state.removeRemorse={active:false,execute(message, callback){confirm=callback;}};
+const items=[{videoId:'abcdefghijk',setVideoId:'first'},{videoId:'abcdefghijk',setVideoId:'second'}];
+state.appendPlaylistRows(items.map(item=>({playlistVideoId:item.videoId,setVideoId:item.setVideoId})));
+state.confirmRemoval(items,'Removing');
+assert.equal(calls.length,0);
+state.selectedSongIndices=[0];
+confirm();
+assert.equal(calls.length,0);
+state.selectedSongIndices=[0,1];
+state.confirmRemoval(items,'Removing');
+confirm();
+assert.deepEqual(Array.from(calls[0][1]),['PLmine',items,1]);
+''', [function])
+
     def test_playlist_removal_keeps_duplicates_and_hides_stale_server_rows(self):
         self.check_js('''
 const first={playlistVideoId:'abcdefghijk',setVideoId:'first'};
 const second={playlistVideoId:'abcdefghijk',setVideoId:'second'};
+const last={playlistVideoId:'12345678901',setVideoId:'last'};
+const selected=[{videoId:second.playlistVideoId,setVideoId:'second'},{videoId:last.playlistVideoId,setVideoId:'last'}];
 state._playlistLibraryId='PLmine';
 state.playlistEditor={};
 state.queueSourceId='VLPLmine';
-state.appendPlaylistRows([first,second]);
-state.removePlaylistSong(1,'abcdefghijk','second');
-state.removePlaylistSong(0,'wrong','second');
+state.appendPlaylistRows([first,second,last]);
+state.removePlaylistSongs(1,selected);
+state.removePlaylistSongs(0,[selected[0],{...selected[1],videoId:'wrong'}]);
+state.removePlaylistSongs(0,[selected[0],selected[0]]);
 assert.equal(calls.length,0);
-state.removePlaylistSong(0,'abcdefghijk','second');
-assert.deepEqual(Array.from(calls[0][1]),['PLmine','abcdefghijk','second',1]);
-state.finishPlaylistRemoval({request:1,playlistId:'PLmine',setVideoId:'second',outcome:'removed'});
+state.removePlaylistSongs(0,selected);
+assert.deepEqual(Array.from(calls[0][1]),['PLmine',selected,1]);
+state.finishPlaylistRemoval({request:0,playlistId:'PLmine',outcome:'removed'});
+assert.equal(songs.length,3);
+state.finishPlaylistRemoval({request:1,playlistId:'PLmine',outcome:'removed'});
 assert.deepEqual(songs,[first]);
 assert.equal(state.queueSourceId,'');
 songs.length=0;
-state.appendPlaylistRows([first,second,{...second,setVideoId:'new'}]);
+state.appendPlaylistRows([first,second,last,{...second,setVideoId:'new'}]);
 assert.deepEqual(songs.map(song=>song.setVideoId),['first','new']);
 ''')
 

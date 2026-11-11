@@ -314,27 +314,43 @@ class Controller:
 
         self._start(lane, work)
 
-    def remove_playlist_song(self, playlist_id, video_id, set_video_id, request_id):
+    def remove_playlist_songs(self, playlist_id, items, request_id):
         lane = "playlist_remove"
         playlist_id = browsing.bookmarkable_playlist_id(playlist_id)
 
         def work(token):
-            result = {"request": request_id, "playlistId": playlist_id, "setVideoId": set_video_id, "outcome": "read_error"}
+            result = {"request": request_id, "playlistId": playlist_id, "outcome": "read_error"}
             cancelled = lambda: not self._current(lane, token)
             try:
-                if not playlist_id or not all(isinstance(value, str) and value.strip() for value in (video_id, set_video_id)):
+                if not playlist_id or not isinstance(items, list) or not items or not all(
+                    isinstance(item, dict) and all(isinstance(item.get(key), str) and item[key].strip()
+                                                   for key in ("videoId", "setVideoId"))
+                    for item in items
+                ):
                     raise ValueError("Invalid playlist occurrence")
+                selected_ids = {item["setVideoId"] for item in items}
+                if len(selected_ids) != len(items):
+                    raise ValueError("Duplicate playlist occurrence")
                 with self.store.api(cancelled=cancelled) as api:
                     data = api.get_playlist(playlist_id, limit=None)
                     if not browsing.is_owned_playlist(data, playlist_id):
                         raise ValueError("Playlist is not owned")
-                    matches = [item for item in data["tracks"] if item.get("setVideoId") == set_video_id]
-                    if not matches:
+                    by_id = {}
+                    for track in data["tracks"]:
+                        by_id.setdefault(track.get("setVideoId"), []).append(track)
+                    present = []
+                    for item in items:
+                        matches = by_id.get(item["setVideoId"], [])
+                        if matches:
+                            if len(matches) != 1 or matches[0].get("videoId") != item["videoId"]:
+                                raise ValueError("Playlist occurrence mismatch")
+                            present.append({key: item[key] for key in ("videoId", "setVideoId")})
+                    if not present:
                         result["outcome"] = "missing"
-                    elif len(matches) == 1 and matches[0].get("videoId") == video_id:
+                    else:
                         browsing.check(cancelled)
                         result["outcome"] = "uncertain"
-                        response = api.remove_playlist_items(playlist_id, [{"videoId": video_id, "setVideoId": set_video_id}])
+                        response = api.remove_playlist_items(playlist_id, present)
                         status = response.get("status") if isinstance(response, dict) else response
                         if status == "STATUS_SUCCEEDED":
                             result["outcome"] = "removed"
@@ -1039,8 +1055,8 @@ def edit_playlist(playlist_id, title, description, privacy, request_id):
     _controller.edit_playlist(playlist_id, title, description, privacy, request_id)
 
 
-def remove_playlist_song(playlist_id, video_id, set_video_id, request_id):
-    _controller.remove_playlist_song(playlist_id, video_id, set_video_id, request_id)
+def remove_playlist_songs(playlist_id, items, request_id):
+    _controller.remove_playlist_songs(playlist_id, items, request_id)
 
 
 def move_playlist_song(playlist_id, item, neighbor, direction, removed, request_id):

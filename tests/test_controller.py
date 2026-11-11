@@ -378,7 +378,7 @@ class ControllerTests(unittest.TestCase):
             dict(selected, setVideoId="first"), selected,
         ]}
         api.remove_playlist_items.return_value = "STATUS_SUCCEEDED"
-        self.controller.remove_playlist_song("VLPLmine", selected["videoId"], "second", 1)
+        self.controller.remove_playlist_songs("VLPLmine", [selected], 1)
         self.join()
         api.remove_playlist_items.assert_called_once_with("PLmine", [selected])
         self.assertEqual(self.messages[0][1]["outcome"], "removed")
@@ -396,11 +396,33 @@ class ControllerTests(unittest.TestCase):
         ]
         api.remove_playlist_items.side_effect = RuntimeError("Server response")
         for request in range(1, 6):
-            self.controller.remove_playlist_song("PLmine", selected["videoId"], "second", request)
+            self.controller.remove_playlist_songs("PLmine", [selected], request)
             self.join()
         self.assertEqual([result["outcome"] for _, result in self.messages],
                          ["read_error", "read_error", "read_error", "missing", "uncertain"])
         api.remove_playlist_items.assert_called_once_with("PLmine", [selected])
+
+    def test_batch_removal_validates_every_occurrence_before_one_write(self):
+        api = Mock()
+        self.library_api(api)
+        first = {"videoId": "abcdefghijk", "setVideoId": "first"}
+        second = dict(first, setVideoId="second")
+        last = {"videoId": "12345678901", "setVideoId": "last"}
+        owned = {"owned": True}
+        api.get_playlist.side_effect = [
+            dict(owned, tracks=[first, second, dict(last, videoId=first["videoId"])]),
+            dict(owned, tracks=[first, second, last, last]),
+            dict(owned, tracks=[first, second, last]),
+            dict(owned, tracks=[first, last]),
+        ]
+        api.remove_playlist_items.return_value = "STATUS_SUCCEEDED"
+        for request in range(1, 5):
+            self.controller.remove_playlist_songs("PLmine", [second, last], request)
+            self.join()
+        self.assertEqual([result["outcome"] for _, result in self.messages],
+                         ["read_error", "read_error", "removed", "removed"])
+        self.assertEqual([call.args for call in api.remove_playlist_items.call_args_list],
+                         [("PLmine", [second, last]), ("PLmine", [last])])
 
     def test_playlist_move_keeps_exact_occurrences_through_lagging_reads(self):
         api = Mock()

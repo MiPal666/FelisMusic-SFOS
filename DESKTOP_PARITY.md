@@ -1,6 +1,6 @@
 # Funkční srovnání SFOS a desktopu
 
-Stav 2026-11-10: SFOS **0.1.0-47**, desktopový checkout **1.0.1**.
+Stav 2026-11-10: SFOS **0.1.0-48**, desktopový checkout **1.0.1**.
 Porovnáno s aktuálním kódem obou aplikací, nikoli pouze s historickým TODO.
 Technická mapa desktopových funkcí a testů je v
 [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
@@ -76,7 +76,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Multivýběr a hromadné akce | Částečně | Od 45 režim výběru z konečného playlistu a uložení do playlistu, od 46 také vložení výběru do fronty. Další zdroje a hromadné akce zbývají. |
 | Vytvořit prázdný playlist / playlist se skladbami | Částečně | Prázdný playlist, jedna skladba a od 44 celé album nebo konečný playlist. |
 | Upravit název/popisek/viditelnost vlastního playlistu | Implementováno v 40 | Formulář vychází z načteného detailu. Před zápisem se ověří vlastnictví. |
-| Přesunout/odebrat výskyty ve vlastním playlistu | Částečně | Od 41 odebrání jednoho výskytu, od 42 přesun o jednu pozici. SFOS uchovává rozehranou frontu jako samostatnou kopii. |
+| Přesunout/odebrat výskyty ve vlastním playlistu | Částečně | Od 41 odebrání jednoho výskytu, od 42 přesun o jednu pozici, od 48 také hromadné odebrání. SFOS uchovává rozehranou frontu jako samostatnou kopii. |
 | Smazat vlastní playlist | Implementováno v 43 | Samostatné potvrzení a možnost ověřit nejednoznačnou odpověď bez dalšího zápisu. |
 | Souhrnná hlavička kolekce | Částečně | Základní titul, obal a část metadat existují; chybí úplný desktopový souhrn autor/rok/celkový počet/délka podle stavu načtení a jednotné akce celé kolekce. |
 

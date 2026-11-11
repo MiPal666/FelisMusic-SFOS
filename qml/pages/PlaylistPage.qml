@@ -26,7 +26,11 @@ Page {
         && !backend.playlistError.length && !backend.mixBusy
         && backend.playlistSnapshot().some(function(song) { return song.playable })
     readonly property bool selectionReady: collectionReady && backend.canRateSongs
-        && !moveState.pending && !removal.pending && !backend.playlistDelete.pending && !removeRemorse.active
+        && !moveState.pending && !removal.pending && !backend.playlistDelete.pending
+    readonly property bool selectionActionsReady: selectionReady && !removeRemorse.active
+    readonly property var selectedRemovalItems: canEdit && selectedSongIndices.length > 1
+        ? selectedSongs().map(function(song) { return {videoId: song.playlistVideoId, setVideoId: song.setVideoId} })
+        : []
     readonly property bool showCreationHint: !!expectedSongs && request === backend._playlistRequest
         && backend.playlistLoaded && !backend.playlistBusy && !backend.playlistError.length
         && !hasExpectedSongs()
@@ -41,7 +45,7 @@ Page {
     }
 
     function toggleSongSelection(index) {
-        if (!selectingSongs || !selectionReady)
+        if (!selectingSongs || !selectionActionsReady)
             return
         selectionSaveRequest = -1
         selectedSongIndices = selectedSongIndices.indexOf(index) < 0
@@ -50,7 +54,7 @@ Page {
     }
 
     function selectedSongs() {
-        if (!selectingSongs || !selectionReady)
+        if (!selectingSongs || !selectionActionsReady)
             return []
         return backend.playlistSnapshot().filter(function(song, index) {
             return selectedSongIndices.indexOf(index) >= 0
@@ -96,10 +100,14 @@ Page {
         }
     }
 
-    function confirmRemoval(videoId, setVideoId) {
+    function confirmRemoval(items, message) {
+        if (removeRemorse.active || !backend.canRemovePlaylistSongs(request, items))
+            return
         var requestAtSelection = request
-        removeRemorse.execute(qsTr("Removing from playlist"), function() {
-            backend.removePlaylistSong(requestAtSelection, videoId, setVideoId)
+        var selection = selectedSongIndices
+        removeRemorse.execute(message, function() {
+            if (items.length === 1 || selection === selectedSongIndices)
+                backend.removePlaylistSongs(requestAtSelection, items)
         })
     }
 
@@ -118,14 +126,19 @@ Page {
             showSaveCollection: page.finitePlaylist && backend.canRateSongs && !page.selectingSongs
             saveCollectionEnabled: page.collectionReady && !backend.playlistSave.pending
             showSelectSongs: page.finitePlaylist && backend.canRateSongs && !page.selectingSongs
-            selectSongsEnabled: page.selectionReady
+            selectSongsEnabled: page.selectionActionsReady
             onSelectSongsRequested: {
-                if (page.selectionReady)
+                if (page.selectionActionsReady)
                     page.selectingSongs = true
             }
             showSelectionQueueActions: page.selectingSongs
-            selectionQueueEnabled: page.selectionReady && page.selectedSongIndices.length > 0
+            selectionQueueEnabled: page.selectionActionsReady && page.selectedSongIndices.length > 0
             onSelectionQueueRequested: page.enqueueSelectedSongs(next)
+            showSelectionRemove: page.selectingSongs && page.canEdit
+            selectionRemoveEnabled: page.selectionActionsReady
+                && backend.canRemovePlaylistSongs(page.request, page.selectedRemovalItems)
+            onSelectionRemoveRequested: page.confirmRemoval(page.selectedRemovalItems,
+                qsTr("Removing selected songs (%1)").arg(page.selectedRemovalItems.length))
             collectionMixId: page.playlistId
             libraryActionText: page.selectingSongs ? "" : page.canEdit ? qsTr("Edit playlist…") : page.libraryControls
                 ? (page.libraryControls.inLibrary ? qsTr("Remove playlist from library") : qsTr("Add playlist to library")) : ""
@@ -159,7 +172,7 @@ Page {
                     pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: backend})
             }
             showRefresh: true
-            refreshEnabled: !backend.playlistBusy && !page.moveState.pending && !page.removal.pending
+            refreshEnabled: !backend.playlistBusy && !page.moveState.pending && !page.removal.pending && !removeRemorse.active
             onRefreshRequested: page.request = backend.loadPlaylist(page.playlistId, page.title)
         }
         header: Column {
@@ -253,7 +266,8 @@ Page {
                     playlistRemovalEnabled: !removeRemorse.active && !backend.playlistBusy && !backend.playlistRemove.pending
                         && !backend.playlistMove.pending && page.removal.outcome !== "uncertain"
                         && page.moveState.outcome !== "uncertain"
-                    onPlaylistRemovalRequested: page.confirmRemoval(model.playlistVideoId, model.setVideoId)
+                    onPlaylistRemovalRequested: page.confirmRemoval(
+                        [{videoId: model.playlistVideoId, setVideoId: model.setVideoId}], qsTr("Removing from playlist"))
                     canMoveInPlaylist: row.movable
                     playlistMoveUpEnabled: !removeRemorse.active && backend.canMovePlaylistSong(page.request, row.playlistIndex, -1)
                     playlistMoveDownEnabled: !removeRemorse.active && backend.canMovePlaylistSong(page.request, row.playlistIndex, 1)
@@ -328,12 +342,16 @@ Page {
             Button {
                 width: (parent.width - parent.spacing) / 2
                 text: qsTr("Cancel")
-                onClicked: page.clearSongSelection()
+                onClicked: {
+                    if (removeRemorse.active)
+                        removeRemorse.cancel()
+                    page.clearSongSelection()
+                }
             }
             Button {
                 width: (parent.width - parent.spacing) / 2
                 text: qsTr("Save…")
-                enabled: page.selectionReady && page.selectedSongIndices.length > 0 && !backend.playlistSave.pending
+                enabled: page.selectionActionsReady && page.selectedSongIndices.length > 0 && !backend.playlistSave.pending
                 onClicked: {
                     if (page.beginSelectedSongsSave())
                         pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})

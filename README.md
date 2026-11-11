@@ -417,6 +417,10 @@ Build **0.1.0-46** adds two pull-down actions for selected songs. They insert
 the selection after the current track or at the end of the queue in playlist
 order, without starting or interrupting playback.
 
+Build **0.1.0-48** removes multiple selected occurrences from an owned
+playlist with a cancellable countdown and a single verified-status write.
+The active playback queue remains a separate copy.
+
 ## Build
 
 Close FelisMusic completely before upgrading. Run in the development host terminal:
@@ -441,7 +445,7 @@ fallback inside Sailjail must be checked on the phone.
 
 SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
 `FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
-`RPMS/harbour-felismusic-0.1.0-47.aarch64.rpm`.
+`RPMS/harbour-felismusic-0.1.0-48.aarch64.rpm`.
 
 ## Device check
 

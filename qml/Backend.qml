@@ -268,6 +268,7 @@ Item {
         var state = playlistSave
         if (!canRateSongs || state.pending || isPlaylistDeleted(playlistId)
                 || (playlistDelete.pending && playlistDelete.playlistId === playlistId)
+                || (playlistRemove.pending && playlistRemove.playlistId === playlistId)
                 || (playlistCreation.pending && playlistCreation.videoIds)
                 || (recheck ? !state.minimum || state.playlistId !== playlistId
                 : state.locked || !state.targets || !state.targets.some(function(item) { return item.playlistId === playlistId })))
@@ -330,35 +331,52 @@ Item {
         return _playlistRequest
     }
 
-    function removePlaylistSong(request, videoId, setVideoId) {
+    function canRemovePlaylistSongs(request, items) {
         if (!canRateSongs || request !== _playlistRequest || !playlistEditor || playlistBusy
-                || playlistRemove.pending || playlistMove.pending || playlistDelete.pending || !videoId || !setVideoId
+                || playlistRemove.pending || playlistMove.pending || playlistDelete.pending || !items.length
+                || (playlistSave.pending && playlistSave.playlistId === _playlistLibraryId)
                 || (playlistMove.outcome === "uncertain" && playlistMove.playlistId === _playlistLibraryId)
                 || (playlistRemove.outcome === "uncertain" && playlistRemove.playlistId === _playlistLibraryId))
-            return
-        var matches = playlistSnapshot().filter(function(song) { return song.setVideoId === setVideoId })
-        if (matches.length !== 1 || matches[0].playlistVideoId !== videoId)
+            return false
+        var rows = {}
+        playlistSnapshot().forEach(function(song) {
+            var key = "$" + song.setVideoId
+            rows[key] = key in rows ? null : song.playlistVideoId
+        })
+        return items.every(function(item) {
+            var key = "$" + item.setVideoId
+            if (!item.videoId || !item.setVideoId || rows[key] !== item.videoId)
+                return false
+            delete rows[key]
+            return true
+        })
+    }
+
+    function removePlaylistSongs(request, items) {
+        if (!canRemovePlaylistSongs(request, items))
             return
         _playlistRemoveRequest += 1
-        playlistRemove = {pending: true, playlistId: _playlistLibraryId, setVideoId: setVideoId}
-        py.call("felismusic.controller.remove_playlist_song", [_playlistLibraryId, videoId, setVideoId, _playlistRemoveRequest])
+        playlistRemove = {pending: true, playlistId: _playlistLibraryId,
+                          setVideoIds: items.map(function(item) { return item.setVideoId })}
+        py.call("felismusic.controller.remove_playlist_songs", [_playlistLibraryId, items, _playlistRemoveRequest])
     }
 
     function finishPlaylistRemoval(result) {
         if (result.request !== _playlistRemoveRequest || !playlistRemove.pending
-                || result.playlistId !== playlistRemove.playlistId || result.setVideoId !== playlistRemove.setVideoId)
+                || result.playlistId !== playlistRemove.playlistId)
             return
+        var setVideoIds = playlistRemove.setVideoIds
         playlistRemove = {playlistId: result.playlistId, outcome: result.outcome}
         if (result.outcome !== "removed" && result.outcome !== "missing")
             return
         var key = "$" + result.playlistId
         var removed = _removedPlaylistRows[key] || []
-        _removedPlaylistRows[key] = removed.concat(result.setVideoId)
+        _removedPlaylistRows[key] = removed.concat(setVideoIds)
         if (queueSourceId.replace(/^VL/, "") === result.playlistId)
             queueSourceId = ""
         if (_playlistLibraryId === result.playlistId) {
             for (var i = playlistResults.count - 1; i >= 0; --i) {
-                if (playlistResults.get(i).setVideoId === result.setVideoId)
+                if (setVideoIds.indexOf(playlistResults.get(i).setVideoId) >= 0)
                     playlistResults.remove(i, 1)
             }
         }
