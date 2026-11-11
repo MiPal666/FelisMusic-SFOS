@@ -70,12 +70,19 @@ assert.equal(calls[2][1][0],'content');
 ''')
 
     def test_playlist_multiselect_saves_occurrences_in_list_order_without_playing(self):
-        functions = [qml_function(name, 'qml/pages/PlaylistPage.qml') for name in (
+        self.check_song_selection('PlaylistPage')
+
+    def test_album_multiselect_saves_occurrences_in_list_order_without_playing(self):
+        self.check_song_selection('ContentPage')
+
+    def check_song_selection(self, page):
+        functions = [qml_function(name, f'qml/pages/{page}.qml') for name in (
             'clearSongSelection', 'toggleSongSelection', 'selectedSongs', 'beginSelectedSongsSave',
             'enqueueSelectedSongs',
         )]
         self.check_js('''
 state.backend = state;
+state.selection = songs;
 state.qsTr = text => ({arg(count){return text.replace('%1', count);}});
 state.selectingSongs = true;
 state.selectionActionsReady = false;

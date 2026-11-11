@@ -1,10 +1,18 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-50 – výběr skladeb z alba
+
+Na kompletně načteném albu přibyla možnost Vybrat skladby. Označené
+výskyty lze z horní nabídky vložit do fronty nebo uložit do playlistu
+v pořadí alba. Změna obsahu, obnovení nebo odhlášení výběr zruší.
+
 ## Sestavení 0.1.0-49 – společná nabídka akcí výběru
 
 Uložení vybraných skladeb do playlistu se přesunulo do horní nabídky
 k vložení do fronty a odebrání. Mezi akcemi jsou rozestupy. Spodní lišta
 obsahuje počet označených a tlačítko Zrušit výběr.
+
+Michal ověřil sjednocenou nabídku na Jolle.
 
 ## Sestavení 0.1.0-48 – odebrání vybraných skladeb z playlistu
 
