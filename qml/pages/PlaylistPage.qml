@@ -134,6 +134,13 @@ Page {
             showSelectionQueueActions: page.selectingSongs
             selectionQueueEnabled: page.selectionActionsReady && page.selectedSongIndices.length > 0
             onSelectionQueueRequested: page.enqueueSelectedSongs(next)
+            showSelectionSave: page.selectingSongs
+            selectionSaveEnabled: page.selectionActionsReady && page.selectedSongIndices.length > 0
+                && !backend.playlistSave.pending
+            onSelectionSaveRequested: {
+                if (page.beginSelectedSongsSave())
+                    pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
+            }
             showSelectionRemove: page.selectingSongs && page.canEdit
             selectionRemoveEnabled: page.selectionActionsReady
                 && backend.canRemovePlaylistSongs(page.request, page.selectedRemovalItems)
@@ -181,7 +188,7 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                text: page.selectingSongs ? qsTr("Tap songs to select them.")
+                text: page.selectingSongs ? qsTr("Tap songs to select them. Actions are in the pull-down menu.")
                     : qsTr("Tap a song to play from here.")
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
@@ -335,27 +342,13 @@ Page {
             color: Theme.highlightColor
             font.pixelSize: Theme.fontSizeSmall
         }
-        Row {
+        Button {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width - 2 * Theme.horizontalPageMargin
-            spacing: Theme.paddingSmall
-            Button {
-                width: (parent.width - parent.spacing) / 2
-                text: qsTr("Cancel")
-                onClicked: {
-                    if (removeRemorse.active)
-                        removeRemorse.cancel()
-                    page.clearSongSelection()
-                }
-            }
-            Button {
-                width: (parent.width - parent.spacing) / 2
-                text: qsTr("Save…")
-                enabled: page.selectionActionsReady && page.selectedSongIndices.length > 0 && !backend.playlistSave.pending
-                onClicked: {
-                    if (page.beginSelectedSongsSave())
-                        pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
-                }
+            text: qsTr("Cancel selection")
+            onClicked: {
+                if (removeRemorse.active)
+                    removeRemorse.cancel()
+                page.clearSongSelection()
             }
         }
     }

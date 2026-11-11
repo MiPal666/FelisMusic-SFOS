@@ -16,6 +16,8 @@ PullDownMenu {
     property bool selectSongsEnabled: false
     property bool showSelectionQueueActions: false
     property bool selectionQueueEnabled: false
+    property bool showSelectionSave: false
+    property bool selectionSaveEnabled: false
     property bool showSelectionRemove: false
     property bool selectionRemoveEnabled: false
     property string collectionMixId: ""
@@ -28,6 +30,7 @@ PullDownMenu {
     signal deletePlaylistRequested()
     signal selectSongsRequested()
     signal selectionQueueRequested(bool next)
+    signal selectionSaveRequested()
     signal selectionRemoveRequested()
     signal refreshRequested()
 
@@ -142,7 +145,19 @@ PullDownMenu {
     Item {
         width: parent.width
         height: visible ? Theme.paddingLarge : 0
-        visible: menu.showSelectionQueueActions && menu.showSelectionRemove
+        visible: menu.showSelectionQueueActions && menu.showSelectionSave
+    }
+    MenuItem {
+        text: qsTr("Save selected songs to playlist…")
+        visible: menu.showSelectionSave
+        height: visible ? implicitHeight : 0
+        enabled: menu.selectionSaveEnabled
+        onClicked: menu.selectionSaveRequested()
+    }
+    Item {
+        width: parent.width
+        height: visible ? Theme.paddingLarge : 0
+        visible: (menu.showSelectionQueueActions || menu.showSelectionSave) && menu.showSelectionRemove
     }
     MenuItem {
         text: qsTr("Remove selected from playlist…")

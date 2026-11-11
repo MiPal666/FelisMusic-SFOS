@@ -241,20 +241,16 @@
       <translation>Odebírám vybrané skladby (%1)</translation>
     </message>
     <message>
-      <source>Tap songs to select them.</source>
-      <translation>Klepnutím označíš skladby.</translation>
+      <source>Tap songs to select them. Actions are in the pull-down menu.</source>
+      <translation>Klepnutím označíš skladby. Akce najdeš v horní nabídce.</translation>
     </message>
     <message>
       <source>Selected songs: %1</source>
       <translation>Vybrané skladby: %1</translation>
     </message>
     <message>
-      <source>Cancel</source>
-      <translation>Zrušit</translation>
-    </message>
-    <message>
-      <source>Save…</source>
-      <translation>Uložit…</translation>
+      <source>Cancel selection</source>
+      <translation>Zrušit výběr</translation>
     </message>
     <message>
       <source>Could not confirm the move. Refresh the playlist to check its order.</source>
@@ -855,6 +851,10 @@
   </context>
   <context>
     <name>BrowseMenu</name>
+    <message>
+      <source>Save selected songs to playlist…</source>
+      <translation>Uložit vybrané do playlistu…</translation>
+    </message>
     <message>
       <source>Remove selected from playlist…</source>
       <translation>Odebrat vybrané z playlistu…</translation>

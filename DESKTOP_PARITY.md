@@ -1,6 +1,6 @@
 # Funkční srovnání SFOS a desktopu
 
-Stav 2026-11-10: SFOS **0.1.0-48**, desktopový checkout **1.0.1**.
+Stav 2026-11-11: SFOS **0.1.0-49**, desktopový checkout **1.0.1**.
 Porovnáno s aktuálním kódem obou aplikací, nikoli pouze s historickým TODO.
 Technická mapa desktopových funkcí a testů je v
 [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).

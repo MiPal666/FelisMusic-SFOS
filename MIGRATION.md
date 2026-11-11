@@ -1,11 +1,19 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-49 – společná nabídka akcí výběru
+
+Uložení vybraných skladeb do playlistu se přesunulo do horní nabídky
+k vložení do fronty a odebrání. Mezi akcemi jsou rozestupy. Spodní lišta
+obsahuje počet označených a tlačítko Zrušit výběr.
+
 ## Sestavení 0.1.0-48 – odebrání vybraných skladeb z playlistu
 
 Ve vlastním playlistu lze odebrat více vybraných výskytů jedním zápisem.
 Odpočet lze zrušit. Aplikace před zápisem ověří vlastnictví a ID všech
 dosud přítomných výskytů. Po potvrzení odebrání zachová přehrávanou frontu
 jako samostatnou kopii. Při nejistém výsledku nabídne obnovení playlistu.
+
+Michal ověřil hromadné odebrání na Jolle.
 
 ## Sestavení 0.1.0-47 – rozestup v nabídce výběru
 
