@@ -1,10 +1,18 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-52 – výběr v knihovně, oblíbených a historii
+
+Knihovní Skladby, Oblíbená hudba a Historie podporují výběr více výskytů
+a společné uložení do playlistu nebo vložení do fronty. Akce jsou v horní
+nabídce. Obnovení seznamu, změna kategorie nebo odhlášení výběr zruší.
+
 ## Sestavení 0.1.0-51 – výběr skladeb interpreta
 
 Výběr více skladeb je dostupný i v sekcích skladeb interpreta, včetně
 sekce V knihovně. Po dokončení načítání lze označené výskyty uložit
 do playlistu nebo vložit do fronty v pořadí seznamu. Změna sekce výběr zruší.
+
+Michal ověřil výběr a hromadné akce interpreta na Jolle.
 
 ## Sestavení 0.1.0-50 – výběr skladeb z alba
 

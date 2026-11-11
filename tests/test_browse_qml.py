@@ -76,6 +76,40 @@ assert.equal(calls[2][1][0],'content');
     def test_album_multiselect_saves_occurrences_in_list_order_without_playing(self):
         self.check_song_selection('ContentPage')
 
+    def test_catalog_multiselect_saves_occurrences_in_list_order_without_playing(self):
+        self.check_song_selection('CatalogPage')
+
+    def test_catalog_selection_requires_complete_song_lists(self):
+        source = (ROOT / 'qml/pages/CatalogPage.qml').read_text()
+        properties = []
+        for name in ('songList', 'selectionActionsReady'):
+            expression = re.search(
+                rf'readonly property bool {name}: (.*?)(?=\n    (?:readonly|allowed))',
+                source, re.DOTALL,
+            ).group(1)
+            properties.append(f'Object.defineProperty(this, "{name}", {{get: function() {{return ({expression});}}}});')
+        self.check_js('''
+state.backend=state;
+state.loaded=true; state.busy=false; state.errorText='';
+state.selection=[{videoId:'abcdefghijk',playable:true}];
+for (const category of ['songs','liked','history']) {
+    state.category=category;
+    assert.equal(state.selectionActionsReady,true);
+}
+for (const category of ['albums','artists','mixes']) {
+    state.category=category;
+    assert.equal(state.selectionActionsReady,false);
+}
+state.category='songs'; state.busy=true;
+assert.equal(state.selectionActionsReady,false);
+state.busy=false; state.errorText='Incomplete';
+assert.equal(state.selectionActionsReady,false);
+state.errorText=''; state.canRateSongs=false;
+assert.equal(state.selectionActionsReady,false);
+state.canRateSongs=true; state.selection=[];
+assert.equal(state.selectionActionsReady,false);
+''', properties)
+
     def test_artist_selection_requires_a_complete_song_section(self):
         source = (ROOT / 'qml/pages/ContentPage.qml').read_text()
         properties = []
