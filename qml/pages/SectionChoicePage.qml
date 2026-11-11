@@ -1,14 +1,17 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import ".."
 
 Page {
     id: page
+    property var backend
     property var sections: []
     property string currentSection
     signal sectionChosen(string key)
     allowedOrientations: Orientation.All
 
     SilicaListView {
+        BrowseMenu { backend: page.backend }
         id: list
         anchors.fill: parent
         model: page.sections

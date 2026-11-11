@@ -33,7 +33,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Posunout položku fronty nahoru/dolů | Implementováno v 34 | Zachovává hrající výskyt a přepočítává prefetch. V režimu shuffle SFOS upravuje náhodnou posloupnost a po vypnutí obnoví běžné pořadí. |
 | Odebrat konkrétní výskyt z fronty | Implementováno v 35 | Hrající nebo pozastavená položka se odebere po dohrání, přechodu na jinou skladbu nebo po zastavení. |
 | Vyprázdnit frontu | Hotovo | Akce v menu Fronty. |
-| Uložit frontu/výběr jako playlist | Částečně | Uložení výběru funguje v playlistu, albu, skladbách interpreta, knihovních Skladbách, Oblíbené hudbě, Historii, hledání a od 55 také v mixech a frontě. Vybrat vše je od 57 přímo v nabídce seznamu, čeká na ověření na Jolle. |
+| Uložit frontu/výběr jako playlist | Částečně | Uložení výběru funguje v playlistu, albu, skladbách interpreta, knihovních Skladbách, Oblíbené hudbě, Historii, hledání a od 55 také v mixech a frontě. Vybrat vše je od 57 přímo v nabídce seznamu, Michal ověřil na Jolle. |
 | Návrat na přesný původ skladby | Částečně / jinak | SFOS má page stack a opakované použití hlavních destinací, ale nemá plný desktopový graf původu každého výskytu po ručním vložení a míchání. Klepnutí na mobilní přehrávací lištu otevírá Frontu. |
 | Doplňování mixu / seznamu po ručním vložení do fronty | Odlišné | SFOS v `enqueueSongs` volá `cancelRefill` a `releaseSource`. Desktop uchovává vazbu streamu na upravenou frontu a původ jednotlivých výskytů. |
 
@@ -75,7 +75,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Odebírat/přestat odebírat interpreta | Implementováno v 33 | Ověření podle kanálu z hlavičky interpreta a opakované čtení při zpožděné odezvě. |
 | Přidat skladbu/výběr/celou kolekci do playlistu | Hotovo pro současné online zdroje | Jedna skladba, celé album nebo konečný playlist, výběr ze všech podporovaných seznamů včetně mixu a fronty. Nahrané mají vlastní dosud chybějící sekce. |
 | Veřejný odkaz: kopírovat / otevřít v prohlížeči | Chybí | Desktop má validovaný generátor podle druhu a ID entity. |
-| Multivýběr a hromadné akce | Částečně | Výběr z konečného playlistu, alba, skladeb interpreta, knihovních Skladeb, Oblíbené hudby, Historie, hledání a od 55 z mixů a fronty. Uložení do playlistu a vložení do fronty. Vlastní playlist podporuje hromadné odebrání. Vybrat vše je od 57 přímo v nabídce seznamu, čeká na ověření na Jolle. Podrobné srovnání je v DESKTOP_REFERENCE.md. |
+| Multivýběr a hromadné akce | Částečně | Výběr z konečného playlistu, alba, skladeb interpreta, knihovních Skladeb, Oblíbené hudby, Historie, hledání a od 55 z mixů a fronty. Uložení do playlistu a vložení do fronty. Vlastní playlist podporuje hromadné odebrání. Vybrat vše je od 57 přímo v nabídce seznamu, Michal ověřil na Jolle. Podrobné srovnání je v DESKTOP_REFERENCE.md. |
 | Vytvořit prázdný playlist / playlist se skladbami | Hotovo pro současné online zdroje | Prázdný playlist, jedna skladba, celé album/konečný playlist i ruční výběr, včetně názvu a viditelnosti. Popis lze následně změnit úpravou playlistu. |
 | Upravit název/popisek/viditelnost vlastního playlistu | Implementováno v 40 | Formulář vychází z načteného detailu. Před zápisem se ověří vlastnictví. |
 | Přesunout/odebrat výskyty ve vlastním playlistu | Částečně | Od 41 odebrání jednoho výskytu, od 42 přesun o jednu pozici, od 48 také hromadné odebrání. SFOS uchovává rozehranou frontu jako samostatnou kopii. |
@@ -117,8 +117,7 @@ zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
 
 ## Doporučené pořadí dalších bloků
 
-1. Ověřit Vybrat vše ze sestavení 57 napříč dostupnými seznamy, u dynamických zdrojů pro
-   právě načtenou část.
+1. Ověřit nový rozcestník a přímé přechody ze sestavení 58 na Jolle.
 2. Řazení knihovny, Oblíbené hudby a sekcí interpreta.
 3. Rozšířit hledání především o alba a interprety, následně ostatní typy
    a hledání v knihovně.
@@ -141,3 +140,7 @@ testy uvedené v referenční mapě.
 
 Sestavení 57 doplňuje pětisekundový zrušitelný odpočet destruktivních
 akcí v UI. Tato mobilní ochrana rozšiřuje desktopové potvrzování.
+
+Sestavení 58 mění navigaci podle Michalova mobilního návrhu: společný
+rozcestník všech sekcí a přímé přechody místo desktopového postranního
+panelu. Profily, Podcasty a Nahrané zůstávají neaktivními položkami.

@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import ".."
 
 Page {
     id: page
@@ -30,6 +31,7 @@ Page {
     }
 
     SilicaListView {
+        BrowseMenu { backend: page.backend }
         id: list
         anchors.top: parent.top
         anchors.left: parent.left

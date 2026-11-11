@@ -4,7 +4,7 @@ import ".."
 
 Page {
     id: page
-    objectName: ["liked", "history", "mixes"].indexOf(category) >= 0 ? "felismusic-" + category : ""
+    objectName: "felismusic-" + category
     property var backend
     property string category
     readonly property bool songList: category === "songs" || category === "liked" || category === "history"

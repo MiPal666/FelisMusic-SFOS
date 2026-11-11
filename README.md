@@ -419,6 +419,13 @@ and search-type changes clear the selection.
 Build **0.1.0-54** fixes search selection menu visibility by keeping the
 search-type state on the page, accessible outside the list header.
 
+Build **0.1.0-58** turns Library into a compact, scrollable hub for all
+sections. Profiles, Podcasts and Uploads are disabled placeholders. The Go to
+page shares the same order and includes Library. New direct section transitions
+replace intermediate pages above Library, while existing destinations are reused.
+The home pull-down contains Account and About, with the full version in About.
+Build 57 passed Michal's phone test; build 58 awaits phone layout/navigation checks.
+
 Build **0.1.0-57** exposes **Select all** directly above Go to in every
 supported list menu, entering selection mode automatically. Destructive UI
 actions now use a cancellable five-second remorse countdown, including queue
@@ -480,7 +487,7 @@ fallback inside Sailjail must be checked on the phone.
 
 SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
 `FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
-`RPMS/harbour-felismusic-0.1.0-57.aarch64.rpm`.
+`RPMS/harbour-felismusic-0.1.0-58.aarch64.rpm`.
 
 ## Device check
 

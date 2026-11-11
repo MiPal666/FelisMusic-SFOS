@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    objectName: "felismusic-playlists"
     property int request: -1
     property int libraryRevision: -1
     property var backend

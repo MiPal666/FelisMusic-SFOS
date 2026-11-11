@@ -11,6 +11,7 @@ Page {
     allowedOrientations: Orientation.All
 
     SilicaFlickable {
+        BrowseMenu { backend: page.backend }
         anchors.fill: parent
         contentHeight: form.height + Theme.paddingLarge
         Column {

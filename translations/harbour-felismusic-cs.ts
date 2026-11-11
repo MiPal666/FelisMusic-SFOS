@@ -233,6 +233,8 @@
       <source>Songs</source>
       <translation>Skladby</translation>
     </message>
+      <message><source>About</source><translation>O aplikaci</translation></message>
+      <message><source>Account</source><translation>Účet</translation></message>
   </context>
   <context>
     <name>PlaylistPage</name>
@@ -1233,5 +1235,26 @@
       <source>Check again</source>
       <translation>Ověřit znovu</translation>
     </message>
+  </context>
+  <context>
+    <name>NavigationTargets</name>
+    <message><source>Queue</source><translation>Fronta</translation></message>
+    <message><source>Liked Music</source><translation>Oblíbená hudba</translation></message>
+    <message><source>Playlists</source><translation>Playlisty</translation></message>
+    <message><source>Songs</source><translation>Skladby</translation></message>
+    <message><source>Albums</source><translation>Alba</translation></message>
+    <message><source>Artists</source><translation>Interpreti</translation></message>
+    <message><source>Mixes for you</source><translation>Mixy pro vás</translation></message>
+    <message><source>Profiles</source><translation>Profily</translation></message>
+    <message><source>Podcasts</source><translation>Podcasty</translation></message>
+    <message><source>Uploads</source><translation>Nahrané</translation></message>
+    <message><source>History</source><translation>Historie</translation></message>
+    <message><source>Search</source><translation>Hledat</translation></message>
+  </context>
+  <context>
+    <name>AboutPage</name>
+    <message><source>About</source><translation>O aplikaci</translation></message>
+    <message><source>YouTube Music player for Sailfish OS</source><translation>Přehrávač YouTube Music pro Sailfish OS</translation></message>
+    <message><source>License</source><translation>Licence</translation></message>
   </context>
 </TS>

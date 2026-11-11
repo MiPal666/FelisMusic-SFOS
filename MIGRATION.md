@@ -1,5 +1,23 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-58 – hlavní rozcestník a přímé přechody
+
+Michal potvrdil sestavení 57 jako funkční na Jolle. Stav 57 byl před změnami
+uložen do dist/verified-selection-remorse-57.patch pro samostatný commit.
+
+Knihovna je nyní rozcestník v pořadí Fronta, Oblíbená hudba, Playlisty,
+Skladby, Alba, Interpreti, Mixy pro vás, Profily, Podcasty, Nahrané,
+Historie, Hledat. Budoucí tři sekce jsou viditelné a neaktivní. Frontu
+lze otevřít i prázdnou. Řádky mají kompaktní výšku, stránka je posuvná.
+Hlavní pulldown obsahuje pouze Účet a O aplikaci s úplným číslem buildu.
+
+Přejít na nabízí stejné pořadí a návrat do Knihovny. Nová sekce nahradí
+mezilehlé stránky nad kořenovou Knihovnou; existující sekce se znovu použije.
+Ovládání je záměrně jiné než desktopový postranní panel. Nabídka přímého
+přechodu je také ve formulářích playlistů a ve výběru sekce interpreta.
+Automatické testy ověřují pořadí, dostupnost a omezení růstu zásobníku;
+rozložení a přechody na skutečném telefonu čekají na ověření.
+
 ## Sestavení 0.1.0-57 – dostupný výběr všeho a rušení destruktivních akcí
 
 Vybrat vše je přímo v nabídce seznamu nad Přejít na, i před zapnutím

@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import ".."
 
 Page {
     id: page
@@ -11,6 +12,7 @@ Page {
     allowedOrientations: Orientation.All
 
     SilicaFlickable {
+        BrowseMenu { backend: page.backend }
         anchors.fill: parent
         contentHeight: form.height + Theme.paddingLarge
 

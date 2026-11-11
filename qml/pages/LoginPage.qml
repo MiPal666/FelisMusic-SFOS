@@ -2,6 +2,7 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Sailfish.WebView 1.0
 import Sailfish.WebEngine 1.0
+import ".."
 
 WebViewPage {
     id: page
@@ -50,43 +51,50 @@ WebViewPage {
                 page.verify()
         }
     }
-    Column {
-        id: toolbar
+    SilicaFlickable {
+        id: loginControls
         width: parent.width
-        spacing: Theme.paddingSmall
-        PageHeader { title: qsTr("Sign in") }
-        Label {
-            x: Theme.horizontalPageMargin
-            width: parent.width - 2 * x
-            text: page.statusText
-            wrapMode: Text.Wrap
-            font.pixelSize: Theme.fontSizeExtraSmall
-            color: Theme.secondaryColor
-        }
-        ComboBox {
+        height: toolbar.height
+        contentHeight: toolbar.height
+        BrowseMenu { backend: page.backend }
+        Column {
+            id: toolbar
             width: parent.width
-            label: qsTr("Web size")
-            currentIndex: 2
-            menu: ContextMenu {
-                MenuItem { text: "100 %" }
-                MenuItem { text: "125 %" }
-                MenuItem { text: "150 %" }
+            spacing: Theme.paddingSmall
+            PageHeader { title: qsTr("Sign in") }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                text: page.statusText
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
             }
-            onCurrentIndexChanged: {
-                if (currentIndex >= 0 && currentIndex <= 2)
-                    page.webScale = [1.0, 1.25, 1.5][currentIndex]
+            ComboBox {
+                width: parent.width
+                label: qsTr("Web size")
+                currentIndex: 2
+                menu: ContextMenu {
+                    MenuItem { text: "100 %" }
+                    MenuItem { text: "125 %" }
+                    MenuItem { text: "150 %" }
+                }
+                onCurrentIndexChanged: {
+                    if (currentIndex >= 0 && currentIndex <= 2)
+                        page.webScale = [1.0, 1.25, 1.5][currentIndex]
+                }
             }
-        }
-        Button {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: backend.loginBusy ? qsTr("Verifying account…") : qsTr("Check sign-in")
-            enabled: !backend.loginBusy
-            onClicked: page.verify()
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: backend.loginBusy ? qsTr("Verifying account…") : qsTr("Check sign-in")
+                enabled: !backend.loginBusy
+                onClicked: page.verify()
+            }
         }
     }
     WebView {
         id: browser
-        anchors.top: toolbar.bottom
+        anchors.top: loginControls.bottom
         anchors.topMargin: Theme.paddingSmall
         anchors.left: parent.left
         anchors.right: parent.right

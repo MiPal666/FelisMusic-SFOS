@@ -234,6 +234,7 @@ Page {
                         options.push({key: key, title: page.sectionTitle(key)})
                     }
                     var chooser = pageStack.push(Qt.resolvedUrl("SectionChoicePage.qml"), {
+                        backend: page.backend,
                         sections: options, currentSection: page.section
                     })
                     chooser.sectionChosen.connect(function(key) {

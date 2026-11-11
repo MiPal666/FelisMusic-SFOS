@@ -1,6 +1,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import ".."
+import "../Navigation.js" as Navigation
 
 Page {
     id: page
@@ -15,21 +16,13 @@ Page {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: player.top
-        model: [{destination: "search", title: qsTr("Search")},
-                {destination: "library", title: qsTr("Library")},
-                {destination: "liked", title: qsTr("Liked Music")},
-                {destination: "history", title: qsTr("History")},
-                {destination: "mixes", title: qsTr("Mixes for you")},
-                {destination: "queue", title: qsTr("Queue")}]
+        model: Navigation.entries().concat([{destination: "library", title: qsTr("Library")}])
         header: PageHeader { title: qsTr("Go to") }
         delegate: BackgroundItem {
             id: row
             width: list.width
-            height: Theme.itemSizeMedium
-            enabled: modelData.destination === "library"
-                  || (modelData.destination === "queue" ? backend.queue.count > 0
-                      : backend.ready && !backend.accountBusy
-                        && (["liked", "history", "mixes"].indexOf(modelData.destination) < 0 || backend.accountName.length > 0))
+            height: Theme.itemSizeSmall
+            enabled: Navigation.available(modelData.destination, page.backend)
             highlighted: down || modelData.destination === page.currentDestination
             opacity: enabled ? 1 : Theme.opacityLow
             onClicked: backend.navigateRequested(modelData.destination)

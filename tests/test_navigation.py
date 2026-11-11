@@ -24,7 +24,7 @@ const calls=[];
 const bridge={ready:true,accountBusy:false,accountName:'Test',queue:{count:5}};
 function newPage(url,properties) {
     const names={'MainPage.qml':'library','SearchPage.qml':'search',
-                 'QueuePage.qml':'queue','NavigationPage.qml':'navigation','AccountPage.qml':'account','CatalogPage.qml':'liked'};
+                 'QueuePage.qml':'queue','NavigationPage.qml':'navigation','AccountPage.qml':'account','CatalogPage.qml':'liked','LibraryPage.qml':'playlists','AboutPage.qml':'about'};
     return Object.assign({objectName:'felismusic-'+(url.endsWith('CatalogPage.qml') ? properties.category : names[url.split('/').pop()])},properties);
 }
 const pageStack={
@@ -32,11 +32,14 @@ const pageStack={
     find(predicate){return [...pages].reverse().find(predicate)||null;},
     pop(target){calls.push(['pop',target]);pages=pages.slice(0,pages.indexOf(target)+1);},
     push(url,properties){calls.push(['push',url]);const page=newPage(url,properties);pages.push(page);return page;},
+    replaceAbove(root,url,properties){calls.push(['replaceAbove',url]);pages=pages.slice(0,pages.indexOf(root)+1);const page=newPage(url,properties);pages.push(page);return page;},
     replace(url,properties){calls.push(['replace',url]);const page=newPage(url,properties);pages[pages.length-1]=page;return page;},
 };
-const state={bridge,pageStack,Qt:{resolvedUrl:url=>url}};
+const state={bridge,pageStack,qsTranslate:(context,text)=>text,Qt:{resolvedUrl:url=>url}};
 vm.createContext(state);
 '''
+        navigation=(ROOT/'qml/Navigation.js').read_text().replace('.pragma library', '')
+        setup += '\nvm.runInContext(' + json.dumps(navigation) + ',state); state.Navigation={available:state.available};\n'
         result=subprocess.run([NODE,'-e',setup+'\nvm.runInContext('+json.dumps(source[start:end])+',state);\n'+assertions],capture_output=True,text=True,timeout=10)
         self.assertEqual(result.returncode,0,result.stderr)
 
@@ -63,7 +66,7 @@ assert.equal(search.contentY,800);
 assert.equal(calls[0][0],'pop');
 ''')
 
-    def test_hub_replaces_itself_with_new_destination_preserving_source_page(self):
+    def test_hub_replaces_detail_stack_with_direct_destination(self):
         self.check_js('''
 const detail={objectName:'album-detail',contentY:120};
 pages.push(detail);
@@ -71,9 +74,9 @@ state.navigate('navigation');
 assert.equal(pageStack.currentPage.objectName,'felismusic-navigation');
 assert.equal(pages.length,3);
 state.navigate('search');
-assert.equal(calls[1][0],'replace');
-assert.equal(pages.length,3);
-assert.equal(pages[1],detail);
+assert.equal(calls[1][0],'replaceAbove');
+assert.equal(pages.length,2);
+assert.equal(pages[0],library);
 assert.equal(pageStack.currentPage.objectName,'felismusic-search');
 assert.equal(pages.some(p=>p.objectName==='felismusic-navigation'),false);
 ''')
@@ -106,8 +109,9 @@ assert.equal(bridge.queue.count,5);
         self.check_js('''
 assert.equal(state.navigate('__proto__'),false);
 assert.equal(state.navigate('unknown'),false);
-bridge.queue.count=0;
-assert.equal(state.navigate('queue'),false);
+assert.equal(state.navigate('profiles'),false);
+assert.equal(state.navigate('podcasts'),false);
+assert.equal(state.navigate('uploads'),false);
 bridge.ready=false;
 assert.equal(state.navigate('search'),false);
 bridge.ready=true;bridge.accountBusy=true;
@@ -187,3 +191,33 @@ for (const destination of ['history','mixes']) {
 }
 assert.equal(calls.length,0);
 ''')
+
+    def test_all_catalog_routes_and_playlists_are_direct_and_bounded(self):
+        self.check_js("""
+for (let pass=0;pass<3;pass++) {
+    for (const destination of ['playlists','songs','albums','artists','mixes','history','search','queue','liked']) {
+        pages.push({objectName:'detail'});
+        state.navigate('navigation');
+        assert.equal(state.navigate(destination),true);
+        assert.equal(pageStack.currentPage.objectName,'felismusic-'+destination);
+        assert.equal(pages.length,2);
+        assert.equal(pages[0],library);
+    }
+}
+assert.equal(bridge.queue.count,5);
+""")
+
+    def test_hub_order_and_disabled_future_sections(self):
+        self.check_js("""
+assert.deepEqual(Array.from(state.entries(),x=>x.destination),
+ ['queue','liked','playlists','songs','albums','artists','mixes','profiles','podcasts','uploads','history','search']);
+for (const destination of ['profiles','podcasts','uploads'])
+ assert.equal(state.available(destination,bridge),false);
+bridge.queue.count=0;
+assert.equal(state.navigate('queue'),true);
+assert.equal(pageStack.currentPage.objectName,'felismusic-queue');
+bridge.accountName='';
+for (const destination of ['playlists','songs','albums','artists'])
+ assert.equal(state.navigate(destination),false);
+assert.equal(state.navigate('about'),true);
+""")
