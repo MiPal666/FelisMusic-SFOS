@@ -304,6 +304,32 @@ class StreamNormalizationTests(TestCase):
         self.assertEqual([len(page['items']) for page in pages], [1, 1])
         self.assertEqual(pages[1]['items'][0]['browseId'], 'MPREtwo')
 
+    def test_sorted_album_pages_keep_order_parameters_in_continuation(self):
+        from felismusic.browsing import catalog_pages
+        fixture = test_browsing.LibraryArtistPagesTests
+        for order in ('recently_added', 'a_to_z', 'z_to_a'):
+            with self.subTest(order=order):
+                first = fixture.initial({'items': [], 'continuations': [
+                    {'nextContinuationData': {'continuation': 'next'}}]})
+                renderer = first['contents']['singleColumnBrowseResultsRenderer']['tabs'][0]['tabRenderer']['content']['sectionListRenderer']['contents'][0]
+                renderer['gridRenderer'] = renderer.pop('musicShelfRenderer')
+                api = YTMusic.__new__(YTMusic)
+                api._check_auth = Mock()
+                api._send_request = Mock(side_effect=[first, {'continuationContents': {'gridContinuation': {'items': []}}}])
+                pages = list(catalog_pages(api, 'albums', lambda: False, order=order))
+                self.assertEqual([p['more'] for p in pages], [True, False])
+                calls = api._send_request.call_args_list
+                self.assertTrue(calls[0].args[1].get('params'))
+                self.assertEqual(calls[0].args[1], calls[1].args[1])
+
+    def test_catalog_rejects_unknown_or_unsupported_sort_before_network(self):
+        from felismusic.browsing import catalog_pages
+        api = Mock()
+        for category, order in [('songs', 'bad'), ('liked', 'a_to_z'), ('history', 'z_to_a')]:
+            with self.assertRaises(ValueError):
+                list(catalog_pages(api, category, lambda: False, order=order))
+        self.assertEqual(api.mock_calls, [])
+
 
 class WatchPagesTests(TestCase):
     @staticmethod

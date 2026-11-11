@@ -5,6 +5,7 @@ import ".."
 Page {
     id: page
     property var backend
+    property string title: qsTr("Choose section")
     property var sections: []
     property string currentSection
     signal sectionChosen(string key)
@@ -15,7 +16,7 @@ Page {
         id: list
         anchors.fill: parent
         model: page.sections
-        header: PageHeader { title: qsTr("Choose section") }
+        header: PageHeader { title: page.title }
         delegate: BackgroundItem {
             id: row
             width: list.width

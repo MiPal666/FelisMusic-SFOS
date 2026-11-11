@@ -7,6 +7,13 @@ Page {
     objectName: "felismusic-" + category
     property var backend
     property string category
+    property string sortOrder: "recently_added"
+    readonly property bool sortable: ["songs", "albums", "artists"].indexOf(category) >= 0
+    readonly property var sortOptions: [
+        {key: "recently_added", title: qsTr("Recently added")},
+        {key: "a_to_z", title: qsTr("A–Z")},
+        {key: "z_to_a", title: qsTr("Z–A")}
+    ]
     readonly property bool songList: category === "songs" || category === "liked" || category === "history"
     readonly property string pageTitle: category === "songs" ? qsTr("Songs")
                                      : category === "liked" ? qsTr("Liked Music")
@@ -92,12 +99,22 @@ Page {
         errorText = ""
         rows.clear()
         selection = []
-        request = backend.loadCatalog(category)
+        request = sortable ? backend.loadCatalog(category, sortOrder) : backend.loadCatalog(category)
         if (request < 0) {
             busy = false
             errorText = qsTr("Sign in to open this list.")
         }
     }
+    function changeSort(order) {
+        if (!sortable || busy || sortOptions.every(function(option) { return option.key !== order })
+                || sortOrder === order)
+            return
+        clearSongSelection()
+        sortOrder = order
+        reload()
+        list.positionViewAtBeginning()
+    }
+
     function cancelPending() {
         if (busy && !backend.sourceMatches("catalog", request)) {
             backend.cancelPage("catalog", request)
@@ -117,6 +134,15 @@ Page {
         model: rows
         BrowseMenu {
             backend: page.backend
+            showSort: page.sortable && !page.selectingSongs
+            sortEnabled: backend.ready && backend.canRateSongs && !page.busy
+            onSortRequested: {
+                var chooser = pageStack.push(Qt.resolvedUrl("SectionChoicePage.qml"), {
+                    backend: page.backend, title: qsTr("Sort by"),
+                    sections: page.sortOptions, currentSection: page.sortOrder
+                })
+                chooser.sectionChosen.connect(function(key) { page.changeSort(key) })
+            }
             showSelectSongs: page.songList && backend.canRateSongs && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
             onSelectSongsRequested: {
@@ -142,7 +168,12 @@ Page {
         }
         header: Column {
             width: list.width
-            PageHeader { title: page.pageTitle }
+            PageHeader {
+                title: page.pageTitle
+                description: page.sortable ? page.sortOptions.filter(function(option) {
+                    return option.key === page.sortOrder
+                })[0].title : ""
+            }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x

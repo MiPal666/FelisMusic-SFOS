@@ -149,11 +149,12 @@ class LibraryArtistSongPages:
 
 class LibraryCollectionPages:
     """Use the installed first-page parser, then its exact grid/shelf cursor."""
-    def __init__(self, api, category, *, strict=False):
+    def __init__(self, api, category, *, strict=False, order=None):
         if category not in ('playlists', 'albums', 'artists'):
             raise ValueError('Invalid collection category')
         self.api, self.category = api, category
         self.strict = strict
+        self.order = order
         self.started, self.continuation, self.body = False, None, None
         self.seen = set()
 
@@ -170,7 +171,8 @@ class LibraryCollectionPages:
                 requests.append((dict(body), response))
                 return response
             client._send_request = capture
-            items = getattr(client, 'get_library_' + self.category)(limit=0)
+            options = {'order': self.order} if self.order is not None else {}
+            items = getattr(client, 'get_library_' + self.category)(limit=0, **options)
             if len(requests) != 1:
                 raise RuntimeError('Unexpected collection requests')
             self.body, response = requests[0]

@@ -5,6 +5,9 @@ PullDownMenu {
     id: menu
     property var backend
     property string currentDestination: ""
+    property bool showSort: false
+    property bool sortEnabled: false
+    signal sortRequested()
     property bool showRefresh: false
     property bool refreshEnabled: true
     property bool showClearQueue: false
@@ -49,6 +52,19 @@ PullDownMenu {
         visible: menu.showClearQueue
         enabled: menu.backend.queue.count > 0
         onClicked: menu.clearQueueRequested()
+    }
+    MenuItem {
+        text: qsTr("Sort by…")
+        visible: menu.showSort
+        height: visible ? implicitHeight : 0
+        enabled: menu.sortEnabled
+        onClicked: menu.sortRequested()
+    }
+    Item {
+        width: parent.width
+        height: visible ? Theme.paddingLarge : 0
+        visible: menu.showSort && (menu.showRefresh || menu.libraryActionText.length > 0
+            || menu.showCollectionActions || menu.showSelectSongs)
     }
     MenuItem {
         text: qsTr("Refresh")

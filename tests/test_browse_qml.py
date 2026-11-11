@@ -241,6 +241,36 @@ assert.deepEqual(Array.from(state.selectedSongs(), x=>x.title), ['First','Last']
 assert.equal(calls.length, 0);
 """, functions)
 
+    def test_catalog_sort_reloads_with_new_order_and_clears_selection(self):
+        functions = [qml_function(name, 'qml/pages/CatalogPage.qml') for name in
+                     ('changeSort', 'reload', 'clearSongSelection')]
+        self.check_js("""
+state.backend = state;
+state.sortable = true;
+state.busy = false;
+state.category = 'songs';
+state.sortOrder = 'recently_added';
+state.sortOptions = ['recently_added','a_to_z','z_to_a'].map(key=>({key}));
+state.rows = {clear(){}};
+state.list = {positionViewAtBeginning(){}};
+state.selection = [{videoId:'same'}];
+state.selectedSongIndices = [0];
+state.selectingSongs = true;
+state.changeSort('bad');
+assert.equal(calls.length,0);
+state.changeSort('a_to_z');
+assert.equal(state.selectingSongs,false);
+assert.equal(state.selection.length,0);
+assert.equal(state.busy,true);
+assert.equal(calls[0][0],'felismusic.controller.load_catalog');
+assert.deepEqual(Array.from(calls[0][1]),['songs',1,'a_to_z']);
+state.changeSort('z_to_a');
+assert.equal(calls.length,1);
+state.busy=false;
+state.changeSort('z_to_a');
+assert.deepEqual(Array.from(calls[1][1]),['songs',2,'z_to_a']);
+""", functions)
+
     def check_song_selection(self, page):
         functions = [qml_function(name, f'qml/pages/{page}.qml') for name in (
             'clearSongSelection', 'toggleSongSelection', 'selectedSongs', 'beginSelectedSongsSave',

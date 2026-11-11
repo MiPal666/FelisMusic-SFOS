@@ -1,5 +1,19 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-59 – řazení knihovních skladeb, alb a interpretů
+
+Michal ověřil rozcestník 58 na Jolle, včetně rezervy místa; grafika
+zůstává jednoduchá. Stav byl uchován v dist/verified-navigation-58.patch.
+
+První blok řazení přidává do pulldown menu knihovních Skladeb, Alb
+a Interpretů volbu Nedávno přidané, A–Z a Z–A podle desktopového
+libraryOrderValues/loadLibrarySection. Seznam je řazen YTM, parametry
+se zachovávají i pro pokračování. Změna zruší výběr, vrátí seznam
+na začátek a spustí nový požadavek; rozehraná fronta se nepřerovnává.
+Řazení během načítání není dostupné. Playlisty, Oblíbená hudba a detail
+interpreta zůstávají pro další bloky, mají jiné desktopové mechanismy.
+Michal potvrdil sestavení 59 jako funkční na Jolle.
+
 ## Sestavení 0.1.0-58 – hlavní rozcestník a přímé přechody
 
 Michal potvrdil sestavení 57 jako funkční na Jolle. Stav 57 byl před změnami

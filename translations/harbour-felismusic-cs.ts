@@ -689,6 +689,10 @@
   </context>
   <context>
     <name>CatalogPage</name>
+    <message><source>Sort by</source><translation>Řadit podle</translation></message>
+    <message><source>Recently added</source><translation>Nedávno přidané</translation></message>
+    <message><source>A–Z</source><translation>A–Z</translation></message>
+    <message><source>Z–A</source><translation>Z–A</translation></message>
     <message>
       <source>Selected songs: %1</source>
       <translation>Vybrané skladby: %1</translation>
@@ -929,6 +933,7 @@
   </context>
   <context>
     <name>BrowseMenu</name>
+    <message><source>Sort by…</source><translation>Řadit podle…</translation></message>
     <message>
       <source>Select all songs</source>
       <translation>Vybrat vše</translation>

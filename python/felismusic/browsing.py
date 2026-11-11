@@ -254,7 +254,10 @@ def read_pages(pager, cancelled):
             break
 
 
-def catalog_pages(api, category, cancelled):
+def catalog_pages(api, category, cancelled, order=None):
+    if order is not None and (order not in ('recently_added', 'a_to_z', 'z_to_a')
+                              or category not in ('songs', 'albums', 'artists')):
+        raise ValueError('Unsupported catalog order')
     check(cancelled)
     if category == 'history':
         check(cancelled)
@@ -266,12 +269,12 @@ def catalog_pages(api, category, cancelled):
             yield {'items': page['songs'], 'more': page['more']}
     elif category == 'songs':
         from .paging import LibrarySongPages
-        for tracks, more in read_pages(LibrarySongPages(api), cancelled):
+        for tracks, more in read_pages(LibrarySongPages(api, order=order), cancelled):
             yield {'items': [library.song(item) for item in tracks], 'more': more}
     else:
         from .paging import LibraryCollectionPages
         seen = set()
-        for raw, more in read_pages(LibraryCollectionPages(api, category), cancelled):
+        for raw, more in read_pages(LibraryCollectionPages(api, category, order=order), cancelled):
             items = library.collections(raw, 'album' if category == 'albums' else 'artist')
             fresh = [item for item in items if item['browseId'] not in seen]
             seen.update(item['browseId'] for item in fresh)

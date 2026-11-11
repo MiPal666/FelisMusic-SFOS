@@ -585,11 +585,14 @@ Item {
         playlistTitle = ""
     }
 
-    function loadCatalog(category) {
+    function loadCatalog(category, order) {
         if (!ready || !accountName.length)
             return -1
         _catalogRequest += 1
-        py.call("felismusic.controller.load_catalog", [category, _catalogRequest])
+        var args = [category, _catalogRequest]
+        if (order !== undefined)
+            args.push(order)
+        py.call("felismusic.controller.load_catalog", args)
         return _catalogRequest
     }
 

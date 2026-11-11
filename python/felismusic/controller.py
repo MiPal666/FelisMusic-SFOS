@@ -592,9 +592,10 @@ class Controller:
                     if key in self._browse_next:
                         self._browse_next[key].set()
 
-    def load_catalog(self, category, request_id):
+    def load_catalog(self, category, request_id, order=None):
+        options = {"order": order} if order is not None else {}
         self._start_browse("catalog", request_id,
-                           lambda api, cancelled: browsing.catalog_pages(api, category, cancelled))
+                           lambda api, cancelled: browsing.catalog_pages(api, category, cancelled, **options))
 
     def load_content(self, kind, browse_id, section, request_id):
         self._start_browse("content", request_id,
@@ -1071,8 +1072,8 @@ def load_playlist(playlist_id, request_id):
     _controller.load_playlist(playlist_id, request_id)
 
 
-def load_catalog(category, request_id):
-    _controller.load_catalog(category, request_id)
+def load_catalog(category, request_id, order=None):
+    _controller.load_catalog(category, request_id, order)
 
 
 def load_content(kind, browse_id, section, request_id):

@@ -419,6 +419,13 @@ and search-type changes clear the selection.
 Build **0.1.0-54** fixes search selection menu visibility by keeping the
 search-type state on the page, accessible outside the list header.
 
+Build **0.1.0-59** adds server-side sorting for library Songs, Albums and
+Artists: Recently added, A–Z and Z–A, matching Desktop library choices.
+The pull-down opens a sort chooser; the header shows the active order.
+Changing order clears selection and reloads pages without reordering playback.
+Sorting waits until loading finishes. Playlists, liked music and artist details
+remain separate follow-up work. Michal confirmed builds 58 and 59 working on the phone.
+
 Build **0.1.0-58** turns Library into a compact, scrollable hub for all
 sections. Profiles, Podcasts and Uploads are disabled placeholders. The Go to
 page shares the same order and includes Library. New direct section transitions
@@ -487,7 +494,7 @@ fallback inside Sailjail must be checked on the phone.
 
 SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
 `FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
-`RPMS/harbour-felismusic-0.1.0-58.aarch64.rpm`.
+`RPMS/harbour-felismusic-0.1.0-59.aarch64.rpm`.
 
 ## Device check
 

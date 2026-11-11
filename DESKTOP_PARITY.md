@@ -117,7 +117,7 @@ zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
 
 ## Doporučené pořadí dalších bloků
 
-1. Ověřit nový rozcestník a přímé přechody ze sestavení 58 na Jolle.
+1. Rozcestník 58 Michal ověřil. Řazení knihovních Skladeb, Alb a Interpretů v 59 také ověřeno.
 2. Řazení knihovny, Oblíbené hudby a sekcí interpreta.
 3. Rozšířit hledání především o alba a interprety, následně ostatní typy
    a hledání v knihovně.
@@ -144,3 +144,7 @@ akcí v UI. Tato mobilní ochrana rozšiřuje desktopové potvrzování.
 Sestavení 58 mění navigaci podle Michalova mobilního návrhu: společný
 rozcestník všech sekcí a přímé přechody místo desktopového postranního
 panelu. Profily, Podcasty a Nahrané zůstávají neaktivními položkami.
+
+Sestavení 59 implementuje serverové řazení knihovních Skladeb, Alb
+a Interpretů (recently_added/a_to_z/z_to_a) s pokračováním načítání.
+Michal ověřil na Jolle; ostatní řazení zůstává rozpracovanou paritou.
