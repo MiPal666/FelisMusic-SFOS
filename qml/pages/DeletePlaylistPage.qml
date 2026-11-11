@@ -1,8 +1,10 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import ".."
 
 Page {
     id: page
+    DelayedAction { id: destructiveAction; owner: page }
     property var backend
     property var sourcePage
     readonly property var deletion: backend.playlistDelete
@@ -35,7 +37,17 @@ Page {
                 text: page.deletion.outcome === "uncertain" ? qsTr("Check again") : qsTr("Delete playlist")
                 enabled: backend.canRateSongs && !page.deletion.pending
                     && (!page.deletion.outcome || page.deletion.outcome === "uncertain")
-                onClicked: backend.confirmPlaylistDelete()
+                onClicked: {
+                    if (page.deletion.outcome === "uncertain") {
+                        backend.confirmPlaylistDelete()
+                        return
+                    }
+                    var target = page.deletion
+                    destructiveAction.run(qsTr("Deleting playlist"), function() {
+                        if (backend.playlistDelete === target)
+                            backend.confirmPlaylistDelete()
+                    })
+                }
             }
             BusyIndicator {
                 anchors.horizontalCenter: parent.horizontalCenter

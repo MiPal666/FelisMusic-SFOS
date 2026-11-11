@@ -237,6 +237,10 @@
   <context>
     <name>PlaylistPage</name>
     <message>
+      <source>Removing playlist from library</source>
+      <translation>Odebírání playlistu z knihovny</translation>
+    </message>
+    <message>
       <source>Removing selected songs (%1)</source>
       <translation>Odebírám vybrané skladby (%1)</translation>
     </message>
@@ -355,6 +359,14 @@
   </context>
   <context>
     <name>QueuePage</name>
+    <message>
+      <source>Clearing queue</source>
+      <translation>Vyprazdňování fronty</translation>
+    </message>
+    <message>
+      <source>Removing song from queue</source>
+      <translation>Odebírání skladby z fronty</translation>
+    </message>
     <message>
       <source>Selected songs: %1</source>
       <translation>Vybrané skladby: %1</translation>
@@ -552,6 +564,14 @@
   </context>
   <context>
     <name>TrackInfoPage</name>
+    <message>
+      <source>Removing song from library</source>
+      <translation>Odebírání skladby z knihovny</translation>
+    </message>
+    <message>
+      <source>Clearing rating</source>
+      <translation>Rušení hodnocení</translation>
+    </message>
     <message>
       <source>Liked</source>
       <translation>Oblíbená</translation>
@@ -775,6 +795,14 @@
   <context>
     <name>ContentPage</name>
     <message>
+      <source>Unsubscribing</source>
+      <translation>Rušení odběru</translation>
+    </message>
+    <message>
+      <source>Removing album from library</source>
+      <translation>Odebírání alba z knihovny</translation>
+    </message>
+    <message>
       <source>Selected songs: %1</source>
       <translation>Vybrané skladby: %1</translation>
     </message>
@@ -900,6 +928,10 @@
   <context>
     <name>BrowseMenu</name>
     <message>
+      <source>Select all songs</source>
+      <translation>Vybrat vše</translation>
+    </message>
+    <message>
       <source>Save selected songs to playlist…</source>
       <translation>Uložit vybrané do playlistu…</translation>
     </message>
@@ -1001,6 +1033,10 @@
   </context>
   <context>
     <name>AccountPage</name>
+    <message>
+      <source>Signing out</source>
+      <translation>Odhlašování</translation>
+    </message>
     <message>
       <source>Account</source>
       <translation>Účet</translation>
@@ -1173,6 +1209,10 @@
   </context>
   <context>
     <name>DeletePlaylistPage</name>
+    <message>
+      <source>Deleting playlist</source>
+      <translation>Mazání playlistu</translation>
+    </message>
     <message>
       <source>Delete playlist</source>
       <translation>Smazat playlist</translation>

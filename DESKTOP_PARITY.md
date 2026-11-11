@@ -5,11 +5,12 @@ Porovnáno s aktuálním kódem obou aplikací, nikoli pouze s historickým TODO
 Technická mapa desktopových funkcí a testů je v
 [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
 
-Michal potvrdil postupné načítání ve 24 jako funkční na telefonu. Předchozí
-vývojové kroky průběžně potvrzoval také. Neznamená to, že každý níže popsaný
-okrajový scénář byl samostatně ověřen na skutečném zařízení. Michal potvrdil také funkčnost Historie a Mixů pro vás ve 25. Build 26 odstraňuje
-běžné tlačítko dočítání a přidává ruční retry pouze po problému; 219 offline testů
-prošlo, telefonní ověření tohoto posledního kroku zatím chybí.
+Aktuální kontrola proběhla po Michalově ověření 55 na Jolle a commitu
+`7a1770d`. Ruční výběr a akce jsou ověřené i v mixech a frontě.
+Při implementaci 55 prošlo 290 automatických testů. Tento nový průchod
+porovnává zdroje a související testy obou aplikací, testy se při něm
+znovu nespouštěly. Krajní síťové scénáře nebyly všechny samostatně
+vynuceny na telefonu; například chybu dočítání se Michalovi nedařilo vyvolat.
 
 **Hotovo** = SFOS má použitelnou odpovídající funkci. Neznamená shodnou vnitřní
 implementaci nebo celý soubor souvisejících desktopových akcí.
@@ -28,12 +29,13 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Reset režimů při vytvoření nové fronty | Hotovo | Nová fronta začíná bez shuffle/repeat; přidání do existující fronty režimy zachovává. |
 | Náhodné pořadí rozehrané fronty | Částečně / jinak | SFOS má přepínač shuffle a vlastní pořadí. Desktop má akci zamíchat frontu, ponechá aktuální výskyt a nepovolí ji u neúplných zdrojů. Není to stejný ovládací kontrakt. |
 | Jednotlivá skladba jako další / na konec | Hotovo | Společná nabídka, bez přerušení právě hrajícího audia. |
-| Přidat celé album / playlist / výběr do fronty | Částečně | Celé načtené album a konečný playlist, také výběr skladeb z playlistu, alba a od 51 od interpreta. |
+| Přidat celé album / playlist / výběr do fronty | Hotovo pro současné online zdroje | Celé album a konečný playlist, výběr skladeb z playlistu, alba, interpreta, knihovních Skladeb, Oblíbené hudby, Historie, hledání, mixu a fronty. |
 | Posunout položku fronty nahoru/dolů | Implementováno v 34 | Zachovává hrající výskyt a přepočítává prefetch. V režimu shuffle SFOS upravuje náhodnou posloupnost a po vypnutí obnoví běžné pořadí. |
 | Odebrat konkrétní výskyt z fronty | Implementováno v 35 | Hrající nebo pozastavená položka se odebere po dohrání, přechodu na jinou skladbu nebo po zastavení. |
 | Vyprázdnit frontu | Hotovo | Akce v menu Fronty. |
-| Uložit frontu/výběr jako playlist | Částečně | Uložení výběru funguje v playlistu, albu, skladbách interpreta, knihovních Skladbách, Oblíbené hudbě, Historii, hledání a od 55 také v mixech a frontě. Vybrat vše zbývá. |
+| Uložit frontu/výběr jako playlist | Částečně | Uložení výběru funguje v playlistu, albu, skladbách interpreta, knihovních Skladbách, Oblíbené hudbě, Historii, hledání a od 55 také v mixech a frontě. Vybrat vše je od 57 přímo v nabídce seznamu, čeká na ověření na Jolle. |
 | Návrat na přesný původ skladby | Částečně / jinak | SFOS má page stack a opakované použití hlavních destinací, ale nemá plný desktopový graf původu každého výskytu po ručním vložení a míchání. Klepnutí na mobilní přehrávací lištu otevírá Frontu. |
+| Doplňování mixu / seznamu po ručním vložení do fronty | Odlišné | SFOS v `enqueueSongs` volá `cancelRefill` a `releaseSource`. Desktop uchovává vazbu streamu na upravenou frontu a původ jednotlivých výskytů. |
 
 ## Knihovna, hledání a prohlížení
 
@@ -67,16 +69,17 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Společné akce skladby napříč seznamy | Hotovo | Jako další, na konec, album, interpret, Informace, Mix; zbývající desktopové akce viz níže. |
 | Otevřít album a vybrat interpreta včetně hostů | Hotovo | Podle skutečných ID; více interpretů má vlastní výběr. |
 | Informace o skladbě a obal | Hotovo | Název, interpret, album, délka, dostupné hodnocení a případná pozice/název fronty. |
-| Zjistit a měnit hodnocení | Částečně | V 28 lze v Informacích uložit LIKE, DISLIKE a INDIFFERENT. Stav vychází z načtených dat a potvrzených zápisů. Samostatné zjištění neznámého stavu zbývá. |
+| Zjistit a měnit hodnocení | Částečně | LIKE, DISLIKE a INDIFFERENT jsou hotové. Desktop navíc asynchronně dohledává neznámé hodnocení právě hrající skladby přes `_resolve_rating_async`. SFOS vychází z načtených dat a potvrzených zápisů. |
 | Přidat/odebrat skladbu z knihovny | Implementováno v 30 | Informace o skladbě, zápis přes feedback token a následné ověření stavu. |
 | Uložit/odebrat album nebo cizí playlist v knihovně | Implementováno | Alba od 31, cizí playlisty od 32. Stav vychází z explicitního ovládání hlavičky. |
 | Odebírat/přestat odebírat interpreta | Implementováno v 33 | Ověření podle kanálu z hlavičky interpreta a opakované čtení při zpožděné odezvě. |
-| Přidat skladbu/výběr/celou kolekci do playlistu | Částečně | Skladba, album nebo konečný playlist do vlastního playlistu. Také výběr skladeb z playlistu, alba a od 51 od interpreta. |
+| Přidat skladbu/výběr/celou kolekci do playlistu | Hotovo pro současné online zdroje | Jedna skladba, celé album nebo konečný playlist, výběr ze všech podporovaných seznamů včetně mixu a fronty. Nahrané mají vlastní dosud chybějící sekce. |
 | Veřejný odkaz: kopírovat / otevřít v prohlížeči | Chybí | Desktop má validovaný generátor podle druhu a ID entity. |
-| Multivýběr a hromadné akce | Částečně | Výběr z konečného playlistu, alba, skladeb interpreta, knihovních Skladeb, Oblíbené hudby, Historie, hledání a od 55 z mixů a fronty. Uložení do playlistu a vložení do fronty. Vlastní playlist podporuje hromadné odebrání. Vybrat vše zbývá. Podrobné srovnání je v DESKTOP_REFERENCE.md. |
-| Vytvořit prázdný playlist / playlist se skladbami | Částečně | Prázdný playlist, jedna skladba a od 44 celé album nebo konečný playlist. |
+| Multivýběr a hromadné akce | Částečně | Výběr z konečného playlistu, alba, skladeb interpreta, knihovních Skladeb, Oblíbené hudby, Historie, hledání a od 55 z mixů a fronty. Uložení do playlistu a vložení do fronty. Vlastní playlist podporuje hromadné odebrání. Vybrat vše je od 57 přímo v nabídce seznamu, čeká na ověření na Jolle. Podrobné srovnání je v DESKTOP_REFERENCE.md. |
+| Vytvořit prázdný playlist / playlist se skladbami | Hotovo pro současné online zdroje | Prázdný playlist, jedna skladba, celé album/konečný playlist i ruční výběr, včetně názvu a viditelnosti. Popis lze následně změnit úpravou playlistu. |
 | Upravit název/popisek/viditelnost vlastního playlistu | Implementováno v 40 | Formulář vychází z načteného detailu. Před zápisem se ověří vlastnictví. |
 | Přesunout/odebrat výskyty ve vlastním playlistu | Částečně | Od 41 odebrání jednoho výskytu, od 42 přesun o jednu pozici, od 48 také hromadné odebrání. SFOS uchovává rozehranou frontu jako samostatnou kopii. |
+| Zachování výběru při neúspěšném odebrání | Odlišné | SFOS výběr zruší už při zahájení požadavku na odebrání. Desktop jej při selhání uchová. Zrušení odpočtu na SFOS před zápisem výběr zachová. |
 | Smazat vlastní playlist | Implementováno v 43 | Samostatné potvrzení a možnost ověřit nejednoznačnou odpověď bez dalšího zápisu. |
 | Souhrnná hlavička kolekce | Částečně | Základní titul, obal a část metadat existují; chybí úplný desktopový souhrn autor/rok/celkový počet/délka podle stavu načtení a jednotné akce celé kolekce. |
 
@@ -89,7 +92,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Mix celého alba / playlistu | Hotovo v 27 | Používá ID celé kolekce, stejně jako desktop. |
 | Mix interpreta | Chybí | Samostatné serverové radio ID interpreta. |
 | Mix oblíbených | Chybí | Desktop používá RDAMPLLL. |
-| Spustit náhodně celé album/playlist/interpreta/oblíbené | Částečně | V 27 je samostatná akce pro album a konečný playlist. Interpret a oblíbené zbývají. |
+| Spustit náhodně album/playlist/interpreta/oblíbené/knihovní skladby | Částečně | Samostatná akce pro celé album a konečný playlist je hotová. U interpreta, Oblíbené hudby a knihovních Skladeb zbývá odpovídající přímá akce. Přepínač shuffle po spuštění fronty je jiná cesta ovládání. |
 | Mix nahraného interpreta | Chybí | Součást budoucí podpory Nahraných. |
 
 ## Audio, účet a prostředí
@@ -114,17 +117,27 @@ zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
 
 ## Doporučené pořadí dalších bloků
 
-1. Ověřit podmíněné retry z buildu 26; Historie a Mixy pro vás z 25 jsou Michalem funkčně přijaté.
-2. Akce celých kolekcí: Náhodně, Mix, jako další / na konec. Přitom sjednotit
-   význam shuffle a omezení neúplných seznamů podle desktopu.
-3. Hodnocení a změny knihovny/odběrů; navazují přímo na již hotové nabídky.
-4. Přesuny a odebírání ve frontě, potom vytváření a úpravy playlistů se správnou
-   identitou jednotlivých výskytů a ověřováním zápisů.
-5. Širší hledání, řazení, profily, podcasty a Nahrané podle zvolených priorit.
-6. Systémové ovládání a Cast vyhodnotit samostatně; rozsah závisí na mobilní
-   platformě a testech skutečných výstupů.
+1. Ověřit Vybrat vše ze sestavení 57 napříč dostupnými seznamy, u dynamických zdrojů pro
+   právě načtenou část.
+2. Řazení knihovny, Oblíbené hudby a sekcí interpreta.
+3. Rozšířit hledání především o alba a interprety, následně ostatní typy
+   a hledání v knihovně.
+4. Mix interpreta, mix Oblíbené hudby a přímé náhodné spuštění interpreta,
+   Oblíbené hudby a knihovních Skladeb.
+5. Přiblížit vazby fronty desktopu: pokračování streamu po ručním vložení,
+   původ výskytů a chování po změnách zdrojového playlistu. Přitom vyhodnotit
+   rozdíl přepínače shuffle a desktopového jednorázového zamíchání.
+6. Systémové ovládání přes MPRIS a Bluetooth, metadata a ovládání na
+   zamčené obrazovce a dokončení coveru v Lipsticku (skladba, interpret,
+   obal, akce). Ověřit na skutečném telefonu a sluchátkách.
+7. Přenést Nahrané, Profily a Podcasty včetně jejich navigace a akcí,
+   následně Cast a přepínání výstupů s ověřením na skutečných zařízeních.
+8. Doladit souhrny kolekcí, veřejné odkazy, dohledání hodnocení a obnovování
+   Oblíbených. Závěrečné uspořádání hlavní stránky a nabídek navazuje na
+   Michalovu zkušenost s kompletními funkcemi.
 
-Je to návrh návaznosti, nikoli zahájení těchto změn. Procento hotovosti není
-uvedeno: běžný poslech je daleko, zatímco správa knihovny a playlistů tvoří velký
-samostatný celek. Pro každou další implementaci použít aktuální desktopový kód a
-jeho testy uvedené v referenční mapě.
+Před každou další implementací ověřit konkrétní desktopový kód a související
+testy uvedené v referenční mapě.
+
+Sestavení 57 doplňuje pětisekundový zrušitelný odpočet destruktivních
+akcí v UI. Tato mobilní ochrana rozšiřuje desktopové potvrzování.

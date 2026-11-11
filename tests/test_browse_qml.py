@@ -207,6 +207,40 @@ state.canRateSongs=true; state.selection=[];
 assert.equal(state.selectionActionsReady,false);
 ''', properties)
 
+    def test_select_all_preserves_occurrences_and_skips_unplayable_rows(self):
+        for page in ('PlaylistPage', 'ContentPage', 'CatalogPage', 'SearchPage', 'QueuePage'):
+            with self.subTest(page=page):
+                functions = [qml_function(name, f'qml/pages/{page}.qml') for name in (
+                    'selectAllSongs', 'toggleSongSelection', 'selectedSongs')]
+                self.check_js("""
+state.backend = state;
+state.selection = songs;
+state.songs = {get count(){return songs.length;},get(index){return songs[index];}};
+state.queue = state.songs;
+songs.push({videoId:'same', playable:true, title:'First'},
+           {videoId:'blocked', playable:false},
+           {videoId:'same', playable:true, title:'Second'},
+           {videoId:'last', playable:true, title:'Last'});
+state.selectedSongIndices = [2];
+state.selectionSaveRequest = 42;
+state.selectingSongs = false;
+state.selectionActionsReady = false;
+state.selectAllSongs();
+assert.deepEqual(Array.from(state.selectedSongIndices), [2]);
+assert.equal(state.selectionSaveRequest, 42);
+state.selectionActionsReady = true;
+state.selectAllSongs();
+assert.equal(state.selectingSongs, true);
+assert.deepEqual(Array.from(state.selectedSongIndices), [0,2,3]);
+assert.deepEqual(Array.from(state.selectedSongs(), x=>x.title), ['First','Second','Last']);
+assert.equal(state.selectionSaveRequest, -1);
+state.selectAllSongs();
+assert.deepEqual(Array.from(state.selectedSongIndices), [0,2,3]);
+state.toggleSongSelection(2);
+assert.deepEqual(Array.from(state.selectedSongs(), x=>x.title), ['First','Last']);
+assert.equal(calls.length, 0);
+""", functions)
+
     def check_song_selection(self, page):
         functions = [qml_function(name, f'qml/pages/{page}.qml') for name in (
             'clearSongSelection', 'toggleSongSelection', 'selectedSongs', 'beginSelectedSongsSave',

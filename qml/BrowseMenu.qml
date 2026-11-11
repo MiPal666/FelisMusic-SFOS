@@ -14,6 +14,8 @@ PullDownMenu {
     property bool saveCollectionEnabled: false
     property bool showSelectSongs: false
     property bool selectSongsEnabled: false
+    property bool showSelectAllSongs: false
+    property bool selectAllSongsEnabled: false
     property bool showSelectionQueueActions: false
     property bool selectionQueueEnabled: false
     property bool showSelectionSave: false
@@ -29,10 +31,12 @@ PullDownMenu {
     signal libraryActionRequested()
     signal deletePlaylistRequested()
     signal selectSongsRequested()
+    signal selectAllSongsRequested()
     signal selectionQueueRequested(bool next)
     signal selectionSaveRequested()
     signal selectionRemoveRequested()
     signal refreshRequested()
+    signal clearQueueRequested()
 
     MenuLabel { text: "FelisMusic " + fcmVersion }
     MenuItem {
@@ -44,7 +48,7 @@ PullDownMenu {
         text: qsTr("Clear queue")
         visible: menu.showClearQueue
         enabled: menu.backend.queue.count > 0
-        onClicked: menu.backend.clearQueue()
+        onClicked: menu.clearQueueRequested()
     }
     MenuItem {
         text: qsTr("Refresh")
@@ -170,6 +174,18 @@ PullDownMenu {
         width: parent.width
         height: visible ? Theme.paddingLarge : 0
         visible: menu.showSaveCollection || menu.showSelectSongs || menu.showSelectionQueueActions
+    }
+    MenuItem {
+        text: qsTr("Select all songs")
+        visible: menu.showSelectAllSongs
+        height: visible ? implicitHeight : 0
+        enabled: menu.selectAllSongsEnabled
+        onClicked: menu.selectAllSongsRequested()
+    }
+    Item {
+        width: parent.width
+        height: visible ? Theme.paddingLarge : 0
+        visible: menu.showSelectAllSongs
     }
     MenuItem {
         text: qsTr("Go to…")

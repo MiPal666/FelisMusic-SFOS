@@ -419,6 +419,18 @@ and search-type changes clear the selection.
 Build **0.1.0-54** fixes search selection menu visibility by keeping the
 search-type state on the page, accessible outside the list header.
 
+Build **0.1.0-57** exposes **Select all** directly above Go to in every
+supported list menu, entering selection mode automatically. Destructive UI
+actions now use a cancellable five-second remorse countdown, including queue
+removal/clear, playlist deletion, library removal, unsubscribe, rating reset and
+sign-out. Leaving the page cancels the countdown; queue changes invalidate a
+pending removal. Phone validation is pending.
+
+Build **0.1.0-56** adds **Select all** to the pull-down menu in selection mode
+on every supported song list. It preserves duplicate occurrences and displayed
+order, skips unavailable rows, and selects only the loaded prefix of dynamic
+mixes. Finite collections still require complete loading. Phone validation is pending.
+
 Build **0.1.0-55** adds selection to loaded dynamic mix previews and the
 playback queue, including shuffled queues. Structural model changes clear
 the selection. Automatic queue scrolling pauses while selecting.
@@ -468,7 +480,7 @@ fallback inside Sailjail must be checked on the phone.
 
 SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
 `FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
-`RPMS/harbour-felismusic-0.1.0-55.aarch64.rpm`.
+`RPMS/harbour-felismusic-0.1.0-57.aarch64.rpm`.
 
 ## Device check
 

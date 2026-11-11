@@ -5,6 +5,7 @@ import ".."
 Page {
     id: page
     objectName: "felismusic-queue"
+    DelayedAction { id: destructiveAction; owner: page }
     property var backend
     property bool selectingSongs: false
     property var selectedSongIndices: []
@@ -25,6 +26,19 @@ Page {
         selectedSongIndices = selectedSongIndices.indexOf(index) < 0
             ? selectedSongIndices.concat(index)
             : selectedSongIndices.filter(function(selected) { return selected !== index })
+    }
+
+    function selectAllSongs() {
+        if (!selectionActionsReady)
+            return
+        selectingSongs = true
+        var indices = []
+        for (var i = 0; i < backend.queue.count; ++i) {
+            if (backend.queue.get(i).playable)
+                indices.push(i)
+        }
+        selectionSaveRequest = -1
+        selectedSongIndices = indices
     }
 
     function selectedSongs() {
@@ -59,6 +73,19 @@ Page {
             clearSongSelection()
     }
 
+    function confirmQueueAction(index) {
+        var snapshot = backend._queueSnapshot
+        destructiveAction.run(index < 0 ? qsTr("Clearing queue") : qsTr("Removing song from queue"), function() {
+            // A changed source must never remove a different occurrence.
+            if (snapshot !== backend._queueSnapshot)
+                return
+            if (index < 0)
+                backend.clearQueue()
+            else
+                backend.removeQueueItem(index)
+        })
+    }
+
     function showCurrent() {
         if (!selectingSongs && backend.queueViewIndex >= 0)
             list.positionViewAtIndex(backend.queueViewIndex, ListView.Contain)
@@ -77,12 +104,16 @@ Page {
             backend: page.backend
             currentDestination: "queue"
             showClearQueue: true
+            onClearQueueRequested: page.confirmQueueAction(-1)
             showSelectSongs: backend.canRateSongs && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
             onSelectSongsRequested: {
                 if (page.selectionActionsReady)
                     page.selectingSongs = true
             }
+            showSelectAllSongs: page.selectingSongs || showSelectSongs
+            selectAllSongsEnabled: page.selectionActionsReady
+            onSelectAllSongsRequested: page.selectAllSongs()
             showSelectionQueueActions: page.selectingSongs
             selectionQueueEnabled: page.selectionActionsReady && page.selectedSongIndices.length > 0
             onSelectionQueueRequested: page.enqueueSelectedSongs(next)
@@ -156,6 +187,7 @@ Page {
                     song: songItem.songData
                     sourceIndex: model.sourceIndex
                     fromQueue: true
+                    onQueueRemovalRequested: page.confirmQueueAction(index)
                 }
             }
             onClicked: {

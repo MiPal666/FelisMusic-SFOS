@@ -30,6 +30,19 @@ Page {
             : selectedSongIndices.filter(function(selected) { return selected !== index })
     }
 
+    function selectAllSongs() {
+        if (!selectionActionsReady)
+            return
+        selectingSongs = true
+        var indices = []
+        for (var i = 0; i < backend.songs.count; ++i) {
+            if (backend.songs.get(i).playable)
+                indices.push(i)
+        }
+        selectionSaveRequest = -1
+        selectedSongIndices = indices
+    }
+
     function selectedSongs() {
         if (!selectingSongs || !selectionActionsReady)
             return []
@@ -83,6 +96,9 @@ Page {
                     page.selectingSongs = true
                 }
             }
+            showSelectAllSongs: page.selectingSongs || showSelectSongs
+            selectAllSongsEnabled: page.selectionActionsReady
+            onSelectAllSongsRequested: page.selectAllSongs()
             showSelectionQueueActions: page.selectingSongs
             selectionQueueEnabled: page.selectionActionsReady && page.selectedSongIndices.length > 0
             onSelectionQueueRequested: page.enqueueSelectedSongs(next)

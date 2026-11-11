@@ -9,7 +9,7 @@ QMAKE_SUBSTITUTES += version_header
 INCLUDEPATH += $$OUT_PWD
 
 # Individual file installation avoids recursive copy EOVERFLOW on this SDK host.
-qml_root.files = qml/SongTitle.qml qml/BrowseMenu.qml qml/TrackActions.qml qml/harbour-felismusic.qml qml/Backend.qml qml/PlaybackBar.qml qml/TransportControls.qml qml/PlaybackModes.qml qml/Queue.js
+qml_root.files = qml/DelayedAction.qml qml/SongTitle.qml qml/BrowseMenu.qml qml/TrackActions.qml qml/harbour-felismusic.qml qml/Backend.qml qml/PlaybackBar.qml qml/TransportControls.qml qml/PlaybackModes.qml qml/Queue.js
 qml_root.path = /usr/share/$${TARGET}/qml
 qml_pages.files = qml/pages/AccountPage.qml qml/pages/NavigationPage.qml qml/pages/SectionChoicePage.qml qml/pages/CatalogPage.qml qml/pages/ContentPage.qml qml/pages/ArtistChoicePage.qml qml/pages/TrackInfoPage.qml qml/pages/SearchPage.qml qml/pages/MainPage.qml qml/pages/LoginPage.qml qml/pages/LibraryPage.qml qml/pages/PlaylistPage.qml qml/pages/QueuePage.qml
 qml_pages.path = /usr/share/$${TARGET}/qml/pages
@@ -56,3 +56,5 @@ qml_pages.files += qml/pages/CreatePlaylistPage.qml qml/pages/SavePlaylistPage.q
 DISTFILES += qml/pages/CreatePlaylistPage.qml qml/pages/SavePlaylistPage.qml qml/pages/EditPlaylistPage.qml
 qml_pages.files += qml/pages/DeletePlaylistPage.qml
 DISTFILES += qml/pages/DeletePlaylistPage.qml
+
+DISTFILES += qml/DelayedAction.qml

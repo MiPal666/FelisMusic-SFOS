@@ -12,6 +12,7 @@ ContextMenu {
     property bool canMoveInPlaylist: false
     property bool playlistMoveUpEnabled: false
     property bool playlistMoveDownEnabled: false
+    signal queueRemovalRequested(int index)
     signal playlistRemovalRequested()
     signal playlistMoveRequested(int direction)
     readonly property var navigationArtists: parseArtists()
@@ -54,7 +55,12 @@ ContextMenu {
         visible: actions.fromQueue
         height: visible ? implicitHeight : 0
         enabled: visible && backend.canRemoveQueueItem(actions.sourceIndex)
-        onClicked: backend.removeQueueItem(actions.sourceIndex)
+        onClicked: actions.queueRemovalRequested(actions.sourceIndex)
+    }
+    Item {
+        width: parent.width
+        height: visible ? Theme.paddingLarge : 0
+        visible: actions.fromQueue
     }
     MenuItem {
         text: qsTr("Play next")

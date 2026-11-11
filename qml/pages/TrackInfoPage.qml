@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    DelayedAction { id: destructiveAction; owner: page }
     property var backend
     property var information: ({})
     readonly property string rating: backend.ratingFor(information)
@@ -71,7 +72,14 @@ Page {
                     visible: backend.canRateSongs && !!information.playable
                     enabled: !backend.ratingAction.pending && page.rating !== modelData.rating
                     text: modelData.title
-                    onClicked: backend.rateSong(information, modelData.rating)
+                    onClicked: {
+                        var song = information
+                        var rating = modelData.rating
+                        if (rating === "INDIFFERENT")
+                            destructiveAction.run(qsTr("Clearing rating"), function() { backend.rateSong(song, rating) })
+                        else
+                            backend.rateSong(song, rating)
+                    }
                 }
             }
             Label {
@@ -102,8 +110,18 @@ Page {
                 text: !page.libraryAvailable ? qsTr("Check library again")
                     : page.libraryAction.inLibrary ? qsTr("Remove from library") : qsTr("Add to library")
                 onClicked: {
-                    if (page.libraryAvailable) backend.changeSongLibrary(information)
-                    else backend.loadSongLibrary(information)
+                    if (!page.libraryAvailable) {
+                        backend.loadSongLibrary(information)
+                    } else if (page.libraryAction.inLibrary) {
+                        var state = backend.songLibraryAction
+                        var song = information
+                        destructiveAction.run(qsTr("Removing song from library"), function() {
+                            if (backend.songLibraryAction === state)
+                                backend.changeSongLibrary(song)
+                        })
+                    } else {
+                        backend.changeSongLibrary(information)
+                    }
                 }
             }
             DetailItem {

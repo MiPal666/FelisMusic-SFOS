@@ -1,5 +1,30 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-57 – dostupný výběr všeho a rušení destruktivních akcí
+
+Vybrat vše je přímo v nabídce seznamu nad Přejít na, i před zapnutím
+výběrového režimu. Akce sama zapne výběr. Sestavení 56 Michal neuzavřel
+jako funkční, položku v nabídce nenašel.
+
+Pětisekundový RemorsePopup odkládá odebrání z fronty, vyprázdnění fronty,
+smazání playlistu, odebrání skladby/alba/playlistu z knihovny, zrušení
+odběru interpreta, vymazání hodnocení i odhlášení. Opuštění stránky
+odpočet ruší. Při změně zdrojové fronty se odložené odebrání neprovede,
+aby nezasáhlo jiný výskyt. Původní odpočet odebrání skladeb z playlistu
+zůstává. Kontrola nejistého výsledku smazání je pouze čtení a nečeká.
+Jde o mobilní ochranu navíc oproti desktopu. Čeká na ověření na Jolle.
+
+## Sestavení 0.1.0-56 – vybrat vše
+
+Režim výběru má v horní nabídce akci Vybrat vše oddělenou mezerou
+od akcí pro frontu. Funguje ve všech seznamech s multivýběrem, zachovává
+jednotlivé výskyty a pořadí a přeskakuje nepřehratelné řádky. U mixů
+a fronty označí právě načtené skladby. Změna struktury seznamu výběr
+nadále ruší. U konečných kolekcí je nutné dokončit načítání.
+
+Sestavení 55 Michal ověřil na Jolle a zapsal commitem 7a1770d.
+Sestavení 56 zatím čeká na test na telefonu.
+
 ## Sestavení 0.1.0-55 – výběr v mixech a frontě
 
 Výběr lze zapnout v načteném náhledu dynamického mixu i přímo ve frontě.

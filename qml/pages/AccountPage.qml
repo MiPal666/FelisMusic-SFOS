@@ -5,6 +5,7 @@ import ".."
 Page {
     id: page
     objectName: "felismusic-account"
+    DelayedAction { id: destructiveAction; owner: page }
     property var backend
     allowedOrientations: Orientation.All
 
@@ -57,7 +58,7 @@ Page {
                 text: qsTr("Sign out and close")
                 visible: backend.accountName.length > 0
                 enabled: backend.ready && !backend.accountBusy
-                onClicked: backend.logout()
+                onClicked: destructiveAction.run(qsTr("Signing out"), function() { backend.logout() })
             }
         }
         VerticalScrollDecorator { }

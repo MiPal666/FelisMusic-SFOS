@@ -5,6 +5,7 @@ import ".."
 Page {
     id: page
     property int request: -1
+    DelayedAction { id: destructiveAction; owner: page }
     property var backend
     property string playlistId
     property string title
@@ -55,6 +56,20 @@ Page {
         selectedSongIndices = selectedSongIndices.indexOf(index) < 0
             ? selectedSongIndices.concat(index)
             : selectedSongIndices.filter(function(selected) { return selected !== index })
+    }
+
+    function selectAllSongs() {
+        if (!selectionActionsReady)
+            return
+        selectingSongs = true
+        var indices = []
+        var songs = backend.playlistSnapshot()
+        for (var i = 0; i < songs.length; ++i) {
+            if (songs[i].playable)
+                indices.push(i)
+        }
+        selectionSaveRequest = -1
+        selectedSongIndices = indices
     }
 
     function selectedSongs() {
@@ -135,6 +150,9 @@ Page {
                 if (page.selectionActionsReady)
                     page.selectingSongs = true
             }
+            showSelectAllSongs: page.selectingSongs || showSelectSongs
+            selectAllSongsEnabled: page.selectionActionsReady
+            onSelectAllSongsRequested: page.selectAllSongs()
             showSelectionQueueActions: page.selectingSongs
             selectionQueueEnabled: page.selectionActionsReady && page.selectedSongIndices.length > 0
             onSelectionQueueRequested: page.enqueueSelectedSongs(next)
@@ -171,7 +189,16 @@ Page {
                     if (backend.beginPlaylistEdit(page.request))
                         pageStack.push(Qt.resolvedUrl("EditPlaylistPage.qml"), {backend: page.backend})
                 } else {
-                    backend.changePlaylistLibrary(page.request)
+                    var request = page.request
+                    var controls = page.libraryControls
+                    var apply = function() {
+                        if (page.request === request && page.libraryControls === controls)
+                            backend.changePlaylistLibrary(request)
+                    }
+                    if (controls && controls.inLibrary)
+                        destructiveAction.run(qsTr("Removing playlist from library"), apply)
+                    else
+                        apply()
                 }
             }
             onCollectionAction: {
