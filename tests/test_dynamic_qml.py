@@ -10,13 +10,13 @@ from test_replay import ROOT, qml_function
 class DynamicSchedulingTests(unittest.TestCase):
     def check_js(self, assertions):
         functions='\n'.join(qml_function(name) for name in ('sourceMatches','requestPlaylistMore',
-            'maybeSourceMore','sourceFailed','retryMixContinuation','appendSource','releaseSource','handleEnd','stop','cancelRefill','playQueueIndex'))
+            'enqueueSong','enqueueSongs','removeQueueOccurrence','maybeSourceMore','sourceFailed','retryMixContinuation','appendSource','releaseSource','handleEnd','stop','cancelRefill','playQueueIndex'))
         setup=r'''
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const queue=vm.createContext({});
 vm.runInContext(fs.readFileSync(process.argv[1],'utf8').replace(/^\.pragma library\s*\n/,''),queue);
 const calls=[];
-const state={Queue:queue,qsTr:s=>s,ready:true,sourceLoading:true,sourceDynamic:true,sourceFetching:false,sourceRetryAvailable:false,
+const state={queueTitle:"Mix",queueSourceId:"RDmix",shuffleEnabled:false,rebuildQueueView(){state._queueViewOrder=state._playOrder.slice()},sourceViewClosed:false,_sourceContext:{destination:"playlist",playlistId:"RDmix",generated:true},_sourceOffset:10,Queue:queue,qsTr:s=>s,ready:true,sourceLoading:true,sourceDynamic:true,sourceFetching:false,sourceRetryAvailable:false,
  waitingForSource:false,_sourceLane:'playlist',_sourceRequest:7,_playlistRequest:7,
  playlistDynamic:true,playlistHasMore:true,playlistBusy:false,preparing:false,_autoAdvance:true,
  _queueSnapshot:queue.snapshot(Array.from({length:10},(_,i)=>({videoId:String(i).padStart(11,'0')}))),
@@ -33,6 +33,24 @@ const state={Queue:queue,qsTr:s=>s,ready:true,sourceLoading:true,sourceDynamic:t
         result=subprocess.run([shutil.which('node'),'-e',setup+'\nvm.runInContext('+json.dumps(functions)+',state);\n'+assertions,
                                str(ROOT/'qml/Queue.js')],capture_output=True,text=True,timeout=10)
         self.assertEqual(result.returncode,0,result.stderr)
+
+    def test_insert_keeps_exact_mix_cursor_and_duplicate_continuation(self):
+        self.check_js("""
+state.queueIndex=9;state.maybeSourceMore();
+assert.equal(state.sourceFetching,true);
+state.enqueueSong({videoId:'abcdefghijk',title:'Manual'},false);
+assert.equal(state.sourceLoading,true);assert.equal(state.sourceFetching,true);
+state.appendSource('playlist',{request:7,songs:[{videoId:'00000000000'},{videoId:'abcdefghijk'}],more:true,dynamic:true});
+assert.equal(state._queueSnapshot.length,13);
+assert.equal(state._queueSnapshot[10].title,'Manual');
+assert.equal(state._queueSnapshot[11].videoId,'00000000000');
+assert.equal(state._queueSnapshot[12].videoId,'abcdefghijk');
+assert.equal(state._sourceRequest,7);
+assert.equal(JSON.parse(state._queueSnapshot[11].originJson).index,-1);
+assert.equal(calls.filter(x=>x[0]==='felismusic.controller.request_more').length,1);
+assert.equal(calls.some(x=>x[0]==='felismusic.controller.cancel_browse' && x[1][0]==='playlist'),false);
+assert.equal(calls.filter(x=>x[0]==='play').length,0);
+""")
 
     def test_near_end_requests_once_while_preview_preparing_and_stopped_do_not(self):
         self.check_js('''

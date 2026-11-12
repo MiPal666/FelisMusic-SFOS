@@ -98,23 +98,24 @@ class ProgressiveControllerTests(unittest.TestCase):
 class ProgressiveQueueTests(unittest.TestCase):
     def check_js(self, assertions):
         functions = '\n'.join(qml_function(name) for name in (
-            'sourceMatches', 'bindSource', 'releaseSource', 'appendSource', 'sourceFailed',
+            'sourceMatches', 'bindSource', 'closeBrowseView', 'releaseSource', 'appendSource', 'sourceFailed',
             'startQueue', 'handleEnd', 'stop', 'cancelRefill', 'playQueueIndex', 'enqueueSong', 'enqueueSongs',
-            'removeQueueOccurrence'))
+            'rebuildQueueView', 'appendQueueRow', 'removeQueueOccurrence', 'sourceSong', 'canMoveQueueItem', 'moveQueueItem', 'cancelPage', 'cancelBrowse'))
         setup = r'''
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const queue=vm.createContext({});
 vm.runInContext(fs.readFileSync(process.argv[1],'utf8').replace(/^\.pragma library\s*\n/,''),queue);
 const calls=[], rows=[];
 const track=n=>({videoId:String(n).padStart(11,'0'),title:'Song '+n});
-const state={Queue:queue,ready:true,qsTr:s=>s,sourceLoading:false,waitingForSource:false,
+const state={sourceViewClosed:false,_sourceContext:{},_sourceOffset:0,_catalogRequest:1,_contentRequest:0,_playlistRequest:0,Queue:queue,ready:true,qsTr:s=>s,sourceLoading:false,waitingForSource:false,
  _queueViewOrder:[0,1],_sourceLane:'',_sourceRequest:-1,sourceMessage:'',mixBusy:false,radioActive:false,_radioArmed:false,
  _refillRequest:0,_refillNextAt:0,refillBusy:false,waitingForRadio:false,radioMessage:'',
  _playRequest:0,_autoAdvance:true,_uri:'file:///current',hasSource:true,preparing:false,
  shuffleEnabled:false,repeatMode:0,queueIndex:0,queueRemovalPending:false,position:12000,playing:false,
  audio:{source:'file:///current'},
  py:{call(method,args){calls.push([method,args]);}},
- queueResults:{remove(index,count){rows.splice(index,count);},setProperty(){}},
+ get canMoveQueue(){return this.ready && !this.preparing && !this.mixBusy && !this.waitingForSource && !this.waitingForRadio;},
+ queueResults:{clear(){rows.length=0;},append(row){rows.push(row);},move(){},remove(index,count){rows.splice(index,count);},setProperty(){}},
  maybeSourceMore(){},rebuildQueueView(){},appendQueueRow(i){rows.push(state._queueSnapshot[i]);},syncPrefetch(){},
  clearSource(){state._autoAdvance=false;state._uri='';state.hasSource=false;},
  prepareSong(song){calls.push(['play',song.videoId]);state.currentSong=song;},
@@ -161,7 +162,7 @@ assert.equal(state.waitingForSource,false);assert.equal(state._queueSnapshot.len
 assert.equal(calls.filter(x=>x[0]==='play').length,0);
 ''')
 
-    def test_new_queue_and_manual_edit_detach_old_stream(self):
+    def test_new_queue_detaches_old_stream_but_manual_insert_preserves_it(self):
         self.check_js('''
 state.startQueue([track(7)],0,'','New');
 state.appendSource('catalog',{request:1,items:[track(3)],more:false});
@@ -169,8 +170,56 @@ assert.equal(state._queueSnapshot.length,1);
 state.bindSource('catalog',2,true);
 state.enqueueSong(track(8),false);
 state.appendSource('catalog',{request:2,items:[track(9)],more:false});
-assert.equal(state._queueSnapshot.length,2);assert.equal(state.sourceLoading,false);
+assert.equal(state._queueSnapshot.length,3);assert.equal(state.sourceLoading,false);
 ''')
+
+    def test_edits_preserve_stream_and_original_occurrences(self):
+        self.check_js("""
+const context={destination:'content',kind:'album',browseId:'MPREalbum',title:'Album'};
+state.startQueue([track(1),track(1)],0,'','Album',false,context);
+state.bindSource('content',4,true);
+const initial=state._queueSnapshot[0].originJson;
+context.title='Changed after starting';
+const manual=state.sourceSong({...track(8),setVideoId:'occurrence'}, {destination:'playlist',playlistId:'PLother'}, 17);
+assert.equal(manual.setVideoId,'occurrence');
+state.enqueueSongs([manual,manual],true);
+assert.equal(state.sourceLoading,true);
+assert.equal(state.moveQueueItem(3,-1),true);
+state.removeQueueOccurrence(1);
+state.appendSource('content',{request:4,items:[track(1),track(2)],more:false});
+assert.equal(state._queueSnapshot.length,5);
+assert.equal(state._queueSnapshot.filter(x=>x.videoId===track(1).videoId).length,3);
+assert.equal(state._queueSnapshot[0].originJson,initial);
+assert.equal(JSON.parse(initial).context.title,'Album');
+assert.equal(JSON.parse(state._queueSnapshot[3].originJson).index,2);
+assert.equal(JSON.parse(state._queueSnapshot[4].originJson).index,3);
+assert.equal(JSON.parse(state._queueSnapshot.find(x=>x.videoId===track(8).videoId).originJson).index,17);
+assert.equal(state.currentSong.videoId,track(1).videoId);
+""")
+
+    def test_closed_playing_view_keeps_reader_until_queue_replacement(self):
+        self.check_js("""
+state.closeBrowseView('catalog',1);
+assert.equal(state.sourceViewClosed,true);
+assert.equal(calls.length,0);
+state.enqueueSong(track(8),false);
+state.appendSource('catalog',{request:1,items:[track(9)],more:true});
+assert.equal(state._queueSnapshot.length,4);
+assert.equal(state.sourceLoading,true);
+state.startQueue([track(7)],0,'','New');
+assert.equal(calls.some(x=>x[0]==='felismusic.controller.cancel_browse' && x[1][0]==='catalog' && x[1][1]===1),true);
+state.appendSource('catalog',{request:1,items:[track(9)],more:false});
+assert.equal(state._queueSnapshot.length,1);
+""")
+
+    def test_upload_mix_release_cancels_its_own_lane(self):
+        self.check_js("""
+state.releaseSource();calls.length=0;
+state.bindSource('upload_mix',9,true,false,true);
+state.releaseSource();
+assert.equal(calls.some(x=>x[0]==='felismusic.controller.cancel_browse' && x[1][0]==='upload_mix' && x[1][1]===9),true);
+assert.equal(calls.some(x=>x[0]==='felismusic.controller.cancel_browse' && x[1][0]==='playlist'),false);
+""")
 
     def test_error_keeps_prefix_and_stops_waiting_stale_error_is_ignored(self):
         self.check_js('''

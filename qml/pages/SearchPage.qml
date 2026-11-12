@@ -24,6 +24,10 @@ Page {
         && backend.searchSnapshot().some(function(item) { return item.playable })
     allowedOrientations: Orientation.All
 
+    function originContext() {
+        return {destination: "search", query: backend.searchResultQuery, filter: backend.searchResultType, scope: backend.searchResultScope, title: qsTr("Search")}
+    }
+
     function chooseSearchType(key) {
         if (SearchOptions.types(searchScope).indexOf(key) < 0)
             return
@@ -79,7 +83,7 @@ Page {
         var songs = []
         for (var i = 0; i < backend.searchResults.count; ++i) {
             if (selectedSongIndices.indexOf(i) >= 0 && backend.searchResults.get(i).playable)
-                songs.push(backend.searchResults.get(i))
+                songs.push(backend.sourceSong(backend.searchResults.get(i), originContext(), i))
         }
         return songs
     }
@@ -105,7 +109,8 @@ Page {
         if (index < 0 || index >= snapshot.length || !snapshot[index].playable)
             return false
         var target = snapshot.slice(0, index).filter(function(item) { return item.playable }).length
-        var songs = snapshot.filter(function(item) { return item.playable })
+        var songs = snapshot.map(function(item, row) { return backend.sourceSong(item, page.originContext(), row) })
+            .filter(function(item) { return item.playable })
         if (!backend.startQueue(songs, target, "", qsTr("Search")))
             return false
         pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
@@ -247,7 +252,7 @@ Page {
             highlighted: down || menuOpen || (page.selectingSongs ? selectedSong
                 : model.playable && backend.currentSong.videoId === model.videoId)
             menu: page.selectingSongs ? null : model.playable ? trackMenu : collectionMenu
-            Component { id: trackMenu; TrackActions { backend: page.backend; song: resultRow.item } }
+            Component { id: trackMenu; TrackActions { backend: page.backend; song: backend.sourceSong(resultRow.item, page.originContext(), index) } }
             Component { id: collectionMenu; CollectionActions { backend: page.backend; item: resultRow.item } }
             onClicked: {
                 if (page.selectingSongs) page.toggleSongSelection(index)

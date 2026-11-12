@@ -350,3 +350,24 @@ stahování, navazující ruční pokračování a retry. SE/RDPN jsou osobní k
 Nové regrese: test_profiles_podcasts.py včetně reálného Qt modelu a upstream
 parseru podcastů. Zapisovací akce odběrů/uložení jednotlivých epizod nebyly
 nalezeny zapojené v referenčním Desktop GUI; nejsou vykazovány jako přenesené.
+
+## SFOS fronta a zdrojové čtečky – blok 74
+
+Před implementací znovu ověřeno `_enqueue_items`, `_radio_queue_marker`,
+`_maybe_refill_radio`/`_apply_radio_refill` a testy `test_dynamic_mix.py`
+(zejména manual objects/duplicate occurrences) a `test_radio_refill.py`.
+Desktop ponechává zdrojové čtečky při ručním enqueue; WatchPages zachovává
+přesný cursor i duplicity. Běžný refill se váže na strukturu aktuální fronty
+a po strukturální změně nesmí použít starý výsledek.
+
+SFOS 74 tyto vazby zachovává v enqueueSongs a invaliduje čekající rádio
+také při moveQueueItem/removeQueueOccurrence. Životnost používané čtečky
+je oddělená od životnosti stránky. Upload mix se ruší vlastním requestem.
+Queue.withOrigin/sourceSong uchovává malý neměnný navigační kontext a index
+výskytu; generované mixy mají -1. Origin zůstává při kopii z fronty zachovaný.
+Odchylka: zatím žádné obnovování celého historického snapshotu ani UI návratu;
+plný desktopový graf původu se za hotový nepovažuje.
+
+Ověření: test_progressive.py, test_dynamic_qml.py, test_refill.py,
+test_queue_origins.py a dosavadní regrese; celkem 398 testů. Michal potvrdil
+sestavení 74 jako funkční na Jolle.

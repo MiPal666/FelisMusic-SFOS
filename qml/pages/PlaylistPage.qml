@@ -43,6 +43,10 @@ Page {
 
     RemorsePopup { id: removeRemorse }
 
+    function originContext() {
+        return {destination: "playlist", playlistId: playlistId, title: title || backend.playlistTitle, generated: !finitePlaylist}
+    }
+
     function clearSongSelection() {
         selectingSongs = false
         selectedSongIndices = []
@@ -75,9 +79,12 @@ Page {
     function selectedSongs() {
         if (!selectingSongs || !selectionActionsReady)
             return []
-        return backend.playlistSnapshot().filter(function(song, index) {
-            return selectedSongIndices.indexOf(index) >= 0
-        })
+        var source = backend.playlistSnapshot()
+        var songs = []
+        for (var i = 0; i < source.length; ++i)
+            if (selectedSongIndices.indexOf(i) >= 0)
+                songs.push(backend.sourceSong(source[i], originContext(), i))
+        return songs
     }
 
     function beginSelectedSongsSave() {
@@ -206,7 +213,7 @@ Page {
                     if (page.collectionReady && backend.beginPlaylistSelection(backend.playlistSnapshot(), backend.playlistTitle, true))
                         pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
                 } else if (page.collectionReady && backend.playCollectionAction(action, backend.playlistSnapshot(),
-                        page.playlistId, backend.playlistTitle, page.playlistId))
+                        page.playlistId, backend.playlistTitle, page.playlistId, page.originContext()))
                     pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: backend})
             }
             showRefresh: true
@@ -299,7 +306,7 @@ Page {
                 id: songMenu
                 TrackActions {
                     backend: page.backend
-                    song: row.songData
+                    song: backend.sourceSong(row.songData, page.originContext(), index)
                     canRemoveFromPlaylist: row.removable
                     playlistRemovalEnabled: !removeRemorse.active && !backend.playlistBusy && !backend.playlistRemove.pending
                         && !backend.playlistMove.pending && page.removal.outcome !== "uncertain"
@@ -431,5 +438,5 @@ Page {
         }
     }
     Component.onCompleted: request = backend.loadPlaylist(playlistId, title)
-    Component.onDestruction: backend.cancelBrowse("playlist", request)
+    Component.onDestruction: backend.closeBrowseView("playlist", request)
 }

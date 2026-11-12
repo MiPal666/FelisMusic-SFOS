@@ -12,6 +12,10 @@ Item {
     signal openResultRequested(var item)
     signal sourcePlaybackStarted(int request)
     property bool sourceUploaded: false
+    property bool sourceViewClosed: false
+    property var _sourceContext: ({})
+    property int _sourceOffset: 0
+    property var radioOrigin: ({})
     signal catalogReady(var result)
     signal catalogFailed(var result)
     signal contentReady(var result)
@@ -123,6 +127,7 @@ Item {
     property bool searchShowsPlaylists: false
     property string searchResultType: "all"
     property string searchResultScope: "catalog"
+    property string searchResultQuery: ""
     property alias searchResults: allSearchResults
     readonly property bool searchShowsCollections: searchResultType === "albums" || searchResultType === "artists"
     property alias searchCollections: collectionSearchResults
@@ -679,6 +684,7 @@ Item {
             collectionSearchResults.clear()
             allSearchResults.clear()
         }
+        searchResultQuery = query.trim()
         searchResultType = type
         searchResultScope = scope
         searchShowsPlaylists = type === "playlists"
@@ -717,6 +723,13 @@ Item {
             py.call("felismusic.controller.request_more", ["content", request])
     }
 
+    function sourceSong(song, context, index) {
+        var copy = {}
+        Object.keys(song).forEach(function(key) { copy[key] = song[key] })
+        copy.originJson = Queue.withOrigin([song], context, index)[0].originJson
+        return copy
+    }
+
     function playSong(song) {
         return startQueue([song], 0, "", "")
     }
@@ -729,24 +742,25 @@ Item {
     }
 
     function playPlaylist(index, playlistId) {
-        if (!startQueue(playlistSnapshot(), index, playlistId, playlistTitle)) return false
+        if (!startQueue(playlistSnapshot(), index, playlistId, playlistTitle, false,
+                {destination: "playlist", playlistId: playlistId, title: playlistTitle, generated: playlistDynamic})) return false
         bindSource("playlist", _playlistRequest, playlistHasMore, playlistDynamic)
         return true
     }
 
-    function playCollectionAction(action, songs, sourceId, title, mixId) {
+    function playCollectionAction(action, songs, sourceId, title, mixId, origin) {
         if (!ready || mixBusy || !songs.some(function(song) { return song.playable }))
             return false
         if (action === "shuffle")
-            return shuffleCollection(songs, sourceId, title)
+            return shuffleCollection(songs, sourceId, title, origin)
         if (action === "mix")
-            return startCollectionMix(mixId, title)
+            return startCollectionMix(mixId, title, "collection", origin)
         if (action === "next" || action === "end")
-            return enqueueSongs(songs, action === "next")
+            return enqueueSongs(songs, action === "next", origin)
         return false
     }
 
-    function shuffleCollection(songs, sourceId, title) {
+    function shuffleCollection(songs, sourceId, title, origin) {
         var copy = Queue.snapshot(songs)
         var indices = []
         for (var i = 0; i < copy.length; ++i)
@@ -754,11 +768,11 @@ Item {
         if (!indices.length)
             return false
         var first = indices[Math.floor(Math.random() * indices.length)]
-        return startQueue(copy, first, sourceId, title, true)
+        return startQueue(copy, first, sourceId, title, true, origin)
     }
 
-    function startQueue(songs, index, sourceId, title, shuffle) {
-        var copy = Queue.snapshot(songs)
+    function startQueue(songs, index, sourceId, title, shuffle, origin) {
+        var copy = Queue.withOrigin(songs, origin || {destination: sourceId ? "playlist" : "manual", playlistId: sourceId, title: title}, 0)
         if (!ready || !Queue.playableAt(copy, index))
             return false
         releaseSource()
@@ -781,14 +795,27 @@ Item {
 
     function bindSource(lane, request, more, dynamic, uploaded) {
         sourceRetryAvailable = false
+        sourceViewClosed = false
         sourceUploaded = uploaded === true || lane === "upload_mix"
         sourceDynamic = dynamic === true
         sourceFetching = sourceDynamic && lane === "playlist" && request === _playlistRequest && playlistBusy
         _sourceLane = lane
         _sourceRequest = request
         sourceLoading = more
+        _sourceOffset = _queueSnapshot.length
+        try { _sourceContext = JSON.parse(_queueSnapshot.length ? _queueSnapshot[0].originJson : "{}").context || {} }
+        catch (error) { _sourceContext = {} }
         sourceMessage = ""
         if (more) py.call("felismusic.controller.pin_browse", [lane, request, true])
+    }
+
+    function closeBrowseView(lane, request) {
+        if (sourceMatches(lane, request)) {
+            sourceViewClosed = true
+            return
+        }
+        if (lane === "playlist" || lane === "library") cancelBrowse(lane, request)
+        else cancelPage(lane, request)
     }
 
     function releaseSource() {
@@ -796,10 +823,16 @@ Item {
             py.call("felismusic.controller.pin_browse", [_sourceLane, _sourceRequest, false])
             // The old dynamic reader can outlive its destroyed source page.
             // A more recent playlist view has its own independent reader.
-            if ((_sourceLane === "playlist" && _sourceRequest !== _playlistRequest) || _sourceLane === "upload_mix")
-                py.call("felismusic.controller.cancel_browse", ["playlist", _sourceRequest])
+            if (sourceViewClosed || _sourceLane === "upload_mix"
+                    || (_sourceLane === "playlist" && _sourceRequest !== _playlistRequest)
+                    || (_sourceLane === "catalog" && _sourceRequest !== _catalogRequest)
+                    || (_sourceLane === "content" && _sourceRequest !== _contentRequest))
+                py.call("felismusic.controller.cancel_browse", [_sourceLane, _sourceRequest])
         }
         _sourceLane = ""
+        sourceViewClosed = false
+        _sourceContext = ({})
+        _sourceOffset = 0
         sourceUploaded = false
         _sourceRequest = -1
         sourceLoading = false
@@ -814,7 +847,8 @@ Item {
         if (!sourceMatches(lane, result.request)) return
         // Preserve occurrences, unavailable rows and source indices. This is
         // source pagination, unlike radio's deduplicated recommendations.
-        var additions = Queue.snapshot(result.items || result.songs || [])
+        var additions = Queue.withOrigin(result.items || result.songs || [], _sourceContext, _sourceOffset)
+        _sourceOffset += additions.length
         var songs = _queueSnapshot.slice(0)
         var order = _playOrder.slice(0)
         var view = _queueViewOrder.slice(0)
@@ -908,7 +942,7 @@ Item {
 
     function appendQueueRow(sourceIndex) {
         var song = _queueSnapshot[sourceIndex]
-        queueResults.append({kind: song.kind || "song", videoId: song.videoId, title: song.title, subtitle: song.subtitle,
+        queueResults.append({originJson: song.originJson || "", kind: song.kind || "song", videoId: song.videoId, title: song.title, subtitle: song.subtitle,
                              thumbnail: song.thumbnail, duration: song.duration,
                              album: song.album, likeStatus: song.likeStatus,
                              albumId: song.albumId, artistLinksJson: song.artistLinksJson,
@@ -925,8 +959,8 @@ Item {
         py.call("felismusic.controller.prefetch", [videoId])
     }
 
-    function enqueueSong(song, next) {
-        return enqueueSongs([song], next)
+    function enqueueSong(song, next, origin) {
+        return enqueueSongs([song], next, origin)
     }
 
     function canMoveQueueItem(sourceIndex, direction) {
@@ -942,6 +976,7 @@ Item {
     function moveQueueItem(sourceIndex, direction) {
         if (!canMoveQueueItem(sourceIndex, direction))
             return false
+        if (refillBusy) cancelRefill()
         var from = _queueViewOrder.indexOf(sourceIndex)
         var to = from + direction
         var neighbor = _queueViewOrder[to]
@@ -991,6 +1026,7 @@ Item {
     }
 
     function removeQueueOccurrence(sourceIndex, selection) {
+        if (refillBusy) cancelRefill()
         var removingCurrent = sourceIndex === queueIndex
         if (selection === undefined) {
             selection = queueIndex
@@ -1019,18 +1055,17 @@ Item {
         }
     }
 
-    function enqueueSongs(songs, next) {
+    function enqueueSongs(songs, next, origin) {
         if (!ready)
             return false
         var updated = Queue.insertSongs(_queueSnapshot, _playOrder, queueIndex,
-                                        songs, next, shuffleEnabled)
+                                        Queue.withOrigin(songs, origin, 0), next, shuffleEnabled)
         if (!updated)
             return false
         var discardFinished = queueRemovalPending && (waitingForRadio || waitingForSource)
         cancelRefill()
         if (mixBusy)
             cancelMix()
-        if (!sourceUploaded) releaseSource()
         var wasEmpty = queueIndex < 0
         _queueSnapshot = updated.songs
         _playOrder = updated.order
@@ -1346,6 +1381,7 @@ Item {
         _searchRequest += 1
         searchBusy = false
         hasSearched = false
+        searchResultQuery = ""
         results.clear()
         playlistSearchResults.clear()
         collectionSearchResults.clear()
@@ -1378,6 +1414,7 @@ Item {
         _searchRequest += 1
         searchBusy = false
         hasSearched = false
+        searchResultQuery = ""
         results.clear()
         playlistSearchResults.clear()
         collectionSearchResults.clear()
@@ -1431,7 +1468,7 @@ Item {
         return true
     }
 
-    function startCollectionMix(playlistId, title, sourceKind) {
+    function startCollectionMix(playlistId, title, sourceKind, origin) {
         if (!ready || mixBusy || !/^[A-Za-z0-9_-]{1,200}$/.test(playlistId))
             return false
         if (waitingForRadio && queueRemovalPending)
@@ -1439,7 +1476,7 @@ Item {
         else
             cancelRefill()
         _mixRequest += 1
-        _mixSeed = {title: title, notify: sourceKind === "artist" || sourceKind === "liked"}
+        _mixSeed = {title: title, origin: origin, notify: sourceKind === "artist" || sourceKind === "liked"}
         mixBusy = true
         errorMessage = ""
         py.call(sourceKind === "artist" ? "felismusic.controller.load_artist_mix"
@@ -1454,7 +1491,7 @@ Item {
         if (waitingForRadio && queueRemovalPending) stop()
         else cancelRefill()
         _mixRequest += 1
-        _mixSeed = {title: title, radioId: radioId, upload: true}
+        _mixSeed = {title: title, radioId: radioId, browseId: browseId, upload: true}
         mixBusy = true
         errorMessage = ""
         py.call("felismusic.controller.load_upload_mix", [radioId, browseId, title, _mixRequest])
@@ -1469,7 +1506,8 @@ Item {
             var first = songs.findIndex(function(song) { return song.playable })
             if (first < 0) return
             mixBusy = false
-            if (startQueue(songs, first, radioId, qsTr("Mix: %1").arg(title))) {
+            if (startQueue(songs, first, radioId, qsTr("Mix: %1").arg(title), false,
+                    {destination: "content", kind: "upload_artist", browseId: _mixSeed.browseId, title: title, generated: true})) {
                 bindSource("upload_mix", result.request, result.more, false, true)
                 sourcePlaybackStarted(result.request)
             }
@@ -1494,7 +1532,8 @@ Item {
         if (waitingForRadio && queueRemovalPending) stop()
         else cancelRefill()
         _mixRequest += 1
-        _mixSeed = {title: title, notify: true}
+        _mixSeed = {title: title, notify: true, origin: {destination: "content", kind: "artist",
+            browseId: browseId.replace(/^MPLA/, ""), section: "songs", order: order, title: title}}
         mixBusy = true
         errorMessage = ""
         py.call("felismusic.controller.load_artist_shuffle", [browseId, order, _mixRequest])
@@ -1507,7 +1546,7 @@ Item {
         var notify = _mixSeed.notify === true
         if (result.shuffle === true) {
             mixBusy = false
-            if (shuffleCollection(result.songs, "", _mixSeed.title) && notify)
+            if (shuffleCollection(result.songs, "", _mixSeed.title, _mixSeed.origin) && notify)
                 sourcePlaybackStarted(result.request)
             return
         }
@@ -1516,7 +1555,15 @@ Item {
         cancelRefill()
         var keepAudio = !result.collection && currentSong.videoId === _mixSeed.videoId && hasSource
         var seed = keepAudio ? currentSong : _mixSeed
-        var songs = Queue.snapshot(result.collection ? result.songs : [seed].concat(result.songs))
+        var context = {destination: "mix", seedVideoId: seed.videoId || "", title: seed.title || ""}
+        var sourceOrigin = _mixSeed.origin
+        if (!sourceOrigin && seed.originJson) {
+            try { sourceOrigin = JSON.parse(seed.originJson).context } catch (error) {}
+        }
+        if (sourceOrigin) Object.keys(sourceOrigin).forEach(function(key) { context[key] = sourceOrigin[key] })
+        context.generated = true
+        radioOrigin = context
+        var songs = Queue.withOrigin(result.collection ? result.songs : [seed].concat(result.songs), context, 0)
         if (!keepAudio)
             stop()
         queueRemovalPending = false
@@ -1577,7 +1624,7 @@ Item {
     function applyRefill(result) {
         if (!refillBusy || result.request !== _refillRequest || !radioActive || !_radioArmed)
             return
-        var updated = Queue.appendRadio(_queueSnapshot, _playOrder, result.songs)
+        var updated = Queue.appendRadio(_queueSnapshot, _playOrder, Queue.withOrigin(result.songs, radioOrigin, 0))
         if (!updated.added) {
             refillFailed(result.request)
             return

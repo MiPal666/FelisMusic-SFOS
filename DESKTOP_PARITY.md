@@ -33,8 +33,8 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Odebrat konkrétní výskyt z fronty | Implementováno v 35 | Hrající nebo pozastavená položka se odebere po dohrání, přechodu na jinou skladbu nebo po zastavení. |
 | Vyprázdnit frontu | Hotovo | Akce v menu Fronty. |
 | Uložit frontu/výběr jako playlist | Částečně | Uložení výběru funguje v playlistu, albu, skladbách interpreta, knihovních Skladbách, Oblíbené hudbě, Historii, hledání a od 55 také v mixech a frontě. Vybrat vše je od 57 přímo v nabídce seznamu, Michal ověřil na Jolle. |
-| Návrat na přesný původ skladby | Částečně / jinak | SFOS má page stack a opakované použití hlavních destinací, ale nemá plný desktopový graf původu každého výskytu po ručním vložení a míchání. Klepnutí na mobilní přehrávací lištu otevírá Frontu. |
-| Doplňování mixu / seznamu po ručním vložení do fronty | Částečně | Od 71 zachová vazbu u průběžných Nahraných a jejich konečného mixu. Ostatní zdroje nadále uvolňuje releaseSource; plný desktopový graf původu výskytů chybí. |
+| Návrat na přesný původ skladby | Částečně / jinak | Od 74 uchovává zdrojovou navigaci a původní index každého výskytu i po vložení/přesunu. Generovaná doporučení nemají přesný index. UI návratu a plný desktopový graf historických snapshotů zatím chybí; spodní lišta otevírá Frontu. |
+| Doplňování mixu / seznamu po ručním vložení do fronty | Implementováno v 74, ověřeno na Jolle | Zachová čtečku/cursor všech vázaných zdrojů, zdrojové duplicity a rozehrané audio. Přesun/odebrání invaliduje čekající rádiovou dávku; nový refill je možný. 398 testů; základ původu není plný desktopový graf snapshotů. |
 
 ## Knihovna, hledání a prohlížení
 
@@ -58,7 +58,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Hledat v knihovně / nahraných | Implementováno v 68 | Stejné přípustné filtry a adaptér vybrané záložky jako desktop. Bez účtu neaktivní, žádný anonymní fallback. Michal ověřil v 69. |
 | Obnovit, prázdný výsledek a chyba seznamu | Hotovo | Neúplně načtený seznam má zvláštní upozornění. |
 | Postupné načítání a okamžité přehrání prefixu | Hotovo | Michalem potvrzeno ve 24; zbytek se doplňuje i do rozehrané fronty. |
-| Úplná shoda všech pravidel stránkování | Částečně / jinak | SFOS stránkuje navíc přehledy knihovny; alba/singly interpreta stále čte celé. Ruční vložení skladby odpojí doplňování starého zdroje; desktop má podrobnější vazby výskytů a ochrany hromadných akcí. |
+| Úplná shoda všech pravidel stránkování | Částečně / jinak | SFOS stránkuje navíc přehledy knihovny; alba/singly interpreta stále čte celé. Od 74 ruční vložení zachovává doplňování starého zdroje; desktop má nadále podrobnější graf snapshotů a některé jiné ochrany hromadných akcí. |
 | Dynamické mixy přes WatchPages | Částečně / jinak, implementováno v 25 | Preview, přesný cursor a automatické doplňování podle poslechu. Ve 26 běžné tlačítko odstraněno; po request chybě lze ve frontě opakovat stejný cursor ručně, desktop má automatický retry. Parser/token chyba vyžaduje Obnovit. |
 
 ## Nabídky skladeb a kolekcí
@@ -114,24 +114,28 @@ desktopovému GUI: příslušné legacy CLI funkce nebyly při referenčním pr�
 nalezeny zapojené do desktopového backendu. Totéž platí pro jiné funkce pouze
 zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
 
-## Doporučené pořadí dalších bloků
+## Dohodnuté pokračování po 73 (2026-11-12)
 
-1. Rozcestník 58 Michal ověřil. Řazení knihovních Skladeb, Alb a Interpretů v 59 také ověřeno.
-2. Řazení sekcí interpreta v 63, knihovny i Oblíbených je ověřené.
-3. Celý blok Hledání včetně rozsahů a návazných detailů ověřen v 69.
-4. Mix interpreta/Oblíbených a přímé náhodné spuštění interpreta, Oblíbených
-   a knihovních Skladeb implementováno v 70; Michal potvrdil zkoušené funkce na Jolle.
-5. Přiblížit vazby fronty desktopu: pokračování streamu po ručním vložení,
-   původ výskytů a chování po změnách zdrojového playlistu. Přitom vyhodnotit
-   rozdíl přepínače shuffle a desktopového jednorázového zamíchání.
-6. Systémové ovládání přes MPRIS a Bluetooth, metadata a ovládání na
-   zamčené obrazovce a dokončení coveru v Lipsticku (skladba, interpret,
-   obal, akce). Ověřit na skutečném telefonu a sluchátkách.
-7. Přenést Nahrané, Profily a Podcasty včetně jejich navigace a akcí,
-   následně Cast a přepínání výstupů s ověřením na skutečných zařízeních.
-8. Doladit souhrny kolekcí, veřejné odkazy, dohledání hodnocení a obnovování
-   Oblíbených. Závěrečné uspořádání hlavní stránky a nabídek navazuje na
-   Michalovu zkušenost s kompletními funkcemi.
+1. Fronta a doplňování zdrojů: po ručním vložení/přesunu zachovat čtečku,
+   původ výskytů a ochrany před opožděnými dávkami; implementováno v 74,
+   398 testů prošlo, Michal potvrdil 74 na Jolle; připraveno ke commitu.
+2. Hodnocení a Oblíbené; zachování výběru při neúspěšném odebrání z playlistu.
+   Selhání/nejednoznačný zápis ověřovat automaticky, telefonní vypínání Wi-Fi
+   nemusí chybu spolehlivě vyvolat a timeout nepotvrzuje neprovedení zápisu.
+3. Sdílení veřejných odkazů (kopírovat/otevřít).
+4. Cast a výstupy společně s hlasitostí/mute zvoleného výstupu. Fyzická tlačítka
+   Jolly pro Cast vyžadují vlastní integraci a ověření, nepředpokládat ji automaticky.
+5. Souhrny kolekcí.
+6. Cover v Lipsticku.
+7. Michal projde celou funkční aplikaci a navrhne konečné ovládání/design;
+   rozsáhlé přeuspořádání nabídek odložit do této fáze.
+
+Návrat ke zdroji: uchovat zdroj a identitu výskytu už při úpravě fronty.
+Později navrhnout „Přejít ke zdroji“ v nabídce hrající skladby ve Frontě,
+případně také v Informacích. Spodní lišta prozatím stále otevírá Frontu.
+U běžné skladby se pokusit obnovit konkrétní řádek zdroje; doporučení mixu
+odkazuje na zdrojový mix/interpreta, nikoli vymyšlený přesný původní řádek.
+Umístění a uživatelskou přívětivost akce doladit při závěrečném průchodu.
 
 Před každou další implementací ověřit konkrétní desktopový kód a související
 testy uvedené v referenční mapě.

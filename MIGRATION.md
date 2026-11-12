@@ -1,5 +1,40 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-74 – fronta a doplňování zdrojů
+
+Michal přijal 73; Git baseline `2a168d9`. Dohodnuté pořadí dalších bloků
+je uložené v DESKTOP_PARITY.md. Tato změna řeší pouze frontu/zdroje;
+hodnocení, neúspěšné zápisy, sdílení, Cast a konečné úpravy UI následují zvlášť.
+
+Ruční vložení jedné skladby, výběru nebo celé kolekce již neodpojuje
+postupně načítaný playlist, katalog/knihovnu ani obsah interpreta/alba.
+Dynamický mix pokračuje stejným WatchPages cursorem i po ručním vložení;
+výskyty a duplicity z tohoto zdroje se zachovávají. Běžné rádio nadále
+odstraňuje duplicitní doporučení vůči celé aktuální frontě. Přesun/odebrání
+invaliduje rozpracovaný rádiový výsledek, stejně jako vložení, a umožní nový
+požadavek nad upravenou frontou. Samotná úprava nespustí pozastavené audio.
+
+Zánik zdrojové stránky nepřeruší ještě používanou čtečku. Její vazbu si drží
+fronta; výměna/vyprázdnění fronty ji uvolní a opožděná dávka se ignoruje.
+Opravené rušení konečného mixu Nahraných cílí na skutečný upload_mix request,
+nikoli nesouvisející playlist. Stop ponechává frontu a brání automatickému
+rozběhnutí po pozdějším dokončení dávky, jako dosud.
+
+Každý výskyt nese malé neměnné originJson se zdrojovou navigací a původním
+indexem. Index pokračování se počítá nezávisle na ručních úpravách fronty;
+hledání ho uchová před odfiltrováním kolekcí. Přesuny, kopie a duplicity si
+původ ponechají. Doporučení/generované mixy mají index -1. Jde o základ
+pozdějšího návratu ke zdroji, nikoli již hotové UI nebo plný desktopový graf
+snapshotů. Celý seznam se nekopíruje do každé skladby; velikost zůstává lineární.
+Přesná historická podoba změněného zdroje se zatím neobnovuje.
+
+Ověření: 398 automatických testů, syntaxe všech 32 QML a samostatná zkouška
+skutečného Qt 5 ListModel (kopie rolí včetně setVideoId a zachování původu).
+Testy simulují čekající dávky bez nutnosti vypínat Wi-Fi: ruční vložení,
+přesun/odebrání, zavření stránky, záměnu fronty, zastavení, duplicity,
+opožděný rádiový výsledek a správný úklid upload_mix. Michal sestavení 74
+otestoval a potvrdil jako funkční na Jolle. Připraveno ke commitu v jeho terminálu.
+
 ## Sestavení 0.1.0-73 – pořadí Nahraných a výchozí Alba
 
 Michal potvrdil 72 jako funkční. Na jeho žádost se sekce Nahraných nabízejí

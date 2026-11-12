@@ -28,7 +28,7 @@ const calls=[];
 const rows=[];
 const songs=[];
 const searchRows=[];
-const state={sourcePlaybackRequest:-1,sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},ready:true,accountName:'Test',_catalogRequest:0,_contentRequest:0,
+const state={sourceSong:song=>song,originContext:()=>({}),sourcePlaybackRequest:-1,sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},ready:true,accountName:'Test',_catalogRequest:0,_contentRequest:0,
              _libraryRequest:0,_playlistCreateRequest:0,playlistCreation:{},_pendingCreatedPlaylists:[],
              playlistLibraryRevision:0,canRateSongs:true,qsTr:text=>text,
              playlistSave:{},_playlistSaveRequest:0,playlistItemsChanged(){},

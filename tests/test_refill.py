@@ -16,7 +16,7 @@ class RefillTests(unittest.TestCase):
             'maybeRefill', 'applyRefill', 'refillFailed', 'cancelRefill',
             'appendQueueRow', 'rebuildQueueView', 'handleEnd', 'clearSource', 'stop',
             'playQueueIndex', 'enqueueSong', 'enqueueSongs', 'startMix', 'togglePlayback', 'syncPrefetch',
-            'canRemoveQueueItem', 'removeQueueItem', 'removeQueueOccurrence'))
+            'canMoveQueueItem', 'moveQueueItem', 'canRemoveQueueItem', 'removeQueueItem', 'removeQueueOccurrence'))
         setup = r'''
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -28,7 +28,7 @@ const track = n => ({videoId:String(n).padStart(11,'0'), title:'Song '+n,
 const songs = queue.snapshot(Array.from({length:8},(_,i)=>track(i)));
 const calls = [], rows = Array.from(songs), current = songs[2];
 let now = 100000, source = 'file:///current.m4a';
-const state = {sourceUploaded:false,sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},
+const state = {radioOrigin:{destination:"mix",generated:true},sourceUploaded:false,sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},
     Queue:queue, qsTr:text=>text, Date:{now:()=>now},
     ready:true, radioActive:true, _radioArmed:true, refillBusy:false, mixBusy:false,
     waitingForRadio:false, _mixRequest:0, _mixSeed:{}, errorMessage:"", radioMessage:'', _refillRequest:0, _refillNextAt:0,
@@ -42,6 +42,7 @@ const state = {sourceUploaded:false,sourceLoading:false, waitingForSource:false,
         && !this.waitingForSource && !this.waitingForRadio && this._queueViewOrder.length > 0;},
     queueResults:{clear(){rows.length=0;}, append(row){rows.push(row);},
         remove(index,count){rows.splice(index,count);},
+        move(from,to,count){rows.splice(to,0,...rows.splice(from,count));},
         setProperty(index,key,value){rows[index][key]=value;}},
     py:{call(method,args){calls.push([method,args]);}},
     replay:{stop(){}},
@@ -142,6 +143,23 @@ state.refillFailed(state._refillRequest);
 assert.equal(state._refillNextAt,now+30000);
 assert.equal(state._uri,'file:///current.m4a');
 ''')
+
+    def test_move_and_remove_reject_old_radio_batch_then_allow_new_refill(self):
+        for action in ('state.moveQueueItem(6,-1)', 'state.removeQueueItem(6)'):
+            with self.subTest(action=action):
+                self.check_js("""
+state.maybeRefill();const old=state._refillRequest;
+ACTION;
+assert.equal(state.refillBusy,false);
+const length=state._queueSnapshot.length;
+state.applyRefill({request:old,songs:[track(99)]});
+assert.equal(state._queueSnapshot.length,length);
+assert.equal(state.playing,true);assert.equal(state.position,15000);
+assert.equal(state.maybeRefill(),true);
+state.applyRefill({request:state._refillRequest,songs:[track(98)]});
+assert.equal(state._queueSnapshot.length,length+1);
+assert.equal(JSON.parse(state._queueSnapshot.at(-1).originJson).index,-1);
+""".replace('ACTION',action))
 
     def test_manual_queue_edit_invalidates_pending_reply_without_starting_audio(self):
         self.check_js('''

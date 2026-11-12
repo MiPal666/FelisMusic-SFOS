@@ -49,6 +49,10 @@ Page {
         && selection.some(function(song) { return song.playable })
     allowedOrientations: Orientation.All
 
+    function originContext() {
+        return {destination: isUploads ? "uploads" : category, category: category, order: sortOrder, title: pageTitle}
+    }
+
     function cancelSourcePlayback() {
         if (sourcePlaybackRequest >= 0 && sourcePlaybackRequest === backend._mixRequest && backend.mixBusy)
             backend.cancelMix()
@@ -59,12 +63,12 @@ Page {
         if (["liked", "songs"].indexOf(category) < 0 || !selectionActionsReady || selectingSongs)
             return false
         if (action === "shuffle") {
-            if (!backend.shuffleCollection(selection, category === "liked" ? "LM" : "", pageTitle))
+            if (!backend.shuffleCollection(selection, category === "liked" ? "LM" : "", pageTitle, originContext()))
                 return false
             pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
             return true
         }
-        if (action !== "mix" || category !== "liked" || !backend.startCollectionMix("LL", pageTitle, "liked"))
+        if (action !== "mix" || category !== "liked" || !backend.startCollectionMix("LL", pageTitle, "liked", originContext()))
             return false
         sourcePlaybackRequest = backend._mixRequest
         return true
@@ -112,7 +116,11 @@ Page {
     function selectedSongs() {
         if (!selectingSongs || !selectionActionsReady)
             return []
-        return selection.filter(function(song, index) { return selectedSongIndices.indexOf(index) >= 0 })
+        var songs = []
+        for (var i = 0; i < selection.length; ++i)
+            if (selectedSongIndices.indexOf(i) >= 0)
+                songs.push(backend.sourceSong(selection[i], originContext(), i))
+        return songs
     }
 
     function beginSelectedSongsSave() {
@@ -232,7 +240,7 @@ Page {
                 if (action === "save") {
                     if (backend.beginPlaylistSelection(page.selection, page.pageTitle, true))
                         pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
-                } else if (backend.playCollectionAction(action, page.selection, "", page.pageTitle, "")) {
+                } else if (backend.playCollectionAction(action, page.selection, "", page.pageTitle, "", page.originContext())) {
                     pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
                 }
             }
@@ -353,13 +361,13 @@ Page {
             highlighted: down || menuOpen || (page.selectingSongs ? selectedSong
                 : page.songList && !!model.videoId && backend.currentSong.videoId === model.videoId)
             menu: page.selectingSongs ? null : page.songList ? songMenu : (page.isUploads || page.category === "profiles" || page.category === "podcasts") ? collectionMenu : null
-            Component { id: songMenu; TrackActions { backend: page.backend; song: row.songData } }
+            Component { id: songMenu; TrackActions { backend: page.backend; song: backend.sourceSong(row.songData, page.originContext(), index) } }
             Component { id: collectionMenu; CollectionActions { backend: page.backend; item: rows.get(index) } }
             onClicked: {
                 if (page.selectingSongs) {
                     page.toggleSongSelection(index)
                 } else if (page.songList) {
-                    if (backend.startQueue(page.selection, index, "", page.pageTitle)) {
+                    if (backend.startQueue(page.selection, index, "", page.pageTitle, false, page.originContext())) {
                         backend.bindSource("catalog", page.request, page.busy, false, page.category === "upload_songs")
                         pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
                     }
@@ -509,5 +517,5 @@ Page {
                 || (!loaded && !busy && !errorText.length))) reload()
         if (status === PageStatus.Deactivating) { cancelSourcePlayback(); cancelPending() }
     }
-    Component.onDestruction: { cancelSourcePlayback(); cancelPending() }
+    Component.onDestruction: { cancelSourcePlayback(); cancelPending(); backend.closeBrowseView("catalog", request) }
 }

@@ -7,7 +7,21 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-73** orders Uploads sections as Albums / Artists / Songs
+Current build **0.1.0-74** preserves progressive source readers when songs are
+inserted into the playback queue. Dynamic mixes retain the same cursor and
+source occurrences; ordinary radio recommendations still deduplicate. Queue
+moves/removals reject pending radio replies and allow a fresh refill. Closing
+the source page retains its active reader until the queue releases it.
+
+Queue occurrences now retain immutable source context and original row indices,
+including mixed search results and manual inserts. Generated recommendations
+have no exact source row. This is groundwork for a later Go to source action,
+not the full Desktop snapshot graph or a new navigation control.
+
+Build 74 passes 398 tests, all 32 QML syntax checks and a real Qt 5 ListModel
+origin/occurrence-field check. Michal confirmed build 74 working on the Jolla.
+
+Build **0.1.0-73** orders Uploads sections as Albums / Artists / Songs
 and opens Albums by default. Michal confirmed both build 72 and this navigation
 adjustment working on the Jolla. The adjustment passes 14 navigation tests and
 QML syntax checks; the Profiles/Podcasts block passes 391 automated tests.

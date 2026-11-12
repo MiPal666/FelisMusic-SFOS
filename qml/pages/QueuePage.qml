@@ -175,7 +175,7 @@ Page {
             readonly property bool selectedSong: page.selectingSongs && page.selectedSongIndices.indexOf(index) >= 0
             highlighted: down || menuOpen || (page.selectingSongs ? selectedSong : backend.queueIndex === model.sourceIndex)
             property var songData: ({kind: model.kind || "song", videoId: model.videoId, title: model.title,
-                                     subtitle: model.subtitle, thumbnail: model.thumbnail,
+                                     subtitle: model.subtitle, thumbnail: model.thumbnail, originJson: model.originJson,
                                      duration: model.duration, album: model.album,
                                      likeStatus: model.likeStatus, albumId: model.albumId,
                                      artistLinksJson: model.artistLinksJson, playable: model.playable})

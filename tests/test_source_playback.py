@@ -115,7 +115,7 @@ class SourceQmlTests(unittest.TestCase):
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const Queue=vm.createContext({});vm.runInContext(fs.readFileSync(process.argv[1],'utf8').replace('.pragma library',''),Queue);
 const calls=[],rows=[],started=[];
-const state={kind:"artist",sourceUploaded:false,ready:true,canRateSongs:true,Queue,qsTr:s=>s,mixBusy:false,_mixRequest:0,_mixSeed:{},errorMessage:'',
+const state={originContext:()=>({}),kind:"artist",sourceUploaded:false,ready:true,canRateSongs:true,Queue,qsTr:s=>s,mixBusy:false,_mixRequest:0,_mixSeed:{},errorMessage:'',
  _refillRequest:0,_radioArmed:true,radioActive:true,refillBusy:false,waitingForRadio:false,
  queueRemovalPending:false,_queueSnapshot:Queue.snapshot([{videoId:'12345678901',title:'Old'}]),
  queueIndex:0,_playOrder:[0],_queueViewOrder:[0],shuffleEnabled:true,repeatMode:2,queueTitle:'Old',hasSource:true,

@@ -75,6 +75,10 @@ Page {
     readonly property var sectionKeys: kind === "profile" ? ["videos", "playlists"] : browseId.indexOf("MPLAUC") === 0 ? ["library", "songs", "albums", "singles"] : ["songs", "albums", "singles"]
     allowedOrientations: Orientation.All
 
+    function originContext() {
+        return {destination: "content", kind: kind, browseId: browseId, section: section, order: sortOrder, title: displayTitle}
+    }
+
     function rememberProfileSection() {
         if (kind !== "profile" || sectionKeys.indexOf(section) < 0 || request < 0 || (!loaded && !manualMore))
             return
@@ -134,14 +138,14 @@ Page {
         if (action === "shuffle") {
             if (!artistShuffleReady) return false
             if (section === "songs" && browseId.indexOf("MPLAUC") !== 0) {
-                if (!backend.shuffleCollection(selection, "", displayTitle)) return false
+                if (!backend.shuffleCollection(selection, "", displayTitle, originContext())) return false
                 pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
                 return true
             }
             if (!backend.startArtistShuffle(browseId, displayTitle, sectionOrders.songs || "default"))
                 return false
         } else if (action !== "mix" || !/^[A-Za-z0-9_-]{1,200}$/.test(artistRadioId)
-                || !backend.startCollectionMix(artistRadioId, displayTitle, "artist")) {
+                || !backend.startCollectionMix(artistRadioId, displayTitle, "artist", originContext())) {
             return false
         }
         sourcePlaybackRequest = backend._mixRequest
@@ -180,7 +184,11 @@ Page {
     function selectedSongs() {
         if (!selectingSongs || !selectionActionsReady)
             return []
-        return selection.filter(function(song, index) { return selectedSongIndices.indexOf(index) >= 0 })
+        var songs = []
+        for (var i = 0; i < selection.length; ++i)
+            if (selectedSongIndices.indexOf(i) >= 0)
+                songs.push(backend.sourceSong(selection[i], originContext(), i))
+        return songs
     }
 
     function beginSelectedSongsSave() {
@@ -364,7 +372,7 @@ Page {
                     if (page.collectionReady && backend.beginPlaylistSelection(page.selection, page.displayTitle, true))
                         pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
                 } else if (page.collectionReady && backend.playCollectionAction(action, page.selection,
-                        "", page.displayTitle, page.audioPlaylistId))
+                        "", page.displayTitle, page.audioPlaylistId, page.originContext()))
                     pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: backend})
             }
             showRefresh: true
@@ -487,13 +495,13 @@ Page {
             highlighted: down || menuOpen || (page.selectingSongs ? selectedSong
                 : isSong && model.videoId.length > 0 && backend.currentSong.videoId === model.videoId)
             menu: page.selectingSongs ? null : isSong ? trackMenu : collectionMenu
-            Component { id: trackMenu; TrackActions { backend: page.backend; song: row.songData } }
+            Component { id: trackMenu; TrackActions { backend: page.backend; song: backend.sourceSong(row.songData, page.originContext(), index) } }
             Component { id: collectionMenu; CollectionActions { backend: page.backend; item: rows.get(index) } }
             onClicked: {
                 if (page.selectingSongs) {
                     page.toggleSongSelection(index)
                 } else if (isSong) {
-                    if (backend.startQueue(page.selection, index, "", page.displayTitle)) {
+                    if (backend.startQueue(page.selection, index, "", page.displayTitle, false, page.originContext())) {
                         if (page.kind !== "profile")
                             backend.bindSource("content", page.request, page.busy)
                         pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
@@ -640,5 +648,6 @@ Page {
         clearProfileSections()
         if (manualMore) backend.cancelPage("content", request)
         else cancelPending()
+        backend.closeBrowseView("content", request)
     }
 }

@@ -19,7 +19,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm');
 function model(){const rows=[];return {rows,get count(){return rows.length},get(i){return rows[i]},clear(){rows.length=0},append(x){rows.push(x)}}}
 const calls=[],opened=[],queues=[];
 const options={qsTranslate:(c,s)=>s};vm.createContext(options);vm.runInContext(OPTIONS,options);
-const state={ready:true,canRateSongs:true,searchResultType:'all',searchResultScope:'catalog',searchScope:'catalog',searchFilter:'all',
+const state={sourceSong:song=>song,originContext:()=>({}),ready:true,canRateSongs:true,searchResultType:'all',searchResultScope:'catalog',searchScope:'catalog',searchFilter:'all',
  results:model(),playlistSearchResults:model(),collectionSearchResults:model(),allSearchResults:model(),_searchRequest:0,
  SearchOptions:options,qsTr:s=>s,Qt:{resolvedUrl:x=>x},
  isPlaylistDeleted:id=>id==='PLgone',py:{call(method,args){calls.push([method,args])}},

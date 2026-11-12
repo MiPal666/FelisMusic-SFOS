@@ -9,6 +9,7 @@ function snapshot(songs) {
         copy.push({
             videoId: videoId,
             kind: String(song.kind || "song"),
+            originJson: String(song.originJson || ""),
             title: String(song.title || ""),
             subtitle: String(song.subtitle || ""),
             thumbnail: String(song.thumbnail || ""),
@@ -19,6 +20,19 @@ function snapshot(songs) {
             likeStatus: String(song.likeStatus || "UNKNOWN"),
             playable: song.playable !== false && /^[A-Za-z0-9_-]{11}$/.test(videoId)
         })
+    }
+    return copy
+}
+
+// Context is small immutable navigation data, never an entire N-song snapshot
+// copied onto each of N occurrences. Generated recommendations have no exact row.
+function withOrigin(songs, context, offset) {
+    var copy = snapshot(songs)
+    context = context || {destination: "manual", generated: true}
+    offset = offset || 0
+    for (var i = 0; i < copy.length; ++i) {
+        if (!copy[i].originJson)
+            copy[i].originJson = JSON.stringify({context: context, index: context.generated ? -1 : offset + i})
     }
     return copy
 }
