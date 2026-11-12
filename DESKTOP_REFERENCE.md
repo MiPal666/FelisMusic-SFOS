@@ -312,3 +312,16 @@ UI používá společný typovaný model a InlineChoice z mobilního vzoru 66.
 Profily jsou nyní dostupné přes hledání, knihovní vstup zatím není zapojen.
 Generické podcastové API řádky ponechávají desktopový typ song; explicitní
 episode má omezené akce. Sdílení veřejných odkazů zůstává samostatným blokem.
+
+## SFOS mixy a přímé náhodné spuštění – blok 70
+
+`artist_metadata` zachovává radioId a dostupnost veřejných skladeb odděleně.
+`Controller.load_artist_mix` používá totéž playlistId/limit jako desktopové
+`core.artist_action_queue` v režimu radio. Mix Oblíbených jde přes RDAMPLLL
+s autentizací. `load_artist_shuffle` z jiné sekce načte veřejné UC skladby,
+ikoli knihovní MPLA výběr; seřazené výskyty předá místnímu shuffle.
+Na aktuálních kompletních veřejných Skladbách interpreta, Oblíbených a knihovních
+Skladbách se opakuje existující místní shuffleCollection bez API.
+Rozdílem je líné načítání SFOS sekcí a stávající přepínač shuffle fronty,
+ne význam mixu nebo výběru skladeb. Nové akce jsou v BrowseMenu; původní
+výběrové a playlistové akce se nemění. Regrese: test_source_playback.py.

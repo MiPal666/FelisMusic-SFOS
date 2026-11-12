@@ -10,6 +10,7 @@ Item {
     signal loginFailed()
     signal navigateRequested(string destination)
     signal openResultRequested(var item)
+    signal sourcePlaybackStarted(int request)
     signal catalogReady(var result)
     signal catalogFailed(var result)
     signal contentReady(var result)
@@ -1423,7 +1424,7 @@ Item {
         return true
     }
 
-    function startCollectionMix(playlistId, title) {
+    function startCollectionMix(playlistId, title, sourceKind) {
         if (!ready || mixBusy || !/^[A-Za-z0-9_-]{1,200}$/.test(playlistId))
             return false
         if (waitingForRadio && queueRemovalPending)
@@ -1431,16 +1432,38 @@ Item {
         else
             cancelRefill()
         _mixRequest += 1
-        _mixSeed = {title: title}
+        _mixSeed = {title: title, notify: sourceKind === "artist" || sourceKind === "liked"}
         mixBusy = true
         errorMessage = ""
-        py.call("felismusic.controller.load_collection_mix", [playlistId, _mixRequest])
+        py.call(sourceKind === "artist" ? "felismusic.controller.load_artist_mix"
+                                       : "felismusic.controller.load_collection_mix", [playlistId, _mixRequest])
+        return true
+    }
+
+    function startArtistShuffle(browseId, title, order) {
+        if (!ready || mixBusy || !/^(UC|MPLAUC)[A-Za-z0-9_-]+$/.test(browseId)
+                || ["default", "a_to_z", "z_to_a"].indexOf(order) < 0)
+            return false
+        if (waitingForRadio && queueRemovalPending) stop()
+        else cancelRefill()
+        _mixRequest += 1
+        _mixSeed = {title: title, notify: true}
+        mixBusy = true
+        errorMessage = ""
+        py.call("felismusic.controller.load_artist_shuffle", [browseId, order, _mixRequest])
         return true
     }
 
     function applyMix(result) {
         if (!mixBusy || result.request !== _mixRequest)
             return
+        var notify = _mixSeed.notify === true
+        if (result.shuffle === true) {
+            mixBusy = false
+            if (shuffleCollection(result.songs, "", _mixSeed.title) && notify)
+                sourcePlaybackStarted(result.request)
+            return
+        }
         mixBusy = false
         releaseSource()
         cancelRefill()
@@ -1465,6 +1488,7 @@ Item {
             playQueueIndex(0)
         else
             syncPrefetch()
+        if (notify) sourcePlaybackStarted(result.request)
     }
 
     function cancelRefill() {

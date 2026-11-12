@@ -11,6 +11,13 @@ PullDownMenu {
     property bool showRefresh: false
     property bool refreshEnabled: true
     property bool showClearQueue: false
+    property bool showSourcePlayback: false
+    property bool sourceShuffleEnabled: false
+    property bool showSourceMix: false
+    property bool sourceMixEnabled: false
+    property string sourceShuffleText: qsTr("Shuffle songs")
+    property string sourceMixText: qsTr("Start mix")
+    signal sourcePlaybackRequested(string action)
     property bool showCollectionActions: false
     property bool collectionReady: false
     property bool showSaveCollection: false
@@ -94,6 +101,30 @@ PullDownMenu {
         width: parent.width
         height: visible ? Theme.paddingLarge : 0
         visible: menu.showDeletePlaylist
+    }
+    MenuItem {
+        text: menu.sourceShuffleText
+        visible: menu.showSourcePlayback
+        height: visible ? implicitHeight : 0
+        enabled: menu.sourceShuffleEnabled
+        onClicked: menu.sourcePlaybackRequested("shuffle")
+    }
+    Item {
+        width: parent.width
+        visible: menu.showSourcePlayback && menu.showSourceMix
+        height: visible ? Theme.paddingLarge : 0
+    }
+    MenuItem {
+        text: menu.sourceMixText
+        visible: menu.showSourcePlayback && menu.showSourceMix
+        height: visible ? implicitHeight : 0
+        enabled: menu.sourceMixEnabled
+        onClicked: menu.sourcePlaybackRequested("mix")
+    }
+    Item {
+        width: parent.width
+        visible: menu.showSourcePlayback && !(menu.showSaveCollection || menu.showSelectSongs || menu.showSelectionQueueActions)
+        height: visible ? Theme.paddingLarge : 0
     }
     MenuItem {
         text: qsTr("Shuffle collection")

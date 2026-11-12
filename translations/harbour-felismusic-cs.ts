@@ -820,7 +820,19 @@
       <source>Could not load this list. Check the connection and sign-in.</source>
       <translation>Seznam se nepodařilo načíst. Zkontroluj připojení a přihlášení.</translation>
     </message>
-  </context>
+      <message>
+        <source>Shuffle songs</source>
+        <translation>Přehrát skladby náhodně</translation>
+    </message>
+    <message>
+        <source>Shuffle liked music</source>
+        <translation>Přehrát Oblíbené náhodně</translation>
+    </message>
+    <message>
+        <source>Start liked music mix</source>
+        <translation>Spustit mix Oblíbené hudby</translation>
+    </message>
+</context>
   <context>
     <name>ContentPage</name>
     <message><source>YTM default</source><translation>Výchozí YTM</translation></message>
@@ -958,6 +970,14 @@
         <source>Retry loading</source>
         <translation>Zkusit načíst znovu</translation>
     </message>
+    <message>
+        <source>Shuffle artist songs</source>
+        <translation>Přehrát interpreta náhodně</translation>
+    </message>
+    <message>
+        <source>Start artist mix</source>
+        <translation>Spustit mix interpreta</translation>
+    </message>
 </context>
   <context>
     <name>ArtistChoicePage</name>
@@ -1056,7 +1076,15 @@
       <source>Add collection to end of queue</source>
       <translation>Přidat kolekci na konec fronty</translation>
     </message>
-  </context>
+      <message>
+        <source>Shuffle songs</source>
+        <translation>Přehrát skladby náhodně</translation>
+    </message>
+    <message>
+        <source>Start mix</source>
+        <translation>Spustit mix</translation>
+    </message>
+</context>
   <context>
     <name>NavigationPage</name>
     <message>

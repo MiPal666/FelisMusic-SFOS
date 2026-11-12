@@ -27,6 +27,7 @@ Page {
     property bool selectingSongs: false
     property var selectedSongIndices: []
     property int selectionSaveRequest: -1
+    property int sourcePlaybackRequest: -1
     property int request: -1
     property bool busy: false
     property bool loaded: false
@@ -36,6 +37,27 @@ Page {
         && loaded && !busy && !errorText.length && !backend.mixBusy
         && selection.some(function(song) { return song.playable })
     allowedOrientations: Orientation.All
+
+    function cancelSourcePlayback() {
+        if (sourcePlaybackRequest >= 0 && sourcePlaybackRequest === backend._mixRequest && backend.mixBusy)
+            backend.cancelMix()
+        sourcePlaybackRequest = -1
+    }
+
+    function startSourcePlayback(action) {
+        if (["liked", "songs"].indexOf(category) < 0 || !selectionActionsReady || selectingSongs)
+            return false
+        if (action === "shuffle") {
+            if (!backend.shuffleCollection(selection, category === "liked" ? "LM" : "", pageTitle))
+                return false
+            pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
+            return true
+        }
+        if (action !== "mix" || category !== "liked" || !backend.startCollectionMix("LL", pageTitle, "liked"))
+            return false
+        sourcePlaybackRequest = backend._mixRequest
+        return true
+    }
 
     function clearSongSelection() {
         selectingSongs = false
@@ -96,6 +118,7 @@ Page {
     }
 
     function reload() {
+        cancelSourcePlayback()
         catalogDirty = false
         busy = true
         loaded = false
@@ -114,6 +137,7 @@ Page {
         if (!sortable || busy || sortOptions.every(function(option) { return option.key !== order })
                 || sortOrder === order)
             return
+        cancelSourcePlayback()
         if (category === "liked" && (!loaded || errorText.length || !likedSortOrders.a_to_z))
             return
         clearSongSelection()
@@ -167,6 +191,13 @@ Page {
                 })
                 chooser.sectionChosen.connect(function(key) { page.changeSort(key) })
             }
+            showSourcePlayback: ["liked", "songs"].indexOf(page.category) >= 0 && !page.selectingSongs
+            sourceShuffleEnabled: page.selectionActionsReady
+            showSourceMix: page.category === "liked"
+            sourceMixEnabled: page.selectionActionsReady
+            sourceShuffleText: page.category === "liked" ? qsTr("Shuffle liked music") : qsTr("Shuffle songs")
+            sourceMixText: qsTr("Start liked music mix")
+            onSourcePlaybackRequested: page.startSourcePlayback(action)
             showSelectSongs: page.songList && backend.canRateSongs && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
             onSelectSongsRequested: {
@@ -220,13 +251,13 @@ Page {
             BusyIndicator {
                 anchors.horizontalCenter: parent.horizontalCenter
                 size: BusyIndicatorSize.Small
-                running: page.busy
+                running: page.busy || (page.sourcePlaybackRequest === backend._mixRequest && backend.mixBusy)
                 visible: running
             }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                text: page.errorText
+                text: page.errorText || backend.errorMessage
                 visible: text.length > 0
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
@@ -340,6 +371,11 @@ Page {
     PlaybackBar { id: player; width: parent.width; anchors.bottom: parent.bottom; backend: page.backend }
     Connections {
         target: backend
+        onSourcePlaybackStarted: {
+            if (request !== page.sourcePlaybackRequest) return
+            page.sourcePlaybackRequest = -1
+            pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
+        }
         onPlaylistSaveChanged: {
             if (page.selectionSaveRequest === backend._playlistSaveRequest
                     && (backend.playlistSave.outcome === "verified" || backend.playlistSave.outcome === "created"))
@@ -396,7 +432,7 @@ Page {
     onStatusChanged: {
         if (status === PageStatus.Active && ((catalogDirty && backend.canRateSongs)
                 || (!loaded && !busy && !errorText.length))) reload()
-        if (status === PageStatus.Deactivating) cancelPending()
+        if (status === PageStatus.Deactivating) { cancelSourcePlayback(); cancelPending() }
     }
-    Component.onDestruction: cancelPending()
+    Component.onDestruction: { cancelSourcePlayback(); cancelPending() }
 }

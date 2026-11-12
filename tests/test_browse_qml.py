@@ -28,7 +28,7 @@ const calls=[];
 const rows=[];
 const songs=[];
 const searchRows=[];
-const state={sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},ready:true,accountName:'Test',_catalogRequest:0,_contentRequest:0,
+const state={sourcePlaybackRequest:-1,sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},ready:true,accountName:'Test',_catalogRequest:0,_contentRequest:0,
              _libraryRequest:0,_playlistCreateRequest:0,playlistCreation:{},_pendingCreatedPlaylists:[],
              playlistLibraryRevision:0,canRateSongs:true,qsTr:text=>text,
              playlistSave:{},_playlistSaveRequest:0,playlistItemsChanged(){},
@@ -247,7 +247,7 @@ assert.equal(calls.length, 0);
 
     def test_catalog_sort_reloads_with_new_order_and_clears_selection(self):
         functions = [qml_function(name, 'qml/pages/CatalogPage.qml') for name in
-                     ('changeSort', 'reload', 'clearSongSelection')]
+                     ('changeSort', 'reload', 'clearSongSelection', 'cancelSourcePlayback')]
         self.check_js("""
 state.backend = state;
 state.sortable = true;
@@ -277,7 +277,7 @@ assert.deepEqual(Array.from(calls[1][1]),['songs',2,'z_to_a']);
 
     def test_liked_sort_is_local_reversible_and_rejects_incomplete_lists(self):
         functions = [qml_function(name, 'qml/pages/CatalogPage.qml') for name in
-                     ('changeSort', 'applyLikedSort', 'clearSongSelection')]
+                     ('changeSort', 'applyLikedSort', 'clearSongSelection', 'cancelSourcePlayback')]
         self.check_js("""
 state.category='liked';state.sortable=true;state.busy=false;state.loaded=true;state.errorText='';
 state.sortOrder='';state.sortOptions=[{key:''},{key:'a_to_z'},{key:'z_to_a'}];
@@ -300,7 +300,7 @@ state.errorText='';state.busy=true;state.changeSort('a_to_z');assert.equal(state
 
     def test_artist_sort_is_local_per_section_and_restores_source_order(self):
         functions = [qml_function(name, 'qml/pages/ContentPage.qml') for name in
-                     ('changeSort', 'applySort', 'clearSongSelection')]
+                     ('changeSort', 'applySort', 'clearSongSelection', 'cancelSourcePlayback')]
         self.check_js("""
 state.sortReady=true;state.sortSection='songs';state.sectionOrders={};
 Object.defineProperty(state,'sortOrder',{get(){return state.sectionOrders[state.sortSection] || 'default'}});

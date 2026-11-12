@@ -1,6 +1,7 @@
 # Funkční srovnání SFOS a desktopu
 
-Stav 2026-11-12: SFOS **0.1.0-69 celé ověřeno na Jolle**, desktopový checkout **1.0.1**.
+Stav 2026-11-12: SFOS **0.1.0-69 celé ověřeno na Jolle**, **70: zkoušené funkce potvrzeny na Jolle**;
+desktopový checkout **1.0.1**.
 Bloky 68–69 dokončují hledání a jeho návazné detaily; 344 automatických testů.
 Technická mapa desktopových funkcí a testů je v
 [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
@@ -89,9 +90,9 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Mix z jedné skladby | Hotovo | Seed zůstane první; při stejném hrajícím seedu se zachová audio a pozice. |
 | Automatické doplňování rádia | Hotovo | Dedup nových doporučení, čekání na konci, retry a ochrana po Stop/nové volbě. |
 | Mix celého alba / playlistu | Hotovo v 27 | Používá ID celé kolekce, stejně jako desktop. |
-| Mix interpreta | Chybí | Samostatné serverové radio ID interpreta. |
-| Mix oblíbených | Chybí | Desktop používá RDAMPLLL. |
-| Spustit náhodně album/playlist/interpreta/oblíbené/knihovní skladby | Částečně | Samostatná akce pro celé album a konečný playlist je hotová. U interpreta, Oblíbené hudby a knihovních Skladeb zbývá odpovídající přímá akce. Přepínač shuffle po spuštění fronty je jiná cesta ovládání. |
+| Mix interpreta | Implementováno v 70 | Používá přímo vydané radioId; dostupný napříč sekcemi, nezávisle na neprázdnosti skladeb. Michal potvrdil zkoušené funkce 70 na Jolle; rozsah jednotlivých testů nebyl rozepsán. |
+| Mix Oblíbené hudby | Implementováno v 70 | Autentizovaný RDAMPLLL, navazuje na automatické doplňování. Michal potvrdil zkoušené funkce 70 na Jolle; rozsah jednotlivých testů nebyl rozepsán. |
+| Spustit náhodně album/playlist/interpreta/oblíbené/knihovní skladby | Implementováno, nové akce v 70 | Album/playlist již ověřeny; v 70 přímé akce interpreta, Oblíbených a knihovních Skladeb. Interpret používá veřejné skladby i z jiných sekcí; místní seznamy zachovávají všechny výskyty. Michal potvrdil zkoušené funkce 70 na Jolle; rozsah jednotlivých testů nebyl rozepsán. |
 | Mix nahraného interpreta | Chybí | Součást budoucí podpory Nahraných. |
 
 ## Audio, účet a prostředí
@@ -118,10 +119,9 @@ zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
 
 1. Rozcestník 58 Michal ověřil. Řazení knihovních Skladeb, Alb a Interpretů v 59 také ověřeno.
 2. Řazení sekcí interpreta v 63, knihovny i Oblíbených je ověřené.
-3. Rozšířit hledání především o alba a interprety, následně ostatní typy
-   a hledání v knihovně.
-4. Mix interpreta, mix Oblíbené hudby a přímé náhodné spuštění interpreta,
-   Oblíbené hudby a knihovních Skladeb.
+3. Celý blok Hledání včetně rozsahů a návazných detailů ověřen v 69.
+4. Mix interpreta/Oblíbených a přímé náhodné spuštění interpreta, Oblíbených
+   a knihovních Skladeb implementováno v 70; Michal potvrdil zkoušené funkce na Jolle.
 5. Přiblížit vazby fronty desktopu: pokračování streamu po ručním vložení,
    původ výskytů a chování po změnách zdrojového playlistu. Přitom vyhodnotit
    rozdíl přepínače shuffle a desktopového jednorázového zamíchání.
@@ -190,3 +190,9 @@ Sestavení 69 na Michalovu žádost převádí výběr sekcí interpreta/profilu
 na společné nativní InlineChoice jako Hledání. ContentPage chrání výřez
 ve všech orientacích. Ostatní starší výběrové stránky zatím nemigrují.
 Michal potvrdil celé sestavení 69 jako funkční na Jolle.
+
+Sestavení 70 doplňuje mix interpreta přes vydané radioId, autentizovaný mix
+Oblíbených RDAMPLLL a přímé náhodné spuštění interpreta/Oblíbených/knihovních
+Skladeb. Náhodné spuštění interpreta se vztahuje na jeho veřejné skladby i při
+spuštění z jiné sekce. SFOS je v takovém případě načítá na požádání, zatímco
+desktop používá cache sekcí. 361 testů prošlo; Michal potvrdil zkoušené funkce 70 na Jolle.

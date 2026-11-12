@@ -1,5 +1,52 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-70 – mix interpreta/Oblíbených a přímé náhodné spuštění
+
+Michal potvrdil celé 69 a uložil commit `9dc9f39`. Na jeho žádost je tento
+navazující blok společný, bez dělení na jednotlivé akce/buildy.
+
+Reference: desktop `startArtistPlayback`, `startLikedPlayback`,
+`shuffleLibrarySongs`, `core.artist_action_queue` a testy
+`test_artist_playback.py`, `test_liked_playback.py`, `test_collection_radio.py`.
+Mix interpreta používá vydané `radioId` beze změny přes watch playlist ID,
+limit 100, bez parametru radio stejně jako desktop. Nevytváří RDAMPL prefix
+ani rádio první skladby. Mix Oblíbené hudby používá autentizované RDAMPLLL
+s radio=True; chybějící přihlášení nesmí přejít na anonymní API.
+
+Pulldown interpreta nabízí Přehrát interpreta náhodně / Spustit mix interpreta
+ve všech sekcích včetně knihovní. Metadata drží radioId odděleně od dostupnosti
+skladeb: interpret s prázdným seznamem může mít platný mix. Náhodné přehrání
+vychází z veřejných skladeb interpreta, i při spuštění z knihovní části,
+Alb nebo Singlů. Aktuální kompletní veřejné Skladby se zamíchají místně;
+z ostatních sekcí se veřejný seznam načte na pozadí, se stejnou volbou řazení
+skladeb. SFOS načítá sekce na požádání, na rozdíl od desktopové sdílené cache.
+Případné nedokončené načítání neposkytne částečný náhodný seznam.
+
+Oblíbené mají Přehrát Oblíbené náhodně / Spustit mix Oblíbené hudby; knihovní
+Skladby mají Přehrát skladby náhodně. Tyto náhodné akce pracují s dokončeným
+načteným seznamem bez nového API požadavku a zachovávají všechny duplicitní
+výskyty. Nedostupné řádky se nepřehrávají. Během načítání/chyby/výběru skladeb
+nejsou nové akce dostupné; profil, podcast, historie a nahraný interpret
+nepřebírají veřejné akce interpreta. Samostatné akce nahraných zbývají.
+
+Původní audio/fronta/repeat zůstávají do úspěšného výsledku. Nová náhodná
+fronta nastaví shuffle a vypne repeat; nový mix vypne shuffle i repeat.
+Mix naváže na stávající automatické doplňování rádia a deduplikaci doporučení.
+Stop, nové přehrání/úprava fronty a opuštění nebo obnovení zdrojové stránky
+invalidují čekající výsledek. Nový request nesmí zrušit stará stránka.
+Do Fronty se po asynchronní akci přechází teprve po úspěchu; chyba ponechá
+původní poslech a ukáže krátkou zprávu. Podmíněné mezery oddělují nové akce
+a skupiny bez zbytků při jejich skrytí.
+
+Automatické ověření: 361 testů, včetně přesných endpointů/ID, autentizace,
+veřejného seznamu z MPLAUC, zachování duplicit, selhání částečného načítání,
+zrušení pozdního výsledku, resetu režimů, automatického refillu a reálného Qt
+signálu pro jednorázový přechod do Fronty. QML/Python syntaxe a český překlad
+prošly. Michal sestavení 70 nainstaloval na Jollu a potvrdil, že funkce,
+které zkoušel, fungují. Konkrétní rozsah testů nerozepsal; nejde o potvrzení
+všech hraničních stavů. Známé omezení SDK v tomto prostředí se znovu neřeší.
+Commit 70 bude proveden Michalem v jeho terminálu.
+
 ## Sestavení 0.1.0-69 – nativní nabídka sekcí interpreta
 
 Michal hlásí 68 jinak v pořádku a požaduje upravit sekce interpreta na trase

@@ -39,7 +39,14 @@ Page {
     property bool selectingSongs: false
     property var selectedSongIndices: []
     property int selectionSaveRequest: -1
+    property int sourcePlaybackRequest: -1
     property string audioPlaylistId: ""
+    property string artistRadioId: ""
+    property bool artistHasSongs: false
+    readonly property bool artistPlaybackReady: kind === "artist" && loaded && !busy && !errorText.length
+        && backend.ready && !backend.mixBusy && !selectingSongs
+    readonly property bool artistShuffleReady: artistPlaybackReady && (section === "songs"
+        ? selection.some(function(song) { return song.playable }) : artistHasSongs)
     property var collectionControls: null
     property bool collectionControlsUpdated: false
     property bool collectionActionFailed: false
@@ -61,6 +68,32 @@ Page {
     readonly property bool releases: section === "albums" || section === "singles"
     readonly property var sectionKeys: kind === "profile" ? ["videos", "playlists"] : browseId.indexOf("MPLAUC") === 0 ? ["library", "songs", "albums", "singles"] : ["songs", "albums", "singles"]
     allowedOrientations: Orientation.All
+
+    function cancelSourcePlayback() {
+        if (sourcePlaybackRequest >= 0 && sourcePlaybackRequest === backend._mixRequest && backend.mixBusy)
+            backend.cancelMix()
+        sourcePlaybackRequest = -1
+    }
+
+    function startSourcePlayback(action) {
+        if (!artistPlaybackReady)
+            return false
+        if (action === "shuffle") {
+            if (!artistShuffleReady) return false
+            if (section === "songs" && browseId.indexOf("MPLAUC") !== 0) {
+                if (!backend.shuffleCollection(selection, "", displayTitle)) return false
+                pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
+                return true
+            }
+            if (!backend.startArtistShuffle(browseId, displayTitle, sectionOrders.songs || "default"))
+                return false
+        } else if (action !== "mix" || !/^[A-Za-z0-9_-]{1,200}$/.test(artistRadioId)
+                || !backend.startCollectionMix(artistRadioId, displayTitle, "artist")) {
+            return false
+        }
+        sourcePlaybackRequest = backend._mixRequest
+        return true
+    }
 
     function clearSongSelection() {
         selectingSongs = false
@@ -134,6 +167,7 @@ Page {
         return qsTr("Songs")
     }
     function reload() {
+        cancelSourcePlayback()
         if (manualMore && request >= 0) backend.cancelPage("content", request)
         busy = true
         loaded = false
@@ -145,6 +179,8 @@ Page {
         defaultRows = []
         sortOrders = ({})
         audioPlaylistId = ""
+        artistRadioId = ""
+        artistHasSongs = false
         collectionControls = null
         collectionControlsUpdated = false
         collectionActionFailed = false
@@ -155,6 +191,7 @@ Page {
         if (!sortReady || order === sortOrder
                 || sortOptions.every(function(option) { return option.key !== order }))
             return
+        cancelSourcePlayback()
         var orders = {}
         Object.keys(sectionOrders).forEach(function(key) { orders[key] = sectionOrders[key] })
         orders[sortSection] = order
@@ -206,6 +243,13 @@ Page {
                 })
                 chooser.sectionChosen.connect(function(key) { page.changeSort(key) })
             }
+            showSourcePlayback: page.kind === "artist" && !page.selectingSongs
+            sourceShuffleEnabled: page.artistShuffleReady
+            sourceShuffleText: qsTr("Shuffle artist songs")
+            showSourceMix: true
+            sourceMixEnabled: page.artistPlaybackReady && /^[A-Za-z0-9_-]{1,200}$/.test(page.artistRadioId)
+            sourceMixText: qsTr("Start artist mix")
+            onSourcePlaybackRequested: page.startSourcePlayback(action)
             showCollectionActions: ["album", "upload_album", "upload_artist", "podcast"].indexOf(page.kind) >= 0 && !page.selectingSongs
             collectionReady: page.collectionReady
             showSaveCollection: ["album", "upload_album", "upload_artist", "podcast"].indexOf(page.kind) >= 0 && backend.canRateSongs && !page.selectingSongs
@@ -323,6 +367,7 @@ Page {
             BusyIndicator {
                 anchors.horizontalCenter: parent.horizontalCenter
                 running: page.busy || page.collectionActionPending
+                    || (page.sourcePlaybackRequest === backend._mixRequest && backend.mixBusy)
                 visible: running
                 size: BusyIndicatorSize.Small
             }
@@ -460,6 +505,11 @@ Page {
     PlaybackBar { id: player; width: parent.width; anchors.bottom: parent.bottom; backend: page.backend }
     Connections {
         target: backend
+        onSourcePlaybackStarted: {
+            if (request !== page.sourcePlaybackRequest) return
+            page.sourcePlaybackRequest = -1
+            pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
+        }
         onPlaylistSaveChanged: {
             if (page.selectionSaveRequest === backend._playlistSaveRequest
                     && (backend.playlistSave.outcome === "verified" || backend.playlistSave.outcome === "created"))
@@ -472,6 +522,10 @@ Page {
             page.displayTitle = result.title || page.title
             page.artworkUrl = result.thumbnail
             page.audioPlaylistId = result.audioPlaylistId || ""
+            if (page.kind === "artist") {
+                page.artistRadioId = result.radioId || ""
+                page.artistHasSongs = result.hasSongs === true
+            }
             if (!page.collectionControlsUpdated)
                 page.collectionControls = result.artistSubscription || result.albumLibrary || null
             page.subtitle = result.subtitle + (result.year ? " · " + result.year : "")
@@ -517,9 +571,10 @@ Page {
     }
     onStatusChanged: {
         if (status === PageStatus.Active && !loaded && !busy && !errorText.length) reload()
-        if (status === PageStatus.Deactivating) cancelPending()
+        if (status === PageStatus.Deactivating) { cancelSourcePlayback(); cancelPending() }
     }
     Component.onDestruction: {
+        cancelSourcePlayback()
         if (manualMore) backend.cancelPage("content", request)
         else cancelPending()
     }

@@ -188,7 +188,10 @@ def artist_subscription_controls(data):
 def artist_metadata(data):
     return {'title': str(data.get('name') or ''), 'subtitle': '', 'year': '',
             'thumbnail': library.thumbnail(data.get('thumbnails')) or library.thumbnail(data.get('thumbnail')),
-            'artistSubscription': artist_subscription_controls(data)}
+            'artistSubscription': artist_subscription_controls(data),
+            'radioId': (data.get('radioId') or '').strip() if isinstance(data.get('radioId'), str) else '',
+            'hasSongs': bool((data.get('songs') or {}).get('browseId')
+                             or any(library.song(x)['playable'] for x in (data.get('songs') or {}).get('results') or []))}
 
 
 def content(api, kind, browse_id, section, cancelled):

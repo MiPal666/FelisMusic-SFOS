@@ -7,7 +7,23 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-69** replaces the artist/profile section choice page with
+Current build **0.1.0-70** adds artist radio, Liked Music radio and direct
+shuffle actions for artists, Liked Music and library Songs. Artist radio uses
+the issued radio ID unchanged; Liked radio uses authenticated RDAMPLLL. Shuffle
+preserves duplicate occurrences and uses complete finite song lists. Artist
+shuffle uses public artist songs even when started from Albums/Singles or the
+library section; on SFOS those songs are fetched lazily if another section is
+shown. Other source lists are shuffled locally without new API calls.
+
+Pending generated playback leaves existing audio/queue/repeat intact. On success,
+shuffle starts with repeat off; radio starts with shuffle/repeat off and retains
+automatic refill. Leaving the source page or changing playback cancels the
+pending result. New menu actions have conditional spacing. Build 70 passes 361
+automated tests and syntax/translation checks. Michal installed build 70 on the
+Jolla and confirmed the functions he tried working; this is not a claim of
+exhaustive device coverage.
+
+Build **0.1.0-69** replaces the artist/profile section choice page with
 the same native expanding menu used by Search. Content safe insets respect the
 JP2026 cutout in every orientation. Other sort/choice pages remain unchanged.
 Michal confirmed the entire build 69 working on the Jolla, including the Search block from 68.

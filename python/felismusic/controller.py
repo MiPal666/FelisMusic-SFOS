@@ -627,11 +627,56 @@ class Controller:
                 if not source or (source.startswith("RD") and not source.startswith("RDAMPL")):
                     raise ValueError("Invalid collection mix source")
                 radio_id = source if source.startswith("RDAMPL") else "RDAMPL" + source
-                with self._api(cancelled=lambda: not self._current("mix", token)) as api:
+                cancelled = lambda: not self._current("mix", token)
+                context = self.store.api(cancelled=cancelled) if radio_id == "RDAMPLLL" else self._api(cancelled=cancelled)
+                with context as api:
                     data = api.get_watch_playlist(playlistId=radio_id, limit=100, radio=True)
                     songs = library_models.radio_tracks(data, None)
+                    if not songs:
+                        raise ValueError("Empty collection mix")
                 self._emit("mix", token, "mix_ready", {
                     "request": request_id, "songs": songs, "collection": True})
+            except Exception:
+                self._emit("mix", token, "mix_error", {"request": request_id})
+        self._start("mix", work)
+
+    def load_artist_mix(self, radio_id, request_id):
+        """Use the artist's issued radio ID unchanged, never RDAMPL or a track seed."""
+        def work(token):
+            cancelled = lambda: not self._current("mix", token)
+            try:
+                if not library_models.valid_playlist_id(radio_id):
+                    raise ValueError("Invalid artist radio ID")
+                with self._api(cancelled=cancelled) as api:
+                    data = api.get_watch_playlist(playlistId=radio_id, limit=100)
+                    songs = library_models.radio_tracks(data, None)
+                if not songs:
+                    raise ValueError("Empty artist mix")
+                self._emit("mix", token, "mix_ready", {
+                    "request": request_id, "songs": songs, "collection": True})
+            except Exception:
+                self._emit("mix", token, "mix_error", {"request": request_id})
+        self._start("mix", work)
+
+    def load_artist_shuffle(self, browse_id, order, request_id):
+        """SFOS loads artist sections lazily; fetch public songs when another tab is shown."""
+        def work(token):
+            cancelled = lambda: not self._current("mix", token)
+            try:
+                if not library_models.valid_collection_id("artist", browse_id) or order not in ("default", "a_to_z", "z_to_a"):
+                    raise ValueError("Invalid artist shuffle source")
+                songs, orders = [], {}
+                with self._api(cancelled=cancelled) as api:
+                    for page in browsing.content_pages(api, "artist", browse_id.removeprefix("MPLA"), "songs", cancelled):
+                        browsing.check(cancelled)
+                        songs.extend(page["items"])
+                        orders = page.get("sortOrders") or orders
+                if order != "default":
+                    songs = [songs[i] for i in orders[order]]
+                if not any(song["playable"] for song in songs):
+                    raise ValueError("Empty artist songs")
+                self._emit("mix", token, "mix_ready", {
+                    "request": request_id, "songs": songs, "collection": True, "shuffle": True})
             except Exception:
                 self._emit("mix", token, "mix_error", {"request": request_id})
         self._start("mix", work)
@@ -1172,3 +1217,11 @@ def logout():
 def shutdown():
     if _controller is not None:
         _controller.shutdown()
+
+
+def load_artist_mix(radio_id, request_id):
+    _controller.load_artist_mix(radio_id, request_id)
+
+
+def load_artist_shuffle(browse_id, order, request_id):
+    _controller.load_artist_shuffle(browse_id, order, request_id)
