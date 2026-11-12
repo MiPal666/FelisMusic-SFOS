@@ -37,6 +37,7 @@ Page {
     property int request: -1
     property bool busy: false
     property bool loaded: false
+    property int ratingsAtRequest: -1
     property bool catalogDirty: false
     property string errorText: ""
     readonly property real cutoutDepth: Screen.hasCutouts ? Math.max(0, Screen.topCutout.y + Screen.topCutout.height) : 0
@@ -156,6 +157,7 @@ Page {
         selection = []
         likedDefault = []
         likedSortOrders = ({})
+        ratingsAtRequest = backend._ratingRequest
         request = sortable && category !== "liked" ? backend.loadCatalog(category, sortOrder) : backend.loadCatalog(category)
         if (request < 0) {
             busy = false
@@ -459,7 +461,7 @@ Page {
                     && (backend.playlistSave.outcome === "verified" || backend.playlistSave.outcome === "created"))
                 page.clearSongSelection()
         }
-        onSongRatingsChanged: {
+        onLikedRevisionChanged: {
             if (page.category !== "liked" || !backend.canRateSongs)
                 return
             page.catalogDirty = true
@@ -489,6 +491,7 @@ Page {
         }
         onCatalogReady: {
             if (result.request !== page.request) return
+            if (page.category === "liked") backend.rememberLikedRatings(result.items, page.ratingsAtRequest)
             if (result.replace === true) {
                 page.clearSongSelection()
                 page.selection = []

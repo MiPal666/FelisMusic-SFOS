@@ -7,6 +7,8 @@ Page {
     DelayedAction { id: destructiveAction; owner: page }
     property var backend
     property var information: ({})
+    readonly property bool ratingSupported: ["song", "video", "upload_song"].indexOf(information.kind || "song") >= 0
+    readonly property var ratingLookup: backend.ratingLookups[information.videoId] || ({})
     readonly property string rating: backend.ratingFor(information)
     readonly property bool ratingTarget: backend.ratingAction.videoId === information.videoId
     readonly property var libraryAction: backend.songLibraryAction
@@ -23,7 +25,10 @@ Page {
     }
 
     onStatusChanged: {
-        if (status === PageStatus.Active) backend.loadSongLibrary(information)
+        if (status === PageStatus.Active) {
+            backend.loadRating(information)
+            backend.loadSongLibrary(information)
+        }
     }
 
     Connections {
@@ -63,6 +68,22 @@ Page {
             DetailItem { label: qsTr("Album"); value: information.album || qsTr("Unknown") }
             DetailItem { label: qsTr("Duration"); value: information.duration || qsTr("Unknown") }
             DetailItem { label: qsTr("Rating"); value: page.ratingText(page.rating) }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                visible: page.rating === "UNKNOWN" && !!(page.ratingLookup.pending || page.ratingLookup.failed)
+                text: page.ratingLookup.pending ? qsTr("Checking rating…") : qsTr("Could not check the rating.")
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.highlightColor
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: page.rating === "UNKNOWN" && !!page.ratingLookup.failed
+                enabled: backend.canRateSongs && !backend.ratingAction.pending
+                text: qsTr("Retry rating check")
+                onClicked: backend.loadRating(information, true)
+            }
             Repeater {
                 model: [
                     {rating: "LIKE", title: qsTr("Like song")},
@@ -71,7 +92,7 @@ Page {
                 ]
                 Button {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    visible: backend.canRateSongs && !!information.playable
+                    visible: page.ratingSupported && backend.canRateSongs && !!information.playable
                     enabled: !backend.ratingAction.pending && page.rating !== modelData.rating
                     text: modelData.title
                     onClicked: {

@@ -43,7 +43,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Knihovní playlisty, jejich obsah a přehrání | Hotovo | Včetně prázdných seznamů, duplicit a nedostupných řádků. |
 | Knihovní skladby | Hotovo | Samostatný autentizovaný zdroj, není zaměněn za oblíbené. |
 | Oblíbená hudba | Hotovo | Seznam a přehrání playlistu LM. |
-| Obnovování oblíbených při každém vstupu | Částečně / jinak | Desktop je obnovuje při vstupu; SFOS opětovně používá stránku a nabízí ruční Obnovit. |
+| Obnovování oblíbených při každém vstupu | Implementováno v 76, ověřeno na Jolle | Nová navigační návštěva obnoví i stránku v zásobníku, potvrzený zápis ji označí k obnově. Běžný návrat z Info/ukládání zachová výběr; čtení hodnocení refresh nespouští. |
 | Knihovní alba a detail alba | Hotovo | Skladby, obaly, návazná navigace a přehrání. |
 | Knihovní interpreti, skladby/alba/singly | Hotovo | Rozlišení přesného knihovního MPLAUC zdroje a veřejného katalogu. |
 | Řazení knihovny / oblíbených / interpreta | Částečně | Knihovní Skladby/Alba/Interpreti ověřeny v 59, seznam playlistů v 60, Oblíbená hudba v 61. Řazení sekcí detailu interpreta ověřeno v 63. |
@@ -68,7 +68,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Společné akce skladby napříč seznamy | Hotovo | Jako další, na konec, album, interpret, Informace, Mix; zbývající desktopové akce viz níže. |
 | Otevřít album a vybrat interpreta včetně hostů | Hotovo | Podle skutečných ID; více interpretů má vlastní výběr. |
 | Informace o skladbě a obal | Hotovo | Název, interpret, album, délka, dostupné hodnocení a případná pozice/název fronty. |
-| Zjistit a měnit hodnocení | Částečně | LIKE, DISLIKE a INDIFFERENT jsou hotové. Desktop navíc asynchronně dohledává neznámé hodnocení právě hrající skladby přes `_resolve_rating_async`. SFOS vychází z načtených dat a potvrzených zápisů. |
+| Zjistit a měnit hodnocení | Implementováno v 76–77, ověřeno na Jolle | LIKE/DISLIKE/INDIFFERENT v Info, od opravy 77 také u Nahraných; neznámý stav hráče/Info zjišťuje autentizovaný watch probe. Pozdní čtení nepřepíše zápis/nový účet. Chyba ponechá UNKNOWN s retry (desktop předpokládá INDIFFERENT). 417 testů v 77. |
 | Přidat/odebrat skladbu z knihovny | Implementováno v 30 | Informace o skladbě, zápis přes feedback token a následné ověření stavu. |
 | Uložit/odebrat album nebo cizí playlist v knihovně | Implementováno | Alba od 31, cizí playlisty od 32. Stav vychází z explicitního ovládání hlavičky. |
 | Odebírat/přestat odebírat interpreta | Implementováno v 33 | Ověření podle kanálu z hlavičky interpreta a opakované čtení při zpožděné odezvě. |
@@ -119,7 +119,8 @@ zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
 1. Fronta a doplňování zdrojů: po ručním vložení/přesunu zachovat čtečku,
    původ výskytů a ochrany před opožděnými dávkami; implementováno v 74,
    398 testů prošlo, Michal potvrdil 74 na Jolle; připraveno ke commitu.
-2. Hodnocení a Oblíbené; zachování výběru při neúspěšném odebrání z playlistu.
+2. Hodnocení a Oblíbené: implementováno v 76, oprava Nahraných v 77; obě verze potvrzeny na Jolle, připraveno ke společnému commitu.
+   Zachování výběru při neúspěšném odebrání z playlistu zůstává další úkol.
    Selhání/nejednoznačný zápis ověřovat automaticky, telefonní vypínání Wi-Fi
    nemusí chybu spolehlivě vyvolat a timeout nepotvrzuje neprovedení zápisu.
 3. Sdílení veřejných odkazů (kopírovat/otevřít): na Michalovu žádost přesunuto

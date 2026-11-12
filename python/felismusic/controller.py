@@ -702,6 +702,34 @@ class Controller:
                 self._emit(lane, token, lane + "_error", {"request": request_id})
         self._start(lane, work)
 
+    def _cancel_rating_reads(self):
+        # Caller holds _lock during account changes; readers use independent
+        # lanes so inspecting another song cannot cancel the playing song probe.
+        for lane in list(self._tokens):
+            if lane.startswith("rating_probe:"):
+                self._tokens[lane] += 1
+
+    def song_rating(self, video_id, request_id):
+        lane = "rating_probe:" + str(request_id)
+        def work(token):
+            result = {"request": request_id, "videoId": video_id}
+            try:
+                if not isinstance(video_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+                    raise ValueError("Invalid song ID")
+                with self.store.api(cancelled=lambda: not self._current(lane, token)) as api:
+                    data = api.get_watch_playlist(videoId=video_id, limit=1)
+                # Do not infer 'not rated' from missing tracks/network failures.
+                # An exact returned track without likeStatus means INDIFFERENT.
+                song = next(item for item in (data.get("tracks") or [])
+                            if item.get("videoId") == video_id)
+                status = str(song.get("likeStatus") or "INDIFFERENT").upper()
+                if status not in ("LIKE", "DISLIKE", "INDIFFERENT"):
+                    raise ValueError("Unknown rating status")
+                self._emit(lane, token, "song_rating_ready", dict(result, rating=status))
+            except Exception:
+                self._emit(lane, token, "song_rating_error", result)
+        self._start(lane, work)
+
     def rate_song(self, video_id, rating, request_id):
         def work(token):
             result = {"request": request_id, "videoId": video_id}
@@ -842,6 +870,7 @@ class Controller:
     def import_webview(self, request_id):
         with self._lock:
             self._tokens["rating"] += 1
+            self._cancel_rating_reads()
             self._tokens["song_library"] += 1
             self._tokens["album_library"] += 1
             self._tokens["playlist_library"] += 1
@@ -1019,6 +1048,7 @@ class Controller:
             self._tokens["account"] += 1
             self._tokens["search"] += 1
             self._tokens["rating"] += 1
+            self._cancel_rating_reads()
             self._tokens["song_library"] += 1
             self._tokens["album_library"] += 1
             self._tokens["playlist_library"] += 1
@@ -1181,6 +1211,10 @@ def stop():
 
 def release(uri):
     _controller.release(uri)
+
+
+def song_rating(video_id, request_id):
+    _controller.song_rating(video_id, request_id)
 
 
 def rate_song(video_id, rating, request_id):

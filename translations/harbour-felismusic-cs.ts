@@ -732,6 +732,18 @@
       <source>Add to library</source>
       <translation>Přidat do knihovny</translation>
     </message>
+    <message>
+      <source>Checking rating…</source>
+      <translation>Zjišťuji hodnocení…</translation>
+    </message>
+    <message>
+      <source>Could not check the rating.</source>
+      <translation>Hodnocení se nepodařilo zjistit.</translation>
+    </message>
+    <message>
+      <source>Retry rating check</source>
+      <translation>Znovu zjistit hodnocení</translation>
+    </message>
   </context>
   <context>
     <name>CatalogPage</name>

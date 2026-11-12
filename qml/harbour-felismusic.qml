@@ -46,6 +46,10 @@ ApplicationWindow {
             return candidate.objectName === "felismusic-" + destination
         })
         if (existing) {
+            // A new visit refreshes Likes, including changes outside this app.
+            // Returning from Info/save with an ordinary pop keeps its selection.
+            if (destination === "liked" && existing !== pageStack.currentPage)
+                existing.catalogDirty = true
             if (existing !== pageStack.currentPage)
                 pageStack.pop(existing)
             return true

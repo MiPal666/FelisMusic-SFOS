@@ -234,3 +234,13 @@ for (const destination of ['playlists','songs','albums','artists','profiles','po
  assert.equal(state.navigate(destination),false);
 assert.equal(state.navigate('about'),true);
 """)
+    def test_new_liked_visit_marks_cached_list_for_refresh_only_on_navigation(self):
+        self.check_js('''
+const liked={objectName:'felismusic-liked',catalogDirty:false,selectedSongIndices:[1]};
+pages.push(liked);
+state.navigate('liked');assert.equal(liked.catalogDirty,false);
+pages.push({objectName:'song-info'});
+state.navigate('liked');assert.equal(liked.catalogDirty,true);
+assert.equal(pageStack.currentPage,liked);
+assert.deepEqual(liked.selectedSongIndices,[1]);
+''')

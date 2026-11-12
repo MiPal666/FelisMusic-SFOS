@@ -1,5 +1,65 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-77 – oprava hodnocení Nahraných
+
+Michal při testu 76 upozornil, že desktop dovoluje hodnocení Nahraných.
+Opětovně ověřeny backend.playerCanRate a _playlist_song_supported, který
+výslovně přijímá upload_song i pro rateTrackFrom. Zákaz v 76 byl chybný,
+nikoli desktopové omezení. Hodnocení nesmí záviset na librarySupported.
+
+Backend.ratingFor/loadRating/rateSong nyní přijímají upload_song; Informace
+mají samostatné ratingSupported pro tlačítka LIKE/DISLIKE/INDIFFERENT.
+Omezení změn knihovny a veřejných odkazů Nahraných zůstávají samostatná.
+Dohledání neznámého stavu používá autentizovaný watch probe přes videoId;
+serverové chyby zůstávají UNKNOWN/retry jako u veřejné skladby.
+
+Automatická regrese ověřuje upload lookup a všechny tři potvrzené zápisy,
+nezávislost tlačítek hodnocení na knihovně i zbylé nepodporované typy.
+Prošlo všech 417 testů, syntaxe dotčených QML a git diff --check.
+Michal potvrdil 76 i opravu 77 jako funkční na Jolle. Připraveno ke
+společnému commitu v jeho terminálu.
+
+## Sestavení 0.1.0-76 – hodnocení a Oblíbené
+
+Michal potvrdil 75, commit `dbc439d`, a požádal o samostatný blok hodnocení
+a Oblíbených. Zachování výběru při neúspěšném odebrání z playlistu zatím
+zůstává dalším samostatným úkolem.
+
+Neznámé hodnocení hrající skladby se dohledává na pozadí přes autentizované
+get_watch_playlist(videoId,limit=1), stejně jako desktopové
+ensure_song_like_status / _resolve_rating_async. Otevřené Informace mohou
+nezávisle dohledat jinou skladbu; její požadavek nezruší čtení hrající skladby.
+Známý stav z načtených dat či potvrzeného zápisu se znovu nestahuje.
+Info ukazuje probíhající/nezdařené zjišťování a nabízí opakování po chybě.
+V 76 byly chybně vyloučeny i Nahrané; opraveno v 77. Explicitní epizody
+zůstávají mimo hodnocení.
+
+Odchylka od desktopu je úmyslná: síťová chyba, nenalezený přesný videoId
+nebo neznámý stav ponechá UNKNOWN, nepředstírá INDIFFERENT. Vrácený správný
+řádek bez likeStatus znamená INDIFFERENT, stejně jako desktop. Čtení neblokuje
+audio; každý požadavek má vlastní klient/lane, starý účet se při importu/odhlášení
+invaliduje. Pozdní výsledek čtení nesmí přepsat novější zápis stejné skladby.
+
+Potvrzené hodnocení aktualizuje session cache pro všechny seznamy/Info,
+raw role všech duplicit ve frontě, snapshot i currentSong. Zachová identitu
+výskytů, pořadí, původ, výběr a pozici audia. Nepotvrzený zápis nechá předchozí
+stav. SFOS zůstává u explicitních akcí v Informacích; desktopové optimistické
+přepínání tlačítek v horním přehrávači se sem nekopíruje.
+
+Oblíbené se obnoví po potvrzené změně hodnocení a při novém vstupu přes
+navigaci, i když stránka zůstala v zásobníku. Návrat obyčejným pop z Info nebo
+ukládání sám nevyvolává nové načtení/nezahodí rozpracovaný výběr. Samotné
+zjištění hodnocení neobnovuje Oblíbené: má oddělenou revizi od zápisu a nezpůsobí
+smyčku stahování. Čerstvá dávka Oblíbených aktualizuje známé stavy (i změny
+provedené mimo aplikaci), ale dávka objednaná před novým místním zápisem ho
+nesmí přepsat. Obnovený seznam nemění obsah již rozehrané fronty.
+
+Ověření: 416 automatických testů, včetně souběžných čtení, ochrany zápisu,
+chyb/retry, odhlášení, externí změny a navigace. Skutečný Qt 5 ověřuje automatické
+spuštění čtení změnou currentSong, aktualizaci srdíčka/ListModel duplicit a absenci
+rekurzivního dotazování. Syntaxe všech 32 QML a Pythonu v pořádku, překlady
+411 dokončených. Michal potvrdil 76 i navazující opravu 77 na Jolle.
+
 ## Sestavení 0.1.0-75 – jednoduché sdílení veřejných odkazů
 
 Michal potvrdil 74 jako funkční a uložil commit `68f8e72`. Na jeho žádost

@@ -387,3 +387,31 @@ kopírování a prohlížeč, bez změny viditelnosti či přehrávání. Dočas
 řeší potvrzení/selhání. Systémové share menu ani import odkazu nejsou součástí
 tohoto jednoduchého desktopového kontraktu. Ověřeno 404 testy; Michal potvrdil
 sestavení 75 jako funkční na Jolle.
+
+## SFOS hodnocení/Oblíbené – blok 76
+
+Přečteny backend._resolve_rating_async / _apply_rating_status /
+_propagate_like_status / rateTrackFrom / _apply_rating_action / loadLiked,
+legacy_core.ensure_song_like_status a tests/test_track_rating.py.
+SFOS dohledává neznámé stavy autentizovaným get_watch_playlist(limit=1)
+nezávisle pro hráče/Info. Chyba zůstává UNKNOWN s retry, zatímco desktopový
+helper v chybě předpokládá INDIFFERENT. Potvrzené zápisy a nové účty jsou
+chráněné před opožděným čtením. Zůstávají explicitní akce v Info, bez
+kopírování desktopových horních tlačítek a jejich optimistického toggle.
+
+Session cache sdílí hodnocení ve zobrazeních, queue snapshot/role/currentSong
+se aktualizují bez změny identit výskytů či audio pozice. Nejde o plný graf
+historických desktopových snapshotů. Oblíbené mají samostatnou zápisovou
+revizi a refresh při nové navigaci; běžný pop nezahodí výběr. Čerstvé liked
+dávky přijmou externí stavy, starší dávka nepřepíše novější místní zápis.
+Ověření: test_rating_probe.py, test_rating_qml.py (včetně reálného Qt 5),
+test_navigation.py a dosavadní regrese, celkem 416 testů. Michal potvrdil 76 na Jolle.
+
+### Oprava 77: Nahrané lze hodnotit
+
+Michal upozornil na chybné vyloučení Nahraných v 76. Desktop.playerCanRate
+nefiltruje upload_song; _playlist_song_supported jej výslovně zahrnuje pro
+rateTrackFrom. SFOS od 77 povoluje ratingFor/loadRating/rateSong a tlačítka
+Info i pro upload_song. ratingSupported je oddělené od librarySupported;
+privátní knihovna a veřejné odkazy mají jiná pravidla. Přidána regrese čtení
+a všech tří zápisů hodnocení Nahraných. Michal potvrdil opravu 77 na Jolle.

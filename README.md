@@ -7,7 +7,29 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-75** adds Copy link / Open link in browser to track and
+Current build **0.1.0-77** fixes rating actions for uploaded songs, matching
+Desktop's explicit upload_song support. Like, Dislike, Clear rating and unknown
+rating lookups are independent of private-library/public-link restrictions.
+This corrects the accidental exclusion in build 76. All 417 tests and changed
+QML syntax checks pass. Michal confirmed builds 76 and 77 working on the Jolla;
+they are ready for a combined commit.
+
+Build **0.1.0-76** resolves unknown ratings in the background for the
+playing song and Information pages, using the authenticated watch endpoint.
+Independent reads cannot replace a newer rating write or cross an account reset.
+Failures stay unknown and offer a retry in Information. Confirmed ratings update
+all queue occurrences and the shared display cache without changing playback.
+
+Liked Music refreshes after confirmed writes and a new navigation visit. Rating
+reads do not trigger list refreshes; ordinary returns from saving preserve the
+selection. Fresh liked pages reconcile external changes while rejecting pages
+older than a local write. Uploaded-song rating support is corrected in 77; explicit episodes have no rating actions.
+
+Build 76 passes 416 tests, including real Qt 5 rating bindings/ListModel updates,
+all 32 QML/Python syntax checks and 411 finished translations. Michal confirmed
+build 76 and the uploaded-song correction in 77 working on the Jolla.
+
+Build **0.1.0-75** adds Copy link / Open link in browser to track and
 collection menus, their Information pages and supported collection details.
 Canonical public song/video, album, artist and regular playlist links follow
 Desktop rules. Uploads, personal mixes and unsupported entity types have no

@@ -90,6 +90,11 @@ Item {
     property int _artistSubscriptionRequest: 0
     property var ratingAction: ({})
     property int _ratingRequest: 0
+    property int _ratingLookupRequest: 0
+    property var ratingLookups: ({})
+    property int likedRevision: 0
+    onCurrentSongChanged: loadRating(currentSong)
+    onCanRateSongsChanged: { if (canRateSongs) loadRating(currentSong) }
     readonly property bool canRateSongs: ready && !accountBusy && accountName.length > 0
     property string accountName: ""
     property string errorMessage: ""
@@ -1255,14 +1260,102 @@ Item {
     }
 
     function ratingFor(song) {
-        return songRatings[song.videoId] || song.likeStatus || "UNKNOWN"
+        if (!song || ["song", "video", "upload_song"].indexOf(song.kind || "song") < 0) return "UNKNOWN"
+        var rating = songRatings[song.videoId] || song.likeStatus || "UNKNOWN"
+        return ["LIKE", "DISLIKE", "INDIFFERENT"].indexOf(rating) >= 0 ? rating : "UNKNOWN"
+    }
+
+    function forgetRatingLookup(videoId) {
+        var lookups = {}
+        Object.keys(ratingLookups).forEach(function(id) {
+            if (id !== videoId) lookups[id] = ratingLookups[id]
+        })
+        ratingLookups = lookups
+    }
+
+    function loadRating(song, retry) {
+        if (!canRateSongs || !song || song.playable === false || !song.videoId
+                || ["song", "video", "upload_song"].indexOf(song.kind || "song") < 0
+                || !/^[A-Za-z0-9_-]{11}$/.test(song.videoId)
+                || ratingFor(song) !== "UNKNOWN"
+                || (ratingAction.pending && ratingAction.videoId === song.videoId)) return false
+        var old = ratingLookups[song.videoId]
+        if (old && (old.pending || !retry)) return false
+        var lookups = {}
+        Object.keys(ratingLookups).forEach(function(id) { lookups[id] = ratingLookups[id] })
+        _ratingLookupRequest += 1
+        lookups[song.videoId] = {request: _ratingLookupRequest, pending: true}
+        ratingLookups = lookups
+        py.call("felismusic.controller.song_rating", [song.videoId, _ratingLookupRequest])
+        return true
+    }
+
+    function applySongRating(videoId, rating) {
+        var changes = {}
+        changes[videoId] = rating
+        applySongRatings(changes)
+    }
+
+    function applySongRatings(changes) {
+        var lookups = {}
+        Object.keys(ratingLookups).forEach(function(id) {
+            if (!changes[id]) lookups[id] = ratingLookups[id]
+        })
+        ratingLookups = lookups
+        var updated = {}
+        Object.keys(songRatings).forEach(function(id) { updated[id] = songRatings[id] })
+        Object.keys(changes).forEach(function(id) { updated[id] = changes[id] })
+        songRatings = updated
+        // Keep occurrence identities/order and audio untouched. Views use
+        // ratingFor's session cache even when a later page contains stale data.
+        for (var i = 0; i < _queueSnapshot.length; ++i) {
+            var rating = changes[_queueSnapshot[i].videoId]
+            if (rating) _queueSnapshot[i].likeStatus = rating
+        }
+        for (var row = 0; row < queueResults.count; ++row) {
+            var value = changes[queueResults.get(row).videoId]
+            if (value) queueResults.setProperty(row, "likeStatus", value)
+        }
+        if (changes[currentSong.videoId]) {
+            var song = Queue.snapshot([currentSong])[0]
+            song.likeStatus = changes[currentSong.videoId]
+            currentSong = song
+        }
+    }
+
+    function rememberLikedRatings(items, writeRequest) {
+        // A fresh visit can reflect changes made outside FelisMusic, but a
+        // page requested before a local write cannot replace that write.
+        if (!canRateSongs || writeRequest !== _ratingRequest) return
+        var changes = {}
+        for (var i = 0; i < items.length; ++i) {
+            var song = items[i]
+            if (ratingAction.pending && ratingAction.videoId === song.videoId) continue
+            if (["LIKE", "DISLIKE", "INDIFFERENT"].indexOf(song.likeStatus) >= 0)
+                changes[song.videoId] = song.likeStatus
+        }
+        if (Object.keys(changes).length) applySongRatings(changes)
+    }
+
+    function finishRatingLookup(result, failed) {
+        var lookup = ratingLookups[result.videoId]
+        if (!canRateSongs || !lookup || !lookup.pending || lookup.request !== result.request) return
+        if (["LIKE", "DISLIKE", "INDIFFERENT"].indexOf(result.rating) < 0) failed = true
+        var lookups = {}
+        Object.keys(ratingLookups).forEach(function(id) { lookups[id] = ratingLookups[id] })
+        lookups[result.videoId] = {request: result.request, failed: failed}
+        ratingLookups = lookups
+        if (!failed) applySongRating(result.videoId, result.rating)
     }
 
     function rateSong(song, rating) {
-        if (!canRateSongs || ratingAction.pending || !song.playable
+        if (!canRateSongs || ratingAction.pending || !song || !song.playable
+                || ["song", "video", "upload_song"].indexOf(song.kind || "song") < 0
                 || !/^[A-Za-z0-9_-]{11}$/.test(song.videoId || "")
                 || ["LIKE", "DISLIKE", "INDIFFERENT"].indexOf(rating) < 0)
             return
+        // A read started before this write must never overwrite its outcome.
+        forgetRatingLookup(song.videoId)
         _ratingRequest += 1
         ratingAction = {videoId: song.videoId, pending: true}
         py.call("felismusic.controller.rate_song", [song.videoId, rating, _ratingRequest])
@@ -1272,11 +1365,10 @@ Item {
         if (!ratingAction.pending || result.request !== _ratingRequest
                 || result.videoId !== ratingAction.videoId)
             return
+        if (["LIKE", "DISLIKE", "INDIFFERENT"].indexOf(result.rating) < 0) failed = true
         if (!failed) {
-            var updated = {}
-            Object.keys(songRatings).forEach(function(id) { updated[id] = songRatings[id] })
-            updated[result.videoId] = result.rating
-            songRatings = updated
+            applySongRating(result.videoId, result.rating)
+            likedRevision += 1
         }
         ratingAction = {videoId: result.videoId, failed: failed}
     }
@@ -1375,6 +1467,8 @@ Item {
 
     function resetSongAccountState() {
         _ratingRequest += 1
+        _ratingLookupRequest += 1
+        ratingLookups = ({})
         ratingAction = ({})
         songRatings = ({})
         _songLibraryRequest += 1
@@ -1899,6 +1993,8 @@ Item {
             setHandler("playlist_library_error", function(result) { backend.finishPlaylistLibrary(result, true) })
             setHandler("artist_subscription_ready", function(result) { backend.finishArtistSubscription(result, false) })
             setHandler("artist_subscription_error", function(result) { backend.finishArtistSubscription(result, true) })
+            setHandler("song_rating_ready", function(result) { backend.finishRatingLookup(result, false) })
+            setHandler("song_rating_error", function(result) { backend.finishRatingLookup(result, true) })
             setHandler("rating_ready", function(result) { backend.finishRating(result, false) })
             setHandler("rating_error", function(result) { backend.finishRating(result, true) })
             setHandler("mix_ready", function(result) { backend.applyMix(result) })
