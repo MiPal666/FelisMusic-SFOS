@@ -4,6 +4,7 @@ import QtMultimedia 5.6
 import io.thp.pyotherside 1.5
 import "Queue.js" as Queue
 import "PublicLinks.js" as PublicLinks
+import "Origin.js" as Origin
 
 Item {
     id: backend
@@ -13,6 +14,7 @@ Item {
     signal navigateRequested(string destination)
     signal openResultRequested(var item)
     signal sourcePlaybackStarted(int request)
+    signal sourceReturnRequested(var origin)
     property bool sourceUploaded: false
     property bool sourceViewClosed: false
     property var _sourceContext: ({})
@@ -768,6 +770,21 @@ Item {
         linkMessage = qsTr("Could not open the link.")
         linkMessageTimer.restart()
         return false
+    }
+
+    function sourceTarget(song) {
+        return Origin.target(song)
+    }
+
+    function returnToSource(target) {
+        if (!ready || !target || !Origin.route(target.context)) return false
+        sourceReturnRequested(target)
+        return true
+    }
+
+    function sourceNotice(message) {
+        linkMessage = message
+        linkMessageTimer.restart()
     }
 
     function sourceSong(song, context, index) {

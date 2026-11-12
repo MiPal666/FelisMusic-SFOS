@@ -33,7 +33,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Odebrat konkrétní výskyt z fronty | Implementováno v 35 | Hrající nebo pozastavená položka se odebere po dohrání, přechodu na jinou skladbu nebo po zastavení. |
 | Vyprázdnit frontu | Hotovo | Akce v menu Fronty. |
 | Uložit frontu/výběr jako playlist | Částečně | Uložení výběru funguje v playlistu, albu, skladbách interpreta, knihovních Skladbách, Oblíbené hudbě, Historii, hledání a od 55 také v mixech a frontě. Vybrat vše je od 57 přímo v nabídce seznamu, Michal ověřil na Jolle. |
-| Návrat na přesný původ skladby | Částečně / jinak | Od 74 uchovává zdrojovou navigaci a původní index každého výskytu i po vložení/přesunu. Generovaná doporučení nemají přesný index. UI návratu a plný desktopový graf historických snapshotů zatím chybí; spodní lišta otevírá Frontu. |
+| Návrat ke zdroji skladby | Implementováno v 81, ověřeno na Jolle | Fronta/Info, zdroj každého výskytu, zachovaná stránka nebo nové načtení parametrů. Playlisty mají setVideoId; nejednoznačné kopie se neoznačí náhodně. Obnovený mix varuje před změnou. Plný desktopový graf historických snapshotů se tím nenahrazuje. 443 testů. |
 | Doplňování mixu / seznamu po ručním vložení do fronty | Implementováno v 74, ověřeno na Jolle | Zachová čtečku/cursor všech vázaných zdrojů, zdrojové duplicity a rozehrané audio. Přesun/odebrání invaliduje čekající rádiovou dávku; nový refill je možný. 398 testů; základ původu není plný desktopový graf snapshotů. |
 
 ## Knihovna, hledání a prohlížení
@@ -129,15 +129,16 @@ zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
 4. Souhrny kolekcí: na Michalovu žádost nyní před Castem; implementováno v 79,
    433 testů, Michal potvrdil 79 na Jolle; připraveno ke commitu.
 5. Cover v Lipsticku: obal/logo v 80, 435 testů; Michal potvrdil na Jolle, připraveno ke commitu.
-6. Cast a výstupy společně s hlasitostí/mute až jako poslední funkční blok,
+6. Návrat ke zdroji: v 81, 443 testů; Michal potvrdil na Jolle, připraveno ke commitu.
+7. Cast a výstupy společně s hlasitostí/mute až jako poslední funkční blok,
    podle Michalova pokynu z 12. 11. Fyzická tlačítka Jolly pro Cast vyžadují
    vlastní integraci a ověření, nepředpokládat ji automaticky.
-7. Michal projde celou funkční aplikaci a navrhne konečné ovládání/design;
+8. Michal projde celou funkční aplikaci a navrhne konečné ovládání/design;
    rozsáhlé přeuspořádání nabídek odložit do této fáze.
 
 Návrat ke zdroji: uchovat zdroj a identitu výskytu už při úpravě fronty.
-Později navrhnout „Přejít ke zdroji“ v nabídce hrající skladby ve Frontě,
-případně také v Informacích. Spodní lišta prozatím stále otevírá Frontu.
+Od 81 „Přejít ke zdroji“ v nabídce konkrétní skladby ve Frontě
+a jako tlačítko v Informacích. Spodní lišta prozatím stále otevírá Frontu.
 U běžné skladby se pokusit obnovit konkrétní řádek zdroje; doporučení mixu
 odkazuje na zdrojový mix/interpreta, nikoli vymyšlený přesný původní řádek.
 Umístění a uživatelskou přívětivost akce doladit při závěrečném průchodu.

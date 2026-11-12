@@ -5,6 +5,7 @@ import ".."
 Page {
     id: page
     objectName: isUploads ? "felismusic-uploads" : "felismusic-" + category
+    property var originTarget: null
     property var backend
     property string category
     readonly property bool isUploads: category.indexOf("upload_") === 0
@@ -49,6 +50,20 @@ Page {
         && loaded && !busy && !errorText.length && !backend.mixBusy
         && selection.some(function(song) { return song.playable })
     allowedOrientations: Orientation.All
+
+    SourceFocus {
+        id: sourceFocus
+        backend: page.backend
+        target: page.originTarget
+        context: page.originContext()
+        listView: list
+        active: page.status === PageStatus.Active
+        items: page.selection
+        loaded: page.loaded
+        loading: page.busy
+        hasMore: page.busy
+        failed: !!page.errorText.length
+    }
 
     function originContext() {
         return {destination: isUploads ? "uploads" : category, category: category, order: sortOrder, title: pageTitle}
@@ -360,7 +375,7 @@ Page {
             enabled: !page.songList || model.playable
             opacity: enabled ? 1 : Theme.opacityLow
             readonly property bool selectedSong: page.selectingSongs && page.selectedSongIndices.indexOf(index) >= 0
-            highlighted: down || menuOpen || (page.selectingSongs ? selectedSong
+            highlighted: sourceFocus.highlightedIndex === index || down || menuOpen || (page.selectingSongs ? selectedSong
                 : page.songList && !!model.videoId && backend.currentSong.videoId === model.videoId)
             menu: page.selectingSongs ? null : page.songList ? songMenu : (page.isUploads || page.category === "profiles" || page.category === "podcasts") ? collectionMenu : null
             Component { id: songMenu; TrackActions { backend: page.backend; song: backend.sourceSong(row.songData, page.originContext(), index) } }

@@ -7,6 +7,7 @@ Page {
     DelayedAction { id: destructiveAction; owner: page }
     property var backend
     property var information: ({})
+    readonly property var sourceReturnTarget: backend.sourceTarget(information)
     readonly property bool ratingSupported: ["song", "video", "upload_song"].indexOf(information.kind || "song") >= 0
     readonly property var ratingLookup: backend.ratingLookups[information.videoId] || ({})
     readonly property string rating: backend.ratingFor(information)
@@ -62,6 +63,13 @@ Page {
                 source: information.thumbnail || ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: !!page.sourceReturnTarget
+                enabled: backend.ready
+                text: qsTr("Go to source")
+                onClicked: backend.returnToSource(page.sourceReturnTarget)
             }
             DetailItem { label: qsTr("Title"); value: information.title || qsTr("Untitled song") }
             DetailItem { label: qsTr("Artist"); value: information.subtitle || qsTr("Unknown") }

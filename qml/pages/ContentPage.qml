@@ -6,6 +6,7 @@ import "../SearchOptions.js" as SearchOptions
 Page {
     id: page
     DelayedAction { id: destructiveAction; owner: page }
+    property var originTarget: null
     property var backend
     property string kind
     property string browseId
@@ -75,6 +76,26 @@ Page {
     readonly property bool releases: section === "albums" || section === "singles"
     readonly property var sectionKeys: kind === "profile" ? ["videos", "playlists"] : browseId.indexOf("MPLAUC") === 0 ? ["library", "songs", "albums", "singles"] : ["songs", "albums", "singles"]
     allowedOrientations: Orientation.All
+
+    SourceFocus {
+        id: sourceFocus
+        backend: page.backend
+        target: page.originTarget
+        context: page.originContext()
+        listView: list
+        active: page.status === PageStatus.Active
+        items: page.selection
+        loaded: page.loaded
+        loading: page.busy
+        hasMore: page.hasMore
+        failed: !!page.errorText.length
+        manual: page.manualMore
+        onRequestMore: {
+            page.clearSongSelection()
+            page.busy = true
+            backend.loadMoreContent(page.request)
+        }
+    }
 
     function originContext() {
         return {destination: "content", kind: kind, browseId: browseId, section: section, order: sortOrder, title: displayTitle}
@@ -498,7 +519,7 @@ Page {
             enabled: !isSong || model.playable
             opacity: enabled ? 1 : Theme.opacityLow
             readonly property bool selectedSong: page.selectingSongs && page.selectedSongIndices.indexOf(index) >= 0
-            highlighted: down || menuOpen || (page.selectingSongs ? selectedSong
+            highlighted: sourceFocus.highlightedIndex === index || down || menuOpen || (page.selectingSongs ? selectedSong
                 : isSong && model.videoId.length > 0 && backend.currentSong.videoId === model.videoId)
             menu: page.selectingSongs ? null : isSong ? trackMenu : collectionMenu
             Component { id: trackMenu; TrackActions { backend: page.backend; song: backend.sourceSong(row.songData, page.originContext(), index) } }

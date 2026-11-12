@@ -470,3 +470,23 @@ interpret do jednoho, Play/Pause a Stop zachovány.
 test_cover_artwork.py ověřuje Qt Image stavy a produkční vazby nad hostovými
 Item/Text obálkami, nikoli celý Lipstick. Všech 435 testů prošlo; Michal
 následně potvrdil sestavení 80 jako funkční na Jolle.
+
+## SFOS návrat ke zdroji – blok 81
+
+Znovu přečteny _make_origin, restorePlayingSource a test_source_marker.py.
+Desktop uchovává a obnovuje sdílené historické snapshoty, SFOS 81 obnoví živý
+zdroj nebo jej znovu načte. Neprohlašovat plnou shodu grafu původu.
+
+Queue.withOrigin zachytí setVideoId/videoId před playback snapshotem; původ
+ručně vložené položky se zachová. Origin.js routuje a hledá konkrétní výskyt,
+nikoli číslo řádku jako identitu. Zmizelý setVideoId nezamění za stejný videoId.
+U jiných seznamů použije jedinečné videoId/případně metadata; shodné kopie bez
+stabilního ID oznámí jako nejednoznačné. Zpět vede z menu Fronty/Info, lišta
+stále do Fronty. OriginReuse zachová request/cursor existujícího playlistu;
+nově dotazovaný dynamický mix varuje před jiným složením.
+
+SourceFocus je pasivní pro přehrávání, čeká na dávky, posouvá/zvýrazňuje řádek
+a hlídá kontext. Profilové ruční pokračování má limit pěti automatických dávek;
+potom lze pokračovat ručně. Generovaná doporučení nespouštějí neomezené hledání.
+Ověření: test_origin_return.py (produkční JS i skutečný SourceFocus v Qt 5),
+dosavadní regrese, 443 testů. Michal potvrdil sestavení 81 jako funkční na Jolle.

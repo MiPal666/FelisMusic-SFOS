@@ -1,5 +1,51 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-81 – návrat ke zdroji skladby
+
+Michal potvrdil 80, commit `7a26c09`, a schválil realizaci návratu z Fronty
+s praktickým testem na telefonu. Přečteny desktop._make_origin /
+restorePlayingSource a test_source_marker.py. Desktop obnovuje úplné historické
+snapshoty; SFOS používá zachovaný živý seznam nebo nové načtení stejných parametrů.
+Tento rozdíl se nepovažuje za plnou shodu historického grafu původu.
+
+Fronta má v nabídce konkrétní skladby Přejít ke zdroji; Info má stejnou akci jako
+tlačítko, pokud je původ známý. Menu zachytí cíl při otevření, takže následné
+přesunutí řádku nepřesměruje akci na jiný výskyt. Akce čte originJson dané položky,
+nikoli queueSourceId celé fronty. Spodní přehrávací lišta dál otevírá Frontu.
+
+Origin.js validuje destinaci, rozlišuje playlist, detail/sekci interpreta,
+Nahrané/knihovní skladby/Oblíbené/Historii a hledání s původním dotazem,
+rozsahem a filtrem. Existující odpovídající stránka se znovu použije; jinak se
+otevře nová se stejným řazením a sekcí. Backend uloženého playlistu lze použít
+i bez původní stránky: originReuse ponechá přesný request/cursor a znovu si
+přivlastní čtečku. Pokud už data původního dynamického mixu nemáme, provede se
+běžné načtení a zobrazí upozornění, že nový mix se může lišit.
+
+Queue.withOrigin nyní ukládá videoId a přesný setVideoId výskytu playlistu
+před zjednodušením playback snapshotu. Přenos jedné skladby z playlistové
+nabídky zachovává tyto vstupní role stejně jako hromadný výběr. Starý index se
+nepoužívá jako náhrada identity. Chybějící konkrétní playlistový výskyt se
+nezamění za jinou kopii stejného videa. Jinde se dohledává podle videoId;
+více shod lze rozlišit dostupnými metadaty, jinak zůstanou bez falešného označení.
+
+SourceFocus reaguje na načítání, vyčká na odpovídající model a přesune jej
+k nalezenému řádku s krátkým zvýrazněním. Nevolá play/startQueue/stop ani nic
+nemění v poslechu. Již načtený prefix lze použít i při chybě další dávky.
+Nenalezený/nejednoznačný výskyt oznámí zprávou. Generovaná doporučení nevyvolávají
+nekonečné stahování při hledání. Ručně stránkovaný profil může automaticky
+pokračovat nejvýše pěti dávkami; poté nabídne pokračovat stávajícím Načíst další.
+Po chybě načtení zůstane cíl připravený pro nové načtení. Ruční změna zdrojové
+sekce/řazení se neplete s čekajícím návratem díky porovnání kontextu.
+
+Ověření: 443 testů. Node spouští produkční původ/navigaci/handlery a ověřuje
+identitu duplicit, chybějící výskyt, záměnu pořadí, původ ručně přidané položky,
+parametry hledání, odmítnutí neznámého kontextu, zachování queue/current/pozice
+i přesného requestu zachovaného playlistu. Skutečný Qt 5 spouští SourceFocus:
+postupné dávky, zvýraznění, metadata shod, chybu/retry, odlišný kontext,
+generovaný zdroj a limit ručního načítání. Syntaxe všech 34 QML, git diff --check
+a český katalog (428 dokončených překladů) v pořádku. Michal potvrdil 81
+jako funkční na Jolle; připraveno ke commitu. Cast/hlasitost zůstávají na konec.
+
 ## Sestavení 0.1.0-80 – obal skladby v Lipstick coveru
 
 Michal potvrdil 79, commit `97ebe78`. Na jeho žádost cover používá obal vybrané

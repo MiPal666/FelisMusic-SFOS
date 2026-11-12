@@ -6,7 +6,13 @@ ContextMenu {
     property var backend
     property var song
     property string publicLink: ""
-    onActiveChanged: { if (active) publicLink = backend.publicLink(actions.song) }
+    property var sourceReturnTarget: null
+    onActiveChanged: {
+        if (active) {
+            publicLink = backend.publicLink(actions.song)
+            sourceReturnTarget = backend.sourceTarget(actions.song)
+        }
+    }
     property int sourceIndex: -1
     property bool fromQueue: false
     property bool canRemoveFromPlaylist: false
@@ -166,6 +172,23 @@ ContextMenu {
                 })
             }
         }
+    }
+    Item {
+        width: parent.width
+        visible: actions.fromQueue && !!actions.sourceReturnTarget
+        height: visible ? Theme.paddingLarge : 0
+    }
+    MenuItem {
+        text: qsTr("Go to source")
+        visible: actions.fromQueue && !!actions.sourceReturnTarget
+        height: visible ? implicitHeight : 0
+        enabled: backend.ready
+        onClicked: backend.returnToSource(actions.sourceReturnTarget)
+    }
+    Item {
+        width: parent.width
+        visible: actions.fromQueue && !!actions.sourceReturnTarget
+        height: visible ? Theme.paddingLarge : 0
     }
     MenuItem {
         text: qsTr("Information")

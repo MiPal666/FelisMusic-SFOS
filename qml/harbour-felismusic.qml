@@ -3,6 +3,7 @@ import Sailfish.Silica 1.0
 import "pages"
 import "cover"
 import "Navigation.js" as Navigation
+import "Origin.js" as Origin
 
 ApplicationWindow {
     id: app
@@ -74,6 +75,41 @@ ApplicationWindow {
         return true
     }
 
+    function restoreSource(target) {
+        var route = target ? Origin.route(target.context) : null
+        if (!bridge.ready || !route) return false
+        var key = Origin.key(target.context)
+        var existing = pageStack.find(function(candidate) {
+            return typeof candidate.originContext === "function" && Origin.key(candidate.originContext()) === key
+        })
+        if (existing) {
+            if (route.page === "PlaylistPage.qml" && target.context.generated && /^(VL)?RD/.test(target.context.playlistId) && existing.request !== bridge._playlistRequest)
+                target.reloadedMix = true
+            if (route.page === "SearchPage.qml") {
+                existing.queryText = target.context.query
+                existing.searchFilter = target.context.filter
+                existing.searchScope = target.context.scope
+            }
+            existing.originTarget = target
+            existing.clearSongSelection()
+            if (existing !== pageStack.currentPage) pageStack.pop(existing)
+            return true
+        }
+        var properties = route.properties
+        properties.backend = bridge
+        properties.originTarget = target
+        if (route.page === "PlaylistPage.qml") {
+            properties.originReuse = bridge.playlistLoaded && bridge._playlistLibraryId === properties.playlistId.replace(/^VL/, "")
+            target.reloadedMix = target.context.generated && /^(VL)?RD/.test(properties.playlistId) && !properties.originReuse
+        }
+        if (route.page === "SearchPage.qml") {
+            properties.reloadOriginSearch = !bridge.hasSearched || bridge.searchBusy || key !== Origin.key({destination: "search",
+                query: bridge.searchResultQuery, filter: bridge.searchResultType, scope: bridge.searchResultScope})
+        }
+        pageStack.push(Qt.resolvedUrl("pages/" + route.page), properties)
+        return true
+    }
+
     function openResult(item) {
         if (!item || !bridge.ready)
             return false
@@ -98,5 +134,6 @@ ApplicationWindow {
         target: bridge
         onNavigateRequested: app.navigate(destination)
         onOpenResultRequested: app.openResult(item)
+        onSourceReturnRequested: app.restoreSource(origin)
     }
 }

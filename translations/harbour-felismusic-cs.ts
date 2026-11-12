@@ -609,6 +609,10 @@
       <source>Open link in browser</source>
       <translation>Otevřít odkaz v prohlížeči</translation>
     </message>
+    <message>
+      <source>Go to source</source>
+      <translation>Přejít ke zdroji</translation>
+    </message>
   </context>
   <context>
     <name>TrackInfoPage</name>
@@ -743,6 +747,10 @@
     <message>
       <source>Retry rating check</source>
       <translation>Znovu zjistit hodnocení</translation>
+    </message>
+    <message>
+      <source>Go to source</source>
+      <translation>Přejít ke zdroji</translation>
     </message>
   </context>
   <context>
@@ -1603,6 +1611,33 @@
     <message>
         <source>Duration: %1</source>
         <translation>Délka: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SourceFocus</name>
+    <message>
+        <source>Could not load the source. Try loading it again.</source>
+        <translation>Zdroj se nepodařilo načíst. Zkus jej načíst znovu.</translation>
+    </message>
+    <message>
+        <source>The mix was reloaded and may differ from the original.</source>
+        <translation>Mix byl načten znovu a může se lišit od původního.</translation>
+    </message>
+    <message>
+        <source>Opened the mix source. The recommendation may not be in this list.</source>
+        <translation>Zdroj mixu je otevřený. Doporučená skladba nemusí být v tomto seznamu.</translation>
+    </message>
+    <message>
+        <source>The source contains several matching copies; an exact occurrence could not be identified.</source>
+        <translation>Zdroj obsahuje více stejných skladeb; konkrétní výskyt se nepodařilo určit.</translation>
+    </message>
+    <message>
+        <source>The song is no longer in this source.</source>
+        <translation>Skladba už v tomto zdroji není.</translation>
+    </message>
+    <message>
+        <source>The song is outside the loaded part. Load more to continue locating it.</source>
+        <translation>Skladba není v načtené části. Pro další hledání načti další položky.</translation>
     </message>
 </context>
 </TS>

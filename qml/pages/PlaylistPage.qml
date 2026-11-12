@@ -4,8 +4,10 @@ import ".."
 
 Page {
     id: page
+    property bool originReuse: false
     property int request: -1
     DelayedAction { id: destructiveAction; owner: page }
+    property var originTarget: null
     property var backend
     property string playlistId
     property string title
@@ -43,6 +45,22 @@ Page {
     allowedOrientations: Orientation.All
 
     RemorsePopup { id: removeRemorse }
+
+    SourceFocus {
+        id: sourceFocus
+        backend: page.backend
+        target: page.originTarget
+        context: page.originContext()
+        listView: list
+        items: backend.playlistSnapshot()
+        revision: backend.playlistSongs.count
+        active: page.status === PageStatus.Active && page.request === backend._playlistRequest
+            && backend._playlistLibraryId === page.playlistId.replace(/^VL/, "")
+        loaded: backend.playlistLoaded
+        loading: backend.playlistBusy
+        hasMore: backend.playlistHasMore
+        failed: !!backend.playlistError.length
+    }
 
     function originContext() {
         return {destination: "playlist", playlistId: playlistId, title: title || backend.playlistTitle, generated: !finitePlaylist}
@@ -308,14 +326,15 @@ Page {
             readonly property bool movable: page.canEdit && list.count > 1 && !!model.setVideoId
             readonly property int playlistIndex: index
             readonly property bool selectedSong: page.selectingSongs && page.selectedSongIndices.indexOf(index) >= 0
-            highlighted: down || menuOpen || (page.selectingSongs ? selectedSong : backend.queueSourceId === page.playlistId
+            highlighted: sourceFocus.highlightedIndex === index || down || menuOpen || (page.selectingSongs ? selectedSong : backend.queueSourceId === page.playlistId
                          ? backend.queueIndex === index
                          : (!!model.videoId && backend.currentSong.videoId === model.videoId))
             property var songData: ({kind: model.kind || "song", videoId: model.videoId, title: model.title,
                                      subtitle: model.subtitle, thumbnail: model.thumbnail,
                                      duration: model.duration, album: model.album,
                                      likeStatus: model.likeStatus, albumId: model.albumId,
-                                     artistLinksJson: model.artistLinksJson, playable: model.playable})
+                                     artistLinksJson: model.artistLinksJson, playable: model.playable,
+                                     playlistVideoId: model.playlistVideoId, setVideoId: model.setVideoId})
             menu: page.selectingSongs ? null : songMenu
             Component {
                 id: songMenu
@@ -452,6 +471,11 @@ Page {
                 page.expectedSongs = null
         }
     }
-    Component.onCompleted: request = backend.loadPlaylist(playlistId, title)
+    Component.onCompleted: {
+        if (originReuse && backend.playlistLoaded && backend._playlistLibraryId === playlistId.replace(/^VL/, "")) {
+            request = backend._playlistRequest
+            if (backend.sourceMatches("playlist", request)) backend.sourceViewClosed = false
+        } else request = backend.loadPlaylist(playlistId, title)
+    }
     Component.onDestruction: backend.closeBrowseView("playlist", request)
 }

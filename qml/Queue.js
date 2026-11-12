@@ -32,7 +32,9 @@ function withOrigin(songs, context, offset) {
     offset = offset || 0
     for (var i = 0; i < copy.length; ++i) {
         if (!copy[i].originJson)
-            copy[i].originJson = JSON.stringify({context: context, index: context.generated ? -1 : offset + i})
+            copy[i].originJson = JSON.stringify({context: context, index: context.generated ? -1 : offset + i,
+                videoId: String(songs[i].playlistVideoId || songs[i].videoId || ""),
+                setVideoId: String(songs[i].setVideoId || "")})
     }
     return copy
 }

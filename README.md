@@ -7,7 +7,23 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-80** adds current-song artwork to the Lipstick cover,
+Current build **0.1.0-81** adds Go to source to queue track menus and track
+Information. Each occurrence retains its own origin, including manually inserted
+songs. Matching pages are reused; otherwise the collection, section, sorting or
+search query/scope/filter is reopened. A located row is scrolled into view and
+briefly highlighted without restarting playback or replacing the queue.
+
+Playlist occurrence IDs prevent confusing identical songs after edits. Missing
+or ambiguous occurrences show a message. A retained playlist/mix reuses its exact
+reader; a reloaded dynamic mix warns that it may differ. Other sources use live
+lists, not the Desktop's full historical snapshot graph. Profile lookup is
+bounded to five automatic continuation requests; manual loading can continue.
+
+Build 81 passes 443 tests, real Qt focus/pagination checks, syntax of all 34 QML
+files and compilation of 428 finished translations. Michal confirmed build 81
+working on the Jolla. Cast and volume remain deferred until last.
+
+Build **0.1.0-80** adds current-song artwork to the Lipstick cover,
 retained during playback, pause and Stop. The bundled FelisMusic logo appears
 before a song is selected, while artwork loads, when no cover URL is returned
 and after an image error. A later valid cover replaces the fallback normally.

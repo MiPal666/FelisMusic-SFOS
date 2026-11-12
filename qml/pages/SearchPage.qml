@@ -6,10 +6,12 @@ import "../SearchOptions.js" as SearchOptions
 Page {
     id: page
     objectName: "felismusic-search"
+    property var originTarget: null
     property var backend
     property bool selectingSongs: false
     property var selectedSongIndices: []
     property int selectionSaveRequest: -1
+    property bool reloadOriginSearch: false
     property string queryText: ""
     property string searchFilter: backend.searchResultType
     property string searchScope: backend.searchResultScope
@@ -23,6 +25,21 @@ Page {
         && backend.hasSearched && !backend.errorMessage.length && !backend.mixBusy && backend.searchResults.count > 0
         && backend.searchSnapshot().some(function(item) { return item.playable })
     allowedOrientations: Orientation.All
+
+    SourceFocus {
+        id: sourceFocus
+        backend: page.backend
+        target: page.originTarget
+        context: page.originContext()
+        listView: list
+        active: page.status === PageStatus.Active
+        items: backend.searchSnapshot()
+        revision: backend.searchResults.count
+        loaded: backend.hasSearched
+        loading: backend.searchBusy
+        hasMore: false
+        failed: backend.hasSearched && !backend.searchBusy && backend.searchResults.count === 0 && !!backend.errorMessage.length
+    }
 
     function originContext() {
         return {destination: "search", query: backend.searchResultQuery, filter: backend.searchResultType, scope: backend.searchResultScope, title: qsTr("Search")}
@@ -249,7 +266,7 @@ Page {
             readonly property bool selectedSong: page.selectingSongs && page.selectedSongIndices.indexOf(index) >= 0
             enabled: !page.selectingSongs || model.playable
             opacity: enabled ? 1 : Theme.opacityLow
-            highlighted: down || menuOpen || (page.selectingSongs ? selectedSong
+            highlighted: sourceFocus.highlightedIndex === index || down || menuOpen || (page.selectingSongs ? selectedSong
                 : model.playable && backend.currentSong.videoId === model.videoId)
             menu: page.selectingSongs ? null : model.playable ? trackMenu : collectionMenu
             Component { id: trackMenu; TrackActions { backend: page.backend; song: backend.sourceSong(resultRow.item, page.originContext(), index) } }
@@ -333,4 +350,8 @@ Page {
                 page.clearSongSelection()
         }
     }
+    Component.onCompleted: {
+        if (reloadOriginSearch) backend.search(queryText, selectedSearchFilter(), searchScope)
+    }
+
 }
