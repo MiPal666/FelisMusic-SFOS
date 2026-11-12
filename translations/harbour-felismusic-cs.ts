@@ -444,6 +444,10 @@
   </context>
   <context>
     <name>SearchPage</name>
+    <message><source>Videos</source><translation>Videa</translation></message>
+    <message><source>Search videos</source><translation>Hledat videa</translation></message>
+    <message><source>Video or artist</source><translation>Video nebo interpret</translation></message>
+    <message><source>No videos found.</source><translation>Žádná videa nenalezena.</translation></message>
     <message><source>Search for: %1</source><translation>Hledat: %1</translation></message>
     <message><source>Albums</source><translation>Alba</translation></message>
     <message><source>Artists</source><translation>Interpreti</translation></message>

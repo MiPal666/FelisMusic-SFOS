@@ -9,23 +9,25 @@ Page {
     property bool selectingSongs: false
     property var selectedSongIndices: []
     property int selectionSaveRequest: -1
-    property int searchTypeIndex: Math.max(0, ["songs", "playlists", "albums", "artists"].indexOf(backend.searchResultType))
+    property int searchTypeIndex: Math.max(0, ["songs", "playlists", "albums", "artists", "videos"].indexOf(backend.searchResultType))
     readonly property real cutoutDepth: Screen.hasCutouts ? Math.max(0, Screen.topCutout.y + Screen.topCutout.height) : 0
     readonly property real safeTopInset: orientation === Orientation.Portrait ? cutoutDepth : 0
     readonly property real safeLeftInset: orientation === Orientation.Landscape ? cutoutDepth : 0
     readonly property real safeRightInset: orientation === Orientation.LandscapeInverted ? cutoutDepth : 0
     readonly property real safeBottomInset: orientation === Orientation.PortraitInverted ? cutoutDepth : 0
     readonly property bool selectionActionsReady: backend.ready && backend.canRateSongs
-        && !backend.searchBusy && backend.searchResultType === "songs" && !backend.searchShowsPlaylists && searchTypeIndex === 0
+        && !backend.searchBusy && !backend.searchShowsPlaylists
+        && ((backend.searchResultType === "songs" && searchTypeIndex === 0)
+            || (backend.searchResultType === "videos" && searchTypeIndex === 4))
         && backend.hasSearched && !backend.errorMessage.length && !backend.mixBusy && backend.songs.count > 0
     allowedOrientations: Orientation.All
 
     function searchTypeLabel() {
-        return [qsTr("Songs"), qsTr("Playlists"), qsTr("Albums"), qsTr("Artists")][searchTypeIndex] || qsTr("Songs")
+        return [qsTr("Songs"), qsTr("Playlists"), qsTr("Albums"), qsTr("Artists"), qsTr("Videos")][searchTypeIndex] || qsTr("Songs")
     }
 
     function chooseSearchType(key) {
-        var index = ["songs", "playlists", "albums", "artists"].indexOf(key)
+        var index = ["songs", "playlists", "albums", "artists", "videos"].indexOf(key)
         if (index < 0 || (key === "playlists" && !backend.canRateSongs))
             return
         clearSongSelection()
@@ -33,10 +35,11 @@ Page {
     }
 
     function selectedSearchFilter() {
-        return ["songs", "playlists", "albums", "artists"][searchTypeIndex] || "songs"
+        return ["songs", "playlists", "albums", "artists", "videos"][searchTypeIndex] || "songs"
     }
 
     function resultTitle() {
+        if (backend.searchResultType === "videos") return qsTr("Videos")
         if (backend.searchResultType === "albums") return qsTr("Albums")
         if (backend.searchResultType === "artists") return qsTr("Artists")
         return backend.searchShowsPlaylists ? qsTr("Playlists") : qsTr("Songs")
@@ -128,7 +131,8 @@ Page {
         BrowseMenu {
             backend: page.backend
             currentDestination: "search"
-            showSelectSongs: backend.searchResultType === "songs" && !backend.searchShowsPlaylists && page.searchTypeIndex === 0
+            showSelectSongs: ((backend.searchResultType === "songs" && page.searchTypeIndex === 0)
+                || (backend.searchResultType === "videos" && page.searchTypeIndex === 4)) && !backend.searchShowsPlaylists
                 && backend.canRateSongs && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
             onSelectSongsRequested: {
@@ -186,16 +190,19 @@ Page {
                     }
                     MenuItem { text: qsTr("Albums"); onClicked: page.chooseSearchType("albums") }
                     MenuItem { text: qsTr("Artists"); onClicked: page.chooseSearchType("artists") }
+                    MenuItem { text: qsTr("Videos"); onClicked: page.chooseSearchType("videos") }
                 }
             }
             TextField {
                 id: query
                 width: parent.width
                 enabled: backend.ready
-                placeholderText: page.searchTypeIndex === 2 ? qsTr("Search albums")
+                placeholderText: page.searchTypeIndex === 4 ? qsTr("Search videos")
+                    : page.searchTypeIndex === 2 ? qsTr("Search albums")
                     : page.searchTypeIndex === 3 ? qsTr("Search artists")
                     : page.searchTypeIndex === 1 ? qsTr("Search playlists") : qsTr("Search songs")
-                label: page.searchTypeIndex === 2 ? qsTr("Album name")
+                label: page.searchTypeIndex === 4 ? qsTr("Video or artist")
+                    : page.searchTypeIndex === 2 ? qsTr("Album name")
                     : page.searchTypeIndex === 3 ? qsTr("Artist name")
                     : page.searchTypeIndex === 1 ? qsTr("Playlist name") : qsTr("Song or artist")
                 EnterKey.iconSource: "image://theme/icon-m-search"
@@ -245,7 +252,8 @@ Page {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 visible: backend.hasSearched && !backend.searchBusy && list.count === 0 && backend.errorMessage.length === 0
-                text: backend.searchResultType === "albums" ? qsTr("No albums found.")
+                text: backend.searchResultType === "videos" ? qsTr("No videos found.")
+                    : backend.searchResultType === "albums" ? qsTr("No albums found.")
                     : backend.searchResultType === "artists" ? qsTr("No artists found.")
                     : backend.searchShowsPlaylists ? qsTr("No playlists found.") : qsTr("No songs found.")
                 color: Theme.secondaryColor
@@ -358,7 +366,7 @@ Page {
                 page.clearSongSelection()
         }
         onSearchResultTypeChanged: {
-            page.searchTypeIndex = Math.max(0, ["songs", "playlists", "albums", "artists"].indexOf(backend.searchResultType))
+            page.searchTypeIndex = Math.max(0, ["songs", "playlists", "albums", "artists", "videos"].indexOf(backend.searchResultType))
             page.clearSongSelection()
         }
         onPlaylistSaveChanged: {

@@ -42,6 +42,10 @@ state.search('song','songs');assert.equal(state.collectionSearchResults.rows.len
 state.finishSearch({request:state._searchRequest,songs:[{videoId:'track'}]});
 assert.equal(state.results.rows[0].videoId,'track');
 state.openCollection({});assert.equal(opened.length,2);
+state.search('clip','videos');assert.equal(calls.at(-1)[1][2],'videos');
+state.finishSearch({request:state._searchRequest,songs:[{videoId:'clip',kind:'video'}]});
+assert.equal(state.results.rows[0].videoId,'clip');assert.equal(state.searchShowsCollections,false);
+state.openCollection({});assert.equal(opened.length,2);
 state.search('playlist',true);assert.equal(calls.at(-1)[1][2],'playlists');
 state.finishSearch({request:state._searchRequest,playlists:[{playlistId:'PLgone'},{playlistId:'PLok'}]});
 assert.equal(state.playlistSearchResults.rows.length,1);
@@ -58,7 +62,7 @@ state.beginLogin();assert.equal(state.collectionSearchResults.rows.length,0);
 state.searchTypeIndex=0;state.selectingSongs=true;
 const callsBeforeChoice=calls.length;
 state.canRateSongs=true;
-for (const [index,key] of ['songs','playlists','albums','artists'].entries()) {
+for (const [index,key] of ['songs','playlists','albums','artists','videos'].entries()) {
  state.chooseSearchType(key);assert.equal(state.searchTypeIndex,index);
  assert.equal(state.selectedSearchFilter(),key);assert.equal(state.selectingSongs,false);
 }

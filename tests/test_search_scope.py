@@ -74,6 +74,14 @@ for index, shown in ((0, True), (1, False), (2, False), (3, False), (0, True)):
     assert page.property('selectionMenuShown') is shown
     assert page.property('selectionActionsReady') is shown
 backend = page.property('backend')
+backend.setProperty('searchResultType', 'videos')
+page.setProperty('searchTypeIndex', 4)
+app.processEvents()
+assert page.property('selectionMenuShown') is True
+assert page.property('selectionActionsReady') is True
+page.setProperty('searchTypeIndex', 0)
+app.processEvents()
+assert page.property('selectionActionsReady') is False
 backend.setProperty('searchResultType', 'albums')
 app.processEvents()
 assert page.property('selectionMenuShown') is False

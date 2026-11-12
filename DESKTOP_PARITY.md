@@ -55,7 +55,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Nahrané skladby/alba/interpreti | Chybí | Potřebují vlastní API větve, typy a navigaci. |
 | Hledat skladby v katalogu | Hotovo | SFOS nyní požaduje prvních 20 výsledků s filtrem songs. |
 | Hledat playlisty v katalogu | Implementováno v 32 | Samostatný filtr a otevření konečných playlistů. |
-| Hledat alba/interprety/videa/profily/podcasty/epizody | Částečně | Alba a interpreti funkčně ověřeny v 64 s otevřením detailu. Výběr typu v 65 ověřen, v 66 vrácen na nativní nabídku s bezpečnými okraji; nové rozložení 66 Michal ověřil. Videa, profily, podcasty a epizody zbývají. |
+| Hledat alba/interprety/videa/profily/podcasty/epizody | Částečně | Alba a interpreti funkčně ověřeny v 64 s otevřením detailu. Výběr typu v 65 ověřen, v 66 vrácen na nativní nabídku s bezpečnými okraji; nové rozložení 66 Michal ověřil. Videa s přehráváním zvuku a akcemi ověřena v 67. Profily, podcasty a epizody zbývají. |
 | Hledat v knihovně / nahraných | Chybí | Desktop má oddělené scopes a adaptér vybrané záložky knihovny. |
 | Obnovit, prázdný výsledek a chyba seznamu | Hotovo | Neúplně načtený seznam má zvláštní upozornění. |
 | Postupné načítání a okamžité přehrání prefixu | Hotovo | Michalem potvrzeno ve 24; zbytek se doplňuje i do rozehrané fronty. |
@@ -177,3 +177,6 @@ Samostatný výběr z 65 Michal ověřil, změnu 66 musí ověřit na telefonu.
 
 Michal ověřil nabídku 66. Při závěrečné kontrole UI sjednotit starší
 výběry na samostatných stránkách s tímto nativním vzorem, kde je vhodný.
+
+Sestavení 67 přidává hledání videí s přehráváním zvuku, jednotlivými
+akcemi a hromadným výběrem jako u skladeb. Telefonní ověření čeká.

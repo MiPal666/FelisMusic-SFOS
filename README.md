@@ -7,7 +7,13 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-66** restores an in-page native search-type menu,
+Current build **0.1.0-67** adds Videos to catalog search. Video results
+play audio and support the same track menus and batch-selection actions as
+song results. Invalid/unavailable results are filtered out. The existing
+native cutout-safe menu now contains five choices. Build 66 passed device
+validation; 67 awaits testing. Search All and further types/scopes remain planned.
+
+Build **0.1.0-66** restores an in-page native search-type menu,
 using Silica ValueButton/ContextMenu expanding below the control. Search
 viewport insets reserve the display cutout area by orientation. The query
 is retained. Targeted Qt geometry tests cover expanded/closed host sizes
@@ -540,7 +546,7 @@ fallback inside Sailjail must be checked on the phone.
 
 SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
 `FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
-`RPMS/harbour-felismusic-0.1.0-66.aarch64.rpm`.
+`RPMS/harbour-felismusic-0.1.0-67.aarch64.rpm`.
 
 ## Device check
 

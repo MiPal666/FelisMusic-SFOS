@@ -21,8 +21,8 @@ _PLAYLIST_SAVE_VERIFY_DELAYS = (0.0, 0.5, 1.5)
 _PLAYLIST_DELETE_VERIFY_DELAYS = (0.0, 0.5, 1.5)
 
 
-def normalize_songs(items):
-    return [track for track in map(library_models.song, items) if track["playable"]]
+def normalize_songs(items, kind="song"):
+    return [dict(track, kind=kind) for track in map(library_models.song, items) if track["playable"]]
 
 
 def _valid_playlist_videos(video_ids):
@@ -121,7 +121,7 @@ class Controller:
         query = str(query).strip()
         def work(token):
             try:
-                if search_filter not in ("songs", "playlists", "albums", "artists"):
+                if search_filter not in ("songs", "playlists", "albums", "artists", "videos"):
                     raise ValueError("Invalid search filter")
                 with self._api() as api:
                     items = api.search(query, filter=search_filter, limit=20)
@@ -129,7 +129,7 @@ class Controller:
                     result = {"collections": library_models.collections(items, "album" if search_filter == "albums" else "artist")}
                 else:
                     result = ({"playlists": browsing.playlist_search_results(items)} if search_filter == "playlists"
-                              else {"songs": normalize_songs(items)})
+                              else {"songs": normalize_songs(items, kind="video" if search_filter == "videos" else "song")})
                 self._emit("search", token, "search_ready", dict(result, request=request_id))
             except Exception:
                 self._emit("search", token, "search_error", {"request": request_id})

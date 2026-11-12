@@ -730,6 +730,31 @@ class ControllerTests(unittest.TestCase):
             ("album_library_error", {"request": 2, "browseId": "MPREalbum", "refresh": True}),
         ])
 
+    def test_video_search_normalizes_audio_actions_and_filters_unplayable_results(self):
+        api = Mock()
+        api.search.return_value = [
+            {'videoId':'abcdefghijk','title':'Clip','resultType':'video',
+             'artists':[{'name':'Artist','id':'UCartist'}], 'thumbnails':[{'url':'https://example.test/cover'}]},
+            {'videoId':'invalid','title':'Invalid'},
+            {'videoId':'12345678901','title':'Unavailable','isAvailable':False}]
+        @contextmanager
+        def client():
+            yield api
+        self.controller._api = client
+        self.controller.search(' clip ', 42, 'videos')
+        self.join()
+        api.search.assert_called_once_with('clip', filter='videos', limit=20)
+        event, result = self.messages[-1]
+        self.assertEqual(event, 'search_ready')
+        self.assertEqual(result['request'], 42)
+        self.assertEqual(len(result['songs']), 1)
+        item = result['songs'][0]
+        self.assertEqual(item['videoId'], 'abcdefghijk')
+        self.assertEqual(item['kind'], 'video')
+        self.assertTrue(item['playable'])
+        self.assertEqual(item['thumbnail'], 'https://example.test/cover')
+        self.assertIn('UCartist', item['artistLinksJson'])
+
     def test_album_artist_search_filters_ids_and_returns_openable_collections(self):
         from felismusic import library
         for request, kind in enumerate(('albums', 'artists'), 30):

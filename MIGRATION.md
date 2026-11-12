@@ -1,5 +1,23 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-67 – katalogové hledání videí
+
+Nabídka hledání přidává pátý typ Videa. API používá filtr videos stejně
+jako desktop a limit 20. Výsledky jsou přehratelné audio položky s typem
+video, obalem a odkazy na interprety. Neplatné ID a nedostupné položky
+se vyřadí. Přehrává se zvuk videa, nepřidává se obrazový přehrávač.
+
+Výsledky mají stejné TrackActions jako skladby v hledání, včetně Informací,
+přidání do playlistu, fronty a mixu. Lze je jednotlivě označovat i Vybrat vše.
+Výběr je dostupný jen pro odpovídající dokončený typ výsledků; změna
+filtru či nové hledání jej ruší. Alba a interpreti nadále otevírají detail.
+
+Michal ověřil nabídku 66. Vzor ValueButton/ContextMenu se zvětšujícím
+hostitelem a bezpečným viewportem je zapsán v AGENTS.md. Ostatní výběrové
+stránky sjednotíme při závěrečné kontrole. Stav 66 pro commit je uchován
+v dist/verified-search-menu-66.patch. Michal potvrdil sestavení 67 jako funkční na Jolle.
+Hledat vše a další typy/scopes zůstávají součástí následujících bloků.
+
 ## Sestavení 0.1.0-66 – nativní rozbalení typu hledání mimo výřez
 
 Michal ověřil 65, ale požádal o nativní nabídku bez přechodu na jinou stránku.

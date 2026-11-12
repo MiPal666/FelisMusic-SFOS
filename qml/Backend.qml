@@ -646,7 +646,7 @@ Item {
         // Keep legacy boolean callers compatible while using explicit types in the UI.
         var type = typeof filter === "string" ? filter : filter ? "playlists" : "songs"
         if (!ready || query.trim().length === 0 || (type === "playlists" && !canRateSongs)
-                || ["songs", "playlists", "albums", "artists"].indexOf(type) < 0)
+                || ["songs", "playlists", "albums", "artists", "videos"].indexOf(type) < 0)
             return
         if (searchResultType !== type) {
             results.clear()
