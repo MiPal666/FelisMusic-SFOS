@@ -1,5 +1,78 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-64 – hledání alb a interpretů
+
+Pokračuje původní plán po ověřených blocích 62 a 63. Hledání má nyní
+čtyři typy: Skladby, Playlisty, Alba a Interpreti. Nové typy používají
+katalogové API filtry albums/artists, limit 20, stejný význam jako desktopové
+search(mode, scope=catalog). Řádky se normalizují do existujících typů
+album/artist a validují se jejich browse ID. Klepnutí otevře ContentPage.
+
+Kolekce mají samostatný model a nezobrazují výběr skladeb ani TrackActions.
+Výsledky mají vlastní označení typu, dotaz a zvolený filtr nejsou zaměněny
+za typ právě zobrazených výsledků. Nový požadavek invaliduje starý; pozdní
+výsledek nesmí přepsat aktuální typ. Přihlášení/odhlášení čistí i nový model.
+
+Skladby a Playlisty zachovávají dosavadní chování. Hledání videí, profilů,
+podcastů/epizod a rozsahy knihovna/Nahrané jsou další bloky, nejsou tímto
+sestavením označeny jako hotové. Sestavení 64 čeká na ověření na Jolle.
+
+## Sestavení 0.1.0-63 – řazení sekcí interpreta a návrat k původnímu plánu
+
+Pokračujeme plným dohodnutým plánem DESKTOP_PARITY.md. Zúžení rozsahu RC
+nebylo s Michalem domluveno a bylo odstraněno. Rozpracovaný stav MPRIS 62
+je uchován v dist/checkpoint-mpris-62.patch a je také součástí 63.
+Michal výslovně potvrdil funkčnost obou bloků 62 i 63 na Jolle.
+
+Skladby interpreta (veřejné i knihovní) mají Výchozí YTM, A–Z a Z–A.
+Alba a singly navíc Nejnovější a Nejstarší. Pořadí odpovídá desktopovým
+setArtistOrder/_artist_sorted_items: Unicode casefold názvu a podtitulu,
+stabilní shody, při řazení rokem neznámé datum vždy na konci. Volby
+se pamatují podle sekce, knihovní/veřejné skladby sdílejí volbu skladeb.
+
+Řazení je místní po dokončení načítání. Duplicity skladeb zůstávají
+samostatnými výskyty, původní pořadí se obnoví bez dalšího čtení. Přepnutí
+sekce nadále používá stávající SFOS načítání, volba řazení se zachová.
+Změna ruší výběr skladeb a vrací seznam na začátek; frontu nepřerovnává.
+
+Na Jolle ověřit skladby včetně knihovní sekce a alba/singly, návrat na
+Výchozí YTM a zachování volby mezi sekcemi; roky bez hodnoty mají být
+poslední. Michal potvrdil řazení sestavení 63 na Jolle.
+
+## Sestavení 0.1.0-62 – systémové ovládání MPRIS
+
+Navazuje na Michalem ověřené sestavení 61. Používá nativní Amber.Mpris
+1.0 ze SFOS SDK a přidává RPM závislost amber-qml-plugin-mpris.
+Existující oprávnění Audio pokrývá systémové ovládání médií; další
+oprávnění pro práci s Bluetooth hardwarem se nepřidává.
+
+SystemPlayer je navázán na jediný Backend. Publikuje název, interpreta,
+album, obal, délku a stav, obsluhuje Play/Pause/PlayPause/Stop/Next/Previous
+a Seek/SetPosition. Play a Pause jsou idempotentní. Pause při přípravě
+nebo čekání zastaví požadavek, aby se hudba sama později nerozběhla.
+Jednotlivé výskyty dostávají různé D-Bus object paths, zastaralý SetPosition
+se ignoruje. Amber používá milisekundy a převod MPRIS jednotek zajišťuje
+modul. Lokální seek oznamuje stejný signál jako systémový.
+
+Tento blok nepřidává dálkové ovládání hlasitosti, shuffle/repeat, Raise
+ani Quit. Vylepšení coveru zůstává samostatným úkolem. Lokální test používá
+skutečný QQmlEngine s náhradou Amber transportu; není to test skutečné
+D-Bus komunikace, Sailjailu, zamčené obrazovky ani sluchátek.
+
+Test na JP2026: spustit skladbu, zamknout displej, ověřit název/interpreta,
+obal a Play/Pause/Next/Previous; změnit skladbu v aplikaci a ověřit aktualizaci.
+Ověřit pauzu a pokračování při minimalizaci i tlačítky Bluetooth sluchátek.
+Stop a prázdná fronta nesmějí zobrazovat aktivní přehrávání. Při čekání na
+skladbu zkusit Pause a ověřit, že se později samovolně nespustí. Běh ověřit
+z běžného spouštěče se Sailjailem, nikoli jen mimo sandbox.
+
+Referenční zdroje: desktop/felismusic_gui/mpris.py a tests/test_mpris.py;
+SDK Amber/Mpris/plugins.qmltypes;
+https://sailfishos.org/develop/docs/amber-qml-plugin-mpris/qml-amber-mpris-mprisplayer.html/
+https://sailfishos.org/develop/docs/amber-qml-plugin-mpris/qml-amber-mpris-mprismetadata.html/
+https://github.com/sailfishos/sailjail-permissions/blob/master/README.md
+Michal potvrdil funkčnost MPRIS ze sestavení 62 při ověřování 63 na Jolle.
+
 ## Sestavení 0.1.0-61 – místní řazení Oblíbené hudby
 
 Oblíbená hudba podporuje Výchozí YTM, A–Z a Z–A. Stejně jako desktopové

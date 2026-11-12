@@ -5,6 +5,7 @@ import "Queue.js" as Queue
 
 Item {
     id: backend
+    signal playbackSeeked(int milliseconds)
     signal loginSucceeded()
     signal loginFailed()
     signal navigateRequested(string destination)
@@ -117,6 +118,10 @@ Item {
     property alias songs: results
     property alias searchPlaylists: playlistSearchResults
     property bool searchShowsPlaylists: false
+    property string searchResultType: "songs"
+    readonly property bool searchShowsCollections: searchResultType === "albums" || searchResultType === "artists"
+    property alias searchCollections: collectionSearchResults
+    readonly property bool paused: audio.playbackState === Audio.PausedState
     readonly property bool playing: audio.playbackState === Audio.PlayingState
     readonly property bool hasSource: audio.source.toString().length > 0
     readonly property int position: audio.position
@@ -128,6 +133,7 @@ Item {
 
     ListModel { id: results }
     ListModel { id: playlistSearchResults }
+    ListModel { id: collectionSearchResults }
     ListModel { id: libraryResults }
     ListModel { id: playlistResults }
     ListModel { id: queueResults }
@@ -636,19 +642,37 @@ Item {
         _uri = ""
     }
 
-    function search(query, playlists) {
-        if (!ready || query.trim().length === 0 || (playlists && !canRateSongs))
+    function search(query, filter) {
+        // Keep legacy boolean callers compatible while using explicit types in the UI.
+        var type = typeof filter === "string" ? filter : filter ? "playlists" : "songs"
+        if (!ready || query.trim().length === 0 || (type === "playlists" && !canRateSongs)
+                || ["songs", "playlists", "albums", "artists"].indexOf(type) < 0)
             return
-        if (searchShowsPlaylists !== !!playlists) {
+        if (searchResultType !== type) {
             results.clear()
             playlistSearchResults.clear()
-            searchShowsPlaylists = !!playlists
+            collectionSearchResults.clear()
         }
+        searchResultType = type
+        searchShowsPlaylists = type === "playlists"
         errorMessage = ""
         searchBusy = true
         hasSearched = true
         _searchRequest += 1
-        py.call("felismusic.controller.search", [query, _searchRequest, playlists ? "playlists" : "songs"])
+        py.call("felismusic.controller.search", [query, _searchRequest, type])
+    }
+
+    function finishSearch(result) {
+        if (result.request !== _searchRequest)
+            return
+        var model = searchShowsCollections ? collectionSearchResults : searchShowsPlaylists ? playlistSearchResults : results
+        var items = searchShowsCollections ? result.collections : searchShowsPlaylists ? result.playlists : result.songs
+        model.clear()
+        for (var i = 0; i < items.length; ++i) {
+            if (!searchShowsPlaylists || !isPlaylistDeleted(items[i].playlistId))
+                model.append(items[i])
+        }
+        searchBusy = false
     }
 
     function playSong(song) {
@@ -1082,6 +1106,21 @@ Item {
             removeQueueOccurrence(queueIndex)
     }
 
+    // MPRIS Play and Pause are separate, idempotent commands.
+    function remotePlay() {
+        if (ready && !mixBusy && !preparing && !waitingForRadio && !waitingForSource && !playing)
+            togglePlayback()
+    }
+
+    function remotePause() {
+        if (!ready)
+            return
+        if (preparing || waitingForRadio || waitingForSource)
+            stop()
+        else if (playing)
+            audio.pause()
+    }
+
     function togglePlayback() {
         if (waitingForRadio || waitingForSource) {
             stop()
@@ -1098,8 +1137,11 @@ Item {
     }
 
     function seek(milliseconds) {
-        if (audio.seekable)
-            audio.seek(Math.round(milliseconds))
+        if (audio.seekable) {
+            var target = Math.round(milliseconds)
+            audio.seek(target)
+            playbackSeeked(target)
+        }
     }
 
     function ratingFor(song) {
@@ -1260,6 +1302,7 @@ Item {
         hasSearched = false
         results.clear()
         playlistSearchResults.clear()
+        collectionSearchResults.clear()
         currentSong = ({})
         accountBusy = true
         resetSongAccountState()
@@ -1290,6 +1333,7 @@ Item {
         hasSearched = false
         results.clear()
         playlistSearchResults.clear()
+        collectionSearchResults.clear()
         accountBusy = true
         resetSongAccountState()
         errorMessage = ""
@@ -1651,18 +1695,7 @@ Item {
                         : qsTr("Could not load this playlist. Check the connection and sign-in.")
                 }
             })
-            setHandler("search_ready", function(result) {
-                if (result.request !== backend._searchRequest)
-                    return
-                var model = backend.searchShowsPlaylists ? playlistSearchResults : results
-                var items = backend.searchShowsPlaylists ? result.playlists : result.songs
-                model.clear()
-                for (var i = 0; i < items.length; ++i) {
-                    if (!backend.searchShowsPlaylists || !backend.isPlaylistDeleted(items[i].playlistId))
-                        model.append(items[i])
-                }
-                backend.searchBusy = false
-            })
+            setHandler("search_ready", function(result) { backend.finishSearch(result) })
             setHandler("song_library_ready", function(result) { backend.finishSongLibrary(result, false) })
             setHandler("song_library_error", function(result) { backend.finishSongLibrary(result, true) })
             setHandler("album_library_ready", function(result) { backend.finishAlbumLibrary(result, false) })

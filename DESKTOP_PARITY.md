@@ -1,16 +1,16 @@
 # Funkční srovnání SFOS a desktopu
 
-Stav 2026-11-11: SFOS **0.1.0-55**, desktopový checkout **1.0.1**.
-Porovnáno s aktuálním kódem obou aplikací, nikoli pouze s historickým TODO.
+Stav 2026-11-12: SFOS **0.1.0-63 ověřeno na Jolle**, desktopový checkout
+**1.0.1**. Michal potvrdil funkčnost řazení 63 i MPRIS z 62.
+Při implementaci 63 prošlo 307 automatických testů.
 Technická mapa desktopových funkcí a testů je v
 [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
 
-Aktuální kontrola proběhla po Michalově ověření 55 na Jolle a commitu
-`7a1770d`. Ruční výběr a akce jsou ověřené i v mixech a frontě.
-Při implementaci 55 prošlo 290 automatických testů. Tento nový průchod
-porovnává zdroje a související testy obou aplikací, testy se při něm
-znovu nespouštěly. Krajní síťové scénáře nebyly všechny samostatně
-vynuceny na telefonu; například chybu dočítání se Michalovi nedařilo vyvolat.
+Dohodnutý plán zahrnuje zbývající desktopové funkce uvedené níže, přizpůsobené
+SFOS. Označení RC samo o sobě tento rozsah nezužuje. Hledání a jeho rozsahy,
+mixy, přímé náhodné spuštění, Nahrané, Profily, Podcasty, sdílení a výstupy
+zůstávají součástí plánu. K jeho dokončení patří také systémové ovládání,
+cover a ověření čisté instalace, restartů, sítě a záložního resolveru.
 
 **Hotovo** = SFOS má použitelnou odpovídající funkci. Neznamená shodnou vnitřní
 implementaci nebo celý soubor souvisejících desktopových akcí.
@@ -47,7 +47,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Obnovování oblíbených při každém vstupu | Částečně / jinak | Desktop je obnovuje při vstupu; SFOS opětovně používá stránku a nabízí ruční Obnovit. |
 | Knihovní alba a detail alba | Hotovo | Skladby, obaly, návazná navigace a přehrání. |
 | Knihovní interpreti, skladby/alba/singly | Hotovo | Rozlišení přesného knihovního MPLAUC zdroje a veřejného katalogu. |
-| Řazení knihovny / oblíbených / interpreta | Chybí | SFOS nyní zachovává pořadí načtené z API, nemá desktopové volby řazení. |
+| Řazení knihovny / oblíbených / interpreta | Částečně | Knihovní Skladby/Alba/Interpreti ověřeny v 59, seznam playlistů v 60, Oblíbená hudba v 61. Řazení sekcí detailu interpreta ověřeno v 63. |
 | Historie poslechu | Implementováno v 25 | Osobní seznam, přehrání, TrackActions, Obnovit; Michal potvrdil ve 25. |
 | Mixy pro vás | Implementováno v 25 | Domovská stránka a ID filtr jako Desktop loadMixes; obaly, obsah a přehrání, Michal potvrdil ve 25. |
 | Profily uživatelů a jejich obsah | Chybí | Odlišné od interpretů i podcastových kanálů. |
@@ -55,7 +55,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Nahrané skladby/alba/interpreti | Chybí | Potřebují vlastní API větve, typy a navigaci. |
 | Hledat skladby v katalogu | Hotovo | SFOS nyní požaduje prvních 20 výsledků s filtrem songs. |
 | Hledat playlisty v katalogu | Implementováno v 32 | Samostatný filtr a otevření konečných playlistů. |
-| Hledat alba/interprety/videa/profily/podcasty/epizody | Chybí | Desktop umí typové filtry a otevření různých výsledků. |
+| Hledat alba/interprety/videa/profily/podcasty/epizody | Částečně | Alba a interpreti implementovány v 64 s otevřením detailu, čekají na Jollu. Videa, profily, podcasty a epizody zbývají. |
 | Hledat v knihovně / nahraných | Chybí | Desktop má oddělené scopes a adaptér vybrané záložky knihovny. |
 | Obnovit, prázdný výsledek a chyba seznamu | Hotovo | Neúplně načtený seznam má zvláštní upozornění. |
 | Postupné načítání a okamžité přehrání prefixu | Hotovo | Michalem potvrzeno ve 24; zbytek se doplňuje i do rozehrané fronty. |
@@ -105,7 +105,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Přihlášení, ověření účtu, zachování přihlášení a odhlášení | Hotovo jinou platformní cestou | SFOS má vlastní WebView a SessionStore. Způsob zobrazení přihlašovací stránky zůstává odložený. |
 | Nativní mobilní navigace a kompaktní přehrávač | Hotovo | Přejít na…, Účet, verze včetně RPM release, page stack, spodní přehrávač. |
 | Ovládání z minimalizované aplikace | Hotovo v rozsahu SFOS coveru | Cover nabízí Play/Pause a Stop; nejde o plné systémové MPRIS. |
-| Systémové MPRIS / ovládání z Bluetooth | Chybí vlastní integrace | Přímé chování headsetových tlačítek nelze odvodit z funkčního audia nebo coveru. |
+| Systémové MPRIS / ovládání z Bluetooth | Ověřeno v 63 | Amber.Mpris předává metadata a ovládání přehrávání, další/předchozí a seek. Michal potvrdil funkčnost bloku 62 na Jolle. |
 | Chromecast a skupiny, přepínání výstupů | Chybí | Desktop má samostatnou discovery, ovladače a ochrany ztráty spojení. |
 | Hlasitost/mute z aplikace | Chybí | SFOS dosud spoléhá na systémovou hlasitost; není to desktopový ovladač hlasitosti výstupu. |
 | Čeština a anglický fallback podle prostředí | Hotovo v rozsahu SFOS UI | SFOS má český katalog, angličtina je zdrojový text; desktop má vlastní širší překladové katalogy. |
@@ -118,7 +118,7 @@ zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
 ## Doporučené pořadí dalších bloků
 
 1. Rozcestník 58 Michal ověřil. Řazení knihovních Skladeb, Alb a Interpretů v 59 také ověřeno.
-2. Řazení knihovny, Oblíbené hudby a sekcí interpreta.
+2. Řazení sekcí interpreta v 63, knihovny i Oblíbených je ověřené.
 3. Rozšířit hledání především o alba a interprety, následně ostatní typy
    a hledání v knihovně.
 4. Mix interpreta, mix Oblíbené hudby a přímé náhodné spuštění interpreta,
@@ -157,3 +157,13 @@ položky se řadí po každé dávce. Michal ověřil sestavení 60 na Jolle.
 Sestavení 61 doplňuje lokální řazení kompletní Oblíbené hudby podle
 desktopového sortLiked (Výchozí YTM, A–Z, Z–A), bez nového stahování
 při změně pořadí. Zachovává výskyty a původní pořadí. Michal ověřil na Jolle.
+
+Sestavení 63 dokončuje řazení sekcí interpreta: výchozí YTM, A–Z, Z–A,
+u alb a singlů i nejnovější/nejstarší s neznámým rokem vždy na konci.
+Volby se pamatují zvlášť pro skladby a jednotlivé druhy vydání; veřejné
+a knihovní skladby sdílejí volbu stejně jako desktop. Řazení je dostupné
+po úplném načtení a je místní. Michal ověřil řazení 63 i MPRIS z 62 na Jolle.
+
+Sestavení 64 přidává katalogové hledání alb a interpretů, samostatný
+model kolekcí a přímé otevření detailu. Telefonní ověření čeká. Další
+typy hledání a scopes zůstávají v původním plánu.

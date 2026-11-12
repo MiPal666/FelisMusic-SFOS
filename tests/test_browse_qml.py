@@ -122,7 +122,7 @@ assert.equal(state.selectionReady,false);
         getter = 'Object.defineProperty(this, "selectionActionsReady", {get: function() {return (' + expression + ');}});'
         self.check_js('''
 state.backend=state;
-state.searchTypeIndex=0; state.searchShowsPlaylists=false;
+state.searchTypeIndex=0; state.searchResultType="songs"; state.searchShowsPlaylists=false;
 state.searchBusy=false; state.hasSearched=true; state.errorMessage='';
 state.songs={count:3};
 assert.equal(state.selectionActionsReady,true);
@@ -292,6 +292,31 @@ state.changeSort('');assert.deepEqual(rows.map(x=>x.title),['Z','A','M']);
 assert.equal(calls.length,0);
 state.errorText='incomplete';state.changeSort('a_to_z');assert.equal(state.sortOrder,'');
 state.errorText='';state.busy=true;state.changeSort('a_to_z');assert.equal(state.sortOrder,'');
+""", functions)
+
+    def test_artist_sort_is_local_per_section_and_restores_source_order(self):
+        functions = [qml_function(name, 'qml/pages/ContentPage.qml') for name in
+                     ('changeSort', 'applySort', 'clearSongSelection')]
+        self.check_js("""
+state.sortReady=true;state.sortSection='songs';state.sectionOrders={};
+Object.defineProperty(state,'sortOrder',{get(){return state.sectionOrders[state.sortSection] || 'default'}});
+state.sortOptions=[{key:'default'},{key:'a_to_z'},{key:'z_to_a'}];
+state.defaultRows=[{videoId:'same',title:'Z'},{videoId:'same',title:'A'}];
+state.sortOrders={a_to_z:[1,0],z_to_a:[0,1]};
+state.rows={clear(){rows.length=0},append(x){rows.push(x)}};
+state.list={positionViewAtBeginning(){}};
+state.selectingSongs=true;state.selectedSongIndices=[1];
+state.changeSort('a_to_z');assert.deepEqual(rows.map(x=>x.title),['A','Z']);
+assert.equal(state.selectingSongs,false);
+state.changeSort('newest');assert.equal(state.sortOrder,'a_to_z');
+state.sortSection='albums';state.sortOptions.push({key:'newest'},{key:'oldest'});
+state.sortOrders.newest=[1,0];state.sortOrders.oldest=[0,1];
+assert.equal(state.sortOrder,'default');state.changeSort('newest');
+assert.equal(state.sectionOrders.songs,'a_to_z');assert.equal(state.sectionOrders.albums,'newest');
+state.sortSection='songs';assert.equal(state.sortOrder,'a_to_z');
+state.changeSort('default');assert.deepEqual(rows.map(x=>x.title),['Z','A']);
+state.sortReady=false;state.changeSort('z_to_a');assert.equal(state.sortOrder,'default');
+assert.equal(calls.length,0);
 """, functions)
 
     def check_song_selection(self, page):

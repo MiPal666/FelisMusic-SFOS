@@ -291,7 +291,33 @@ def catalog_pages(api, category, cancelled, order=None):
             yield {'items': fresh, 'more': more}
 
 
+def artist_sort_orders(items, releases=False):
+    """Stable Desktop artist ordering, returned as occurrence indices."""
+    indices = list(range(len(items)))
+    key = lambda i: (str(items[i].get('title') or '').casefold(),
+                     str(items[i].get('subtitle') or '').casefold())
+    orders = {'a_to_z': sorted(indices, key=key),
+              'z_to_a': sorted(indices, key=key, reverse=True)}
+    if releases:
+        dated = [i for i in indices if str(items[i].get('year') or '').isdigit()]
+        dated_set = set(dated)
+        undated = [i for i in indices if i not in dated_set]
+        for name, reverse in [('newest', True), ('oldest', False)]:
+            orders[name] = sorted(dated, key=lambda i: int(items[i]['year']), reverse=reverse) + undated
+    return orders
+
+
 def content_pages(api, kind, browse_id, section, cancelled):
+    accumulated = []
+    for page in _content_pages(api, kind, browse_id, section, cancelled):
+        if kind == 'artist':
+            accumulated.extend(page['items'])
+            if not page.get('more'):
+                page = dict(page, sortOrders=artist_sort_orders(accumulated, section in ('albums', 'singles')))
+        yield page
+
+
+def _content_pages(api, kind, browse_id, section, cancelled):
     if kind != 'artist' or section not in ('library', 'songs'):
         yield dict(content(api, kind, browse_id, section, cancelled), more=False)
         return

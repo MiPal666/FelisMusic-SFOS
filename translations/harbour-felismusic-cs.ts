@@ -444,6 +444,14 @@
   </context>
   <context>
     <name>SearchPage</name>
+    <message><source>Albums</source><translation>Alba</translation></message>
+    <message><source>Artists</source><translation>Interpreti</translation></message>
+    <message><source>Search albums</source><translation>Hledat alba</translation></message>
+    <message><source>Search artists</source><translation>Hledat interprety</translation></message>
+    <message><source>Album name</source><translation>Název alba</translation></message>
+    <message><source>Artist name</source><translation>Jméno interpreta</translation></message>
+    <message><source>No albums found.</source><translation>Žádná alba nenalezena.</translation></message>
+    <message><source>No artists found.</source><translation>Žádní interpreti nenalezeni.</translation></message>
     <message>
       <source>Selected songs: %1</source>
       <translation>Vybrané skladby: %1</translation>
@@ -805,6 +813,12 @@
   </context>
   <context>
     <name>ContentPage</name>
+    <message><source>YTM default</source><translation>Výchozí YTM</translation></message>
+    <message><source>A–Z</source><translation>A–Z</translation></message>
+    <message><source>Z–A</source><translation>Z–A</translation></message>
+    <message><source>Newest</source><translation>Nejnovější</translation></message>
+    <message><source>Oldest</source><translation>Nejstarší</translation></message>
+    <message><source>Sort by</source><translation>Řadit podle</translation></message>
     <message>
       <source>Unsubscribing</source>
       <translation>Rušení odběru</translation>

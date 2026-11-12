@@ -14,6 +14,27 @@ A,B='ojvldIzbaMo','abcdefghijk'
 
 
 class BrowsingTests(unittest.TestCase):
+    def test_artist_sort_orders_preserve_ties_and_keep_unknown_years_last(self):
+        rows = [{'title':'Zulu','year':'2000'}, {'title':'Unknown'},
+                {'title':'Alpha','year':'2025'}, {'title':'STRASSE','subtitle':'A','year':'2025'},
+                {'title':'Straße','subtitle':'A','year':'invalid'}]
+        orders = browsing.artist_sort_orders(rows, releases=True)
+        self.assertEqual(orders['newest'], [2,3,0,1,4])
+        self.assertEqual(orders['oldest'], [0,2,3,1,4])
+        self.assertEqual(orders['a_to_z'], [2,3,4,1,0])
+        self.assertEqual(orders['z_to_a'], [0,1,3,4,2])
+        self.assertNotIn('newest', browsing.artist_sort_orders(rows))
+        self.assertEqual(rows[0]['title'], 'Zulu')
+
+    def test_artist_sort_maps_wait_for_complete_content(self):
+        rows = [{'videoId':'same','title':'Z'}, {'videoId':'same','title':'A'}]
+        with patch('felismusic.browsing._content_pages', return_value=iter([
+                {'items': rows[:1], 'more': True}, {'items': rows[1:], 'more': False}])):
+            pages = list(browsing.content_pages(Mock(), 'artist', 'UCtest', 'songs', lambda: False))
+        self.assertNotIn('sortOrders', pages[0])
+        self.assertEqual(pages[1]['sortOrders']['a_to_z'], [1,0])
+        self.assertEqual(pages[0]['items'] + pages[1]['items'], rows)
+
     def test_liked_sort_indices_arrive_only_on_completion_and_keep_occurrences(self):
         songs = [{'videoId': 'same', 'title': 'Zulu', 'subtitle': ''},
                  {'videoId': 'same', 'title': 'Straße', 'subtitle': 'B'},

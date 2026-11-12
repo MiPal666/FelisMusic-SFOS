@@ -7,6 +7,26 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
+Current planned work: **0.1.0-64** adds catalog search for Albums and
+Artists alongside Songs and Playlists. Collection results open their existing
+native detail pages; song selection remains limited to song results. Stale
+responses cannot replace a newer search, and account changes clear all result
+models. Build 64 awaits phone testing. Videos, other entity types and library/
+Uploads scopes remain in the original plan.
+
+Build **0.1.0-63** adds local artist-section sorting,
+including newest/oldest for albums and singles, with unknown years last.
+Sort choices persist per section and sorting waits for complete loading.
+The original Desktop feature plan remains in scope; RC does not implicitly
+defer the outstanding search, mixes, Uploads, Profiles, Podcasts or outputs.
+
+Build **0.1.0-62** adds native Amber.Mpris metadata and playback
+controls (Play/Pause, Stop, Next/Previous and seek). Build 61 passed Michal's
+phone test. Lock-screen UI, Sailjail transport and Bluetooth headset buttons
+from 62 were confirmed working by Michal alongside artist sorting in build 63. The bridge does not expose volume,
+shuffle/repeat changes or application activation/quit. Cover improvements
+remain a separate step. Older build notes below describe historical states.
+
 Native Silica port of FelisMusic Desktop. The earlier 0.1.0-2 prototype passed
 phone tests for search, audible local playback, pause/resume, seek, cover actions,
 locked-screen playback, cancellation and cleanup on exit. Google sign-in in an
@@ -508,7 +528,7 @@ fallback inside Sailjail must be checked on the phone.
 
 SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
 `FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
-`RPMS/harbour-felismusic-0.1.0-61.aarch64.rpm`.
+`RPMS/harbour-felismusic-0.1.0-64.aarch64.rpm`.
 
 ## Device check
 

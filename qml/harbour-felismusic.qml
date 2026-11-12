@@ -8,6 +8,7 @@ ApplicationWindow {
     id: app
     allowedOrientations: defaultAllowedOrientations
     Backend { id: bridge }
+    SystemPlayer { backend: bridge }
     initialPage: Component { MainPage { backend: bridge } }
     cover: Component { CoverPage { backend: bridge } }
 

@@ -18,6 +18,21 @@ Page {
     property string subtitle: ""
     property string artworkUrl: ""
     property var selection: []
+    property var defaultRows: []
+    property var sortOrders: ({})
+    property var sectionOrders: ({})
+    readonly property string sortSection: section === "library" ? "songs" : section
+    readonly property string sortOrder: sectionOrders[sortSection] || "default"
+    readonly property var sortOptions: [
+        {key: "default", title: qsTr("YTM default")},
+        {key: "a_to_z", title: qsTr("A–Z")},
+        {key: "z_to_a", title: qsTr("Z–A")}
+    ].concat(releases ? [
+        {key: "newest", title: qsTr("Newest")},
+        {key: "oldest", title: qsTr("Oldest")}
+    ] : [])
+    readonly property bool sortReady: kind === "artist" && loaded && !busy
+        && !errorText.length && !!sortOrders.a_to_z
     property bool selectingSongs: false
     property var selectedSongIndices: []
     property int selectionSaveRequest: -1
@@ -112,6 +127,8 @@ Page {
         errorText = ""
         rows.clear()
         selection = []
+        defaultRows = []
+        sortOrders = ({})
         audioPlaylistId = ""
         collectionControls = null
         collectionControlsUpdated = false
@@ -119,6 +136,29 @@ Page {
         request = backend.loadContent(kind, browseId, section)
         if (request < 0) busy = false
     }
+    function changeSort(order) {
+        if (!sortReady || order === sortOrder
+                || sortOptions.every(function(option) { return option.key !== order }))
+            return
+        var orders = {}
+        Object.keys(sectionOrders).forEach(function(key) { orders[key] = sectionOrders[key] })
+        orders[sortSection] = order
+        sectionOrders = orders
+        applySort()
+        list.positionViewAtBeginning()
+    }
+
+    function applySort() {
+        if (!sortReady)
+            return
+        clearSongSelection()
+        selection = sortOrder === "default" ? defaultRows.slice()
+            : sortOrders[sortOrder].map(function(index) { return defaultRows[index] })
+        rows.clear()
+        for (var i = 0; i < selection.length; ++i)
+            rows.append(selection[i])
+    }
+
     function cancelPending() {
         if (busy && !backend.sourceMatches("content", request)) {
             backend.cancelPage("content", request)
@@ -138,6 +178,15 @@ Page {
         clip: true
         BrowseMenu {
             backend: page.backend
+            showSort: page.kind === "artist" && !page.selectingSongs
+            sortEnabled: page.sortReady
+            onSortRequested: {
+                var chooser = pageStack.push(Qt.resolvedUrl("SectionChoicePage.qml"), {
+                    backend: page.backend, title: qsTr("Sort by"),
+                    sections: page.sortOptions, currentSection: page.sortOrder
+                })
+                chooser.sectionChosen.connect(function(key) { page.changeSort(key) })
+            }
             showCollectionActions: page.kind === "album" && !page.selectingSongs
             collectionReady: page.collectionReady
             showSaveCollection: page.kind === "album" && backend.canRateSongs && !page.selectingSongs
@@ -203,7 +252,12 @@ Page {
         header: Column {
             width: list.width
             spacing: Theme.paddingSmall
-            PageHeader { title: page.displayTitle || (page.kind === "album" ? qsTr("Album") : qsTr("Artist")) }
+            PageHeader {
+                title: page.displayTitle || (page.kind === "album" ? qsTr("Album") : qsTr("Artist"))
+                description: page.kind === "artist" ? page.sortOptions.filter(function(option) {
+                    return option.key === page.sortOrder
+                })[0].title : ""
+            }
             Image {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Theme.itemSizeLarge
@@ -398,6 +452,12 @@ Page {
             page.subtitle = result.subtitle + (result.year ? " · " + result.year : "")
             page.loaded = true
             page.busy = result.more === true
+            if (page.kind === "artist" && !page.busy && result.sortOrders) {
+                page.defaultRows = page.selection.slice()
+                page.sortOrders = result.sortOrders
+                if (page.sortOrder !== "default")
+                    page.applySort()
+            }
         }
         onAlbumLibraryFinished: {
             if (page.kind !== "album" || result.browseId !== page.browseId) return

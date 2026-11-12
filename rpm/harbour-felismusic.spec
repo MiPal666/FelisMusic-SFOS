@@ -1,10 +1,11 @@
 Name:       harbour-felismusic
 Summary:    Native YouTube Music player for Sailfish OS
 Version:    0.1.0
-Release:    61
+Release:    64
 Group:      Qt/Qt
 License:    GPL-3.0-or-later
 Source0:    %{name}-%{version}.tar.bz2
+Requires:   amber-qml-plugin-mpris
 Requires:   sailfishsilica-qt5
 Requires:   sailfish-components-webview-qt5
 Requires:   sailfish-components-webview-qt5-pickers

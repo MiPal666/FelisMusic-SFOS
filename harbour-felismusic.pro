@@ -62,3 +62,6 @@ DISTFILES += qml/DelayedAction.qml
 qml_root.files += qml/Navigation.js
 qml_pages.files += qml/pages/AboutPage.qml
 DISTFILES += qml/Navigation.js qml/pages/AboutPage.qml
+
+qml_root.files += qml/SystemPlayer.qml
+DISTFILES += qml/SystemPlayer.qml
