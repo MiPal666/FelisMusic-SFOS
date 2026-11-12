@@ -14,6 +14,7 @@ from .paths import cache_directory
 from .webview_profile import finish_pending_reset, request_reset
 from . import library as library_models
 from . import browsing
+from . import searching
 
 
 _ARTIST_SUBSCRIPTION_VERIFY_DELAYS = (0.0, 0.5, 1.5, 3.0, 5.0, 5.0)
@@ -117,19 +118,24 @@ class Controller:
                 session.request = checked_request
                 yield YTMusic(requests_session=session)
 
-    def search(self, query, request_id, search_filter="songs"):
+    def search(self, query, request_id, search_filter="songs", search_scope=None):
         query = str(query).strip()
         def work(token):
             try:
-                if search_filter not in ("songs", "playlists", "albums", "artists", "videos"):
-                    raise ValueError("Invalid search filter")
-                with self._api() as api:
-                    items = api.search(query, filter=search_filter, limit=20)
-                if search_filter in ("albums", "artists"):
-                    result = {"collections": library_models.collections(items, "album" if search_filter == "albums" else "artist")}
-                else:
-                    result = ({"playlists": browsing.playlist_search_results(items)} if search_filter == "playlists"
-                              else {"songs": normalize_songs(items, kind="video" if search_filter == "videos" else "song")})
+                scope = search_scope or "catalog"
+                searching.options(search_filter, scope)
+                # Library/uploads must never silently fall back to anonymous catalog search.
+                context = self.store.api() if scope in ("library", "uploads") else self._api()
+                with context as api:
+                    if search_scope is None and search_filter in ("songs", "playlists", "albums", "artists", "videos"):
+                        items = api.search(query, filter=search_filter, limit=20)
+                        if search_filter in ("albums", "artists"):
+                            result = {"collections": library_models.collections(items, "album" if search_filter == "albums" else "artist")}
+                        else:
+                            result = ({"playlists": browsing.playlist_search_results(items)} if search_filter == "playlists"
+                                      else {"songs": normalize_songs(items, kind="video" if search_filter == "videos" else "song")})
+                    else:
+                        result = searching.search(api, query, search_filter, scope)
                 self._emit("search", token, "search_ready", dict(result, request=request_id))
             except Exception:
                 self._emit("search", token, "search_error", {"request": request_id})
@@ -533,10 +539,12 @@ class Controller:
                 context = self.store.api(cancelled=cancelled) if personal else self._api(cancelled=cancelled)
                 with context as api:
                     for page in read(api, cancelled):
+                        if page.get("manual") and page.get("more"):
+                            self.pin_browse(lane, request_id)
                         event = lane + ("_error" if page.get("failed") else "_ready")
                         if not self._emit(key, token, event, dict(page, request=request_id)):
                             break
-                        if page.get("dynamic") and page.get("more"):
+                        if (page.get("dynamic") or page.get("manual")) and page.get("more"):
                             # A generated watch stream can be unbounded. Keep
                             # its authenticated reader/cursor, but fetch another
                             # page only for an explicit UI/playback request.
@@ -578,7 +586,7 @@ class Controller:
             yield page
 
     def request_more(self, lane, request_id):
-        if lane != "playlist":
+        if lane not in ("playlist", "content"):
             return
         with self._lock:
             advance = self._browse_next.get(f"{lane}:{request_id}")
@@ -605,7 +613,7 @@ class Controller:
     def load_content(self, kind, browse_id, section, request_id):
         self._start_browse("content", request_id,
                            lambda api, cancelled: browsing.content_pages(api, kind, browse_id, section, cancelled),
-                           personal=False)
+                           personal=kind.startswith("upload_") or (kind == "podcast" and browse_id.removeprefix("VL") == "SE"))
 
     def load_mix(self, video_id, request_id):
         self._load_radio(video_id, request_id, "mix")
@@ -1037,8 +1045,8 @@ def initialize():
     return {"ready": True}
 
 
-def search(query, request_id, search_filter="songs"):
-    _controller.search(query, request_id, search_filter)
+def search(query, request_id, search_filter="songs", search_scope=None):
+    _controller.search(query, request_id, search_filter, search_scope)
 
 
 def load_library(request_id, order=None):

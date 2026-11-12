@@ -1,6 +1,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import ".."
+import "../SearchOptions.js" as SearchOptions
 
 Page {
     id: page
@@ -9,10 +10,12 @@ Page {
     property string kind
     property string browseId
     property string title: ""
-    property string section: kind === "artist" && browseId.indexOf("MPLAUC") === 0 ? "library" : "songs"
+    property string section: kind === "profile" ? "auto" : kind === "artist" && browseId.indexOf("MPLAUC") === 0 ? "library" : "songs"
     property int request: -1
     property bool busy: false
     property bool loaded: false
+    property bool hasMore: false
+    property bool manualMore: false
     property string errorText: ""
     property string displayTitle: title
     property string subtitle: ""
@@ -31,7 +34,7 @@ Page {
         {key: "newest", title: qsTr("Newest")},
         {key: "oldest", title: qsTr("Oldest")}
     ] : [])
-    readonly property bool sortReady: kind === "artist" && loaded && !busy
+    readonly property bool sortReady: (kind === "artist" || kind === "upload_artist") && loaded && !busy
         && !errorText.length && !!sortOrders.a_to_z
     property bool selectingSongs: false
     property var selectedSongIndices: []
@@ -42,14 +45,21 @@ Page {
     property bool collectionActionFailed: false
     readonly property bool collectionActionPending: kind === "album"
         ? backend.albumLibraryTarget === browseId : matchesArtistSubscription(backend.artistSubscriptionTarget)
-    readonly property bool songList: kind === "album" || (kind === "artist" && (section === "songs" || section === "library"))
+    readonly property bool songList: ["album", "upload_album", "upload_artist", "podcast"].indexOf(kind) >= 0
+        || (kind === "artist" && (section === "songs" || section === "library"))
+        || (kind === "profile" && section === "videos")
     readonly property bool songsReady: songList && loaded && !busy
         && !errorText.length && backend.ready && !backend.mixBusy
         && selection.some(function(song) { return song.playable })
-    readonly property bool collectionReady: kind === "album" && songsReady
+    readonly property bool collectionReady: ["album", "upload_album", "upload_artist", "podcast"].indexOf(kind) >= 0 && songsReady
+    readonly property real cutoutDepth: Screen.hasCutouts ? Math.max(0, Screen.topCutout.y + Screen.topCutout.height) : 0
+    readonly property real safeTopInset: orientation === Orientation.Portrait ? cutoutDepth : 0
+    readonly property real safeLeftInset: orientation === Orientation.Landscape ? cutoutDepth : 0
+    readonly property real safeRightInset: orientation === Orientation.LandscapeInverted ? cutoutDepth : 0
+    readonly property real safeBottomInset: orientation === Orientation.PortraitInverted ? cutoutDepth : 0
     readonly property bool selectionActionsReady: songsReady && backend.canRateSongs
     readonly property bool releases: section === "albums" || section === "singles"
-    readonly property var sectionKeys: browseId.indexOf("MPLAUC") === 0 ? ["library", "songs", "albums", "singles"] : ["songs", "albums", "singles"]
+    readonly property var sectionKeys: kind === "profile" ? ["videos", "playlists"] : browseId.indexOf("MPLAUC") === 0 ? ["library", "songs", "albums", "singles"] : ["songs", "albums", "singles"]
     allowedOrientations: Orientation.All
 
     function clearSongSelection() {
@@ -116,14 +126,19 @@ Page {
     }
 
     function sectionTitle(key) {
+        if (key === "videos") return qsTr("Videos")
+        if (key === "playlists") return qsTr("Playlists")
         if (key === "library") return qsTr("In your library")
         if (key === "albums") return qsTr("Albums")
         if (key === "singles") return qsTr("Singles")
         return qsTr("Songs")
     }
     function reload() {
+        if (manualMore && request >= 0) backend.cancelPage("content", request)
         busy = true
         loaded = false
+        hasMore = false
+        manualMore = false
         errorText = ""
         rows.clear()
         selection = []
@@ -160,7 +175,7 @@ Page {
     }
 
     function cancelPending() {
-        if (busy && !backend.sourceMatches("content", request)) {
+        if (busy && !manualMore && !backend.sourceMatches("content", request)) {
             backend.cancelPage("content", request)
             request = -1
             busy = false
@@ -171,14 +186,18 @@ Page {
     SilicaListView {
         id: list
         anchors.top: parent.top
+        anchors.topMargin: page.safeTopInset
         anchors.left: parent.left
+        anchors.leftMargin: page.safeLeftInset
         anchors.right: parent.right
+        anchors.rightMargin: page.safeRightInset
         anchors.bottom: selectionBar.top
+        anchors.bottomMargin: page.safeBottomInset
         model: rows
         clip: true
         BrowseMenu {
             backend: page.backend
-            showSort: page.kind === "artist" && !page.selectingSongs
+            showSort: (page.kind === "artist" || page.kind === "upload_artist") && !page.selectingSongs
             sortEnabled: page.sortReady
             onSortRequested: {
                 var chooser = pageStack.push(Qt.resolvedUrl("SectionChoicePage.qml"), {
@@ -187,10 +206,10 @@ Page {
                 })
                 chooser.sectionChosen.connect(function(key) { page.changeSort(key) })
             }
-            showCollectionActions: page.kind === "album" && !page.selectingSongs
+            showCollectionActions: ["album", "upload_album", "upload_artist", "podcast"].indexOf(page.kind) >= 0 && !page.selectingSongs
             collectionReady: page.collectionReady
-            showSaveCollection: page.kind === "album" && backend.canRateSongs && !page.selectingSongs
-            saveCollectionEnabled: page.collectionReady && !backend.playlistSave.pending
+            showSaveCollection: ["album", "upload_album", "upload_artist", "podcast"].indexOf(page.kind) >= 0 && backend.canRateSongs && !page.selectingSongs
+            saveCollectionEnabled: page.collectionReady && page.selection.every(function(song) { return song.kind !== "episode" }) && !backend.playlistSave.pending
             showSelectSongs: page.songList && backend.canRateSongs && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
             onSelectSongsRequested: {
@@ -205,14 +224,14 @@ Page {
             onSelectionQueueRequested: page.enqueueSelectedSongs(next)
             showSelectionSave: page.selectingSongs
             selectionSaveEnabled: page.selectionActionsReady && page.selectedSongIndices.length > 0
-                && !backend.playlistSave.pending
+                && !backend.playlistSave.pending && page.selectedSongs().every(function(song) { return song.kind !== "episode" })
             onSelectionSaveRequested: {
                 if (page.beginSelectedSongsSave())
                     pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
             }
             collectionMixId: page.audioPlaylistId
             libraryActionText: {
-                if (page.selectingSongs || !page.collectionControls || !backend.canRateSongs)
+                if (page.selectingSongs || ["album", "artist"].indexOf(page.kind) < 0 || !page.collectionControls || !backend.canRateSongs)
                     return ""
                 if (page.kind === "artist")
                     return page.collectionControls.subscribed ? qsTr("Unsubscribe") : qsTr("Subscribe")
@@ -253,8 +272,8 @@ Page {
             width: list.width
             spacing: Theme.paddingSmall
             PageHeader {
-                title: page.displayTitle || (page.kind === "album" ? qsTr("Album") : qsTr("Artist"))
-                description: page.kind === "artist" ? page.sortOptions.filter(function(option) {
+                title: page.displayTitle || SearchOptions.typeTitle(page.kind)
+                description: (page.kind === "artist" || page.kind === "upload_artist") ? page.sortOptions.filter(function(option) {
                     return option.key === page.sortOrder
                 })[0].title : ""
             }
@@ -275,28 +294,21 @@ Page {
                 font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.Wrap
             }
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: page.kind === "artist"
+            InlineChoice {
+                width: parent.width
+                visible: page.kind === "artist" || page.kind === "profile"
                 enabled: backend.ready
-                text: qsTr("Section: %1").arg(page.sectionTitle(page.section)) + " ▾"
-                onClicked: {
-                    var options = []
-                    for (var i = 0; i < page.sectionKeys.length; ++i) {
-                        var key = page.sectionKeys[i]
-                        options.push({key: key, title: page.sectionTitle(key)})
+                label: qsTr("Section")
+                selectedKey: page.section
+                options: page.sectionKeys.map(function(key) {
+                    return {key: key, title: page.sectionTitle(key)}
+                })
+                onOpening: { page.forceActiveFocus(); list.positionViewAtBeginning() }
+                onChosen: {
+                    if (key !== page.section && page.sectionKeys.indexOf(key) >= 0) {
+                        page.section = key
+                        page.reload()
                     }
-                    var chooser = pageStack.push(Qt.resolvedUrl("SectionChoicePage.qml"), {
-                        backend: page.backend,
-                        sections: options, currentSection: page.section
-                    })
-                    chooser.sectionChosen.connect(function(key) {
-                        if (key !== page.section) {
-                            page.section = key
-                            page.reload()
-                        }
-                    })
                 }
             }
             Label {
@@ -326,7 +338,20 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
             }
-            SectionHeader { text: page.kind === "artist" ? page.sectionTitle(page.section) : qsTr("Songs") }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: page.manualMore && page.hasMore
+                enabled: !page.busy && backend.ready
+                text: page.errorText.length ? qsTr("Retry loading") : qsTr("Load more")
+                onClicked: {
+                    page.clearSongSelection()
+                    page.busy = true
+                    page.errorText = ""
+                    backend.loadMoreContent(page.request)
+                }
+            }
+            SectionHeader { text: page.kind === "artist" || page.kind === "profile" ? page.sectionTitle(page.section)
+                : page.kind === "podcast" ? qsTr("Episodes") : qsTr("Songs") }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
@@ -345,8 +370,8 @@ Page {
             id: row
             width: list.width
             contentHeight: Theme.itemSizeMedium + Theme.paddingSmall
-            property bool isSong: model.kind === "song"
-            property var songData: ({videoId: model.videoId, title: model.title, subtitle: model.subtitle,
+            property bool isSong: model.playable || ["song", "video", "upload_song", "episode"].indexOf(model.kind) >= 0
+            property var songData: ({kind: model.kind || "song", videoId: model.videoId, title: model.title, subtitle: model.subtitle,
                                      thumbnail: model.thumbnail, duration: model.duration, album: model.album,
                                      albumId: model.albumId, artistLinksJson: model.artistLinksJson,
                                      likeStatus: model.likeStatus, playable: model.playable})
@@ -355,20 +380,20 @@ Page {
             readonly property bool selectedSong: page.selectingSongs && page.selectedSongIndices.indexOf(index) >= 0
             highlighted: down || menuOpen || (page.selectingSongs ? selectedSong
                 : isSong && model.videoId.length > 0 && backend.currentSong.videoId === model.videoId)
-            menu: isSong && !page.selectingSongs ? trackMenu : null
+            menu: page.selectingSongs ? null : isSong ? trackMenu : collectionMenu
             Component { id: trackMenu; TrackActions { backend: page.backend; song: row.songData } }
+            Component { id: collectionMenu; CollectionActions { backend: page.backend; item: rows.get(index) } }
             onClicked: {
                 if (page.selectingSongs) {
                     page.toggleSongSelection(index)
                 } else if (isSong) {
                     if (backend.startQueue(page.selection, index, "", page.displayTitle)) {
-                        backend.bindSource("content", page.request, page.busy)
+                        if (page.kind !== "profile")
+                            backend.bindSource("content", page.request, page.busy)
                         pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
                     }
                 } else {
-                    pageStack.push(Qt.resolvedUrl("ContentPage.qml"), {
-                        backend: page.backend, kind: model.kind, browseId: model.browseId, title: model.title
-                    })
+                    backend.openResultRequested(rows.get(index))
                 }
             }
             Label {
@@ -450,9 +475,12 @@ Page {
             if (!page.collectionControlsUpdated)
                 page.collectionControls = result.artistSubscription || result.albumLibrary || null
             page.subtitle = result.subtitle + (result.year ? " · " + result.year : "")
+            if (result.section && page.kind === "profile") page.section = result.section
             page.loaded = true
-            page.busy = result.more === true
-            if (page.kind === "artist" && !page.busy && result.sortOrders) {
+            page.hasMore = result.more === true
+            page.manualMore = result.manual === true
+            page.busy = page.hasMore && !page.manualMore
+            if ((page.kind === "artist" || page.kind === "upload_artist") && !page.busy && result.sortOrders) {
                 page.defaultRows = page.selection.slice()
                 page.sortOrders = result.sortOrders
                 if (page.sortOrder !== "default")
@@ -481,6 +509,8 @@ Page {
         onContentFailed: {
             if (result.request !== page.request) return
             page.busy = false
+            page.manualMore = result.manual === true
+            page.hasMore = page.manualMore && result.more === true
             page.errorText = rows.count > 0 ? qsTr("Only part of the list was loaded. Use Refresh to try again.")
                 : qsTr("Could not load this page. Check the connection and try Refresh.")
         }
@@ -489,5 +519,8 @@ Page {
         if (status === PageStatus.Active && !loaded && !busy && !errorText.length) reload()
         if (status === PageStatus.Deactivating) cancelPending()
     }
-    Component.onDestruction: cancelPending()
+    Component.onDestruction: {
+        if (manualMore) backend.cancelPage("content", request)
+        else cancelPending()
+    }
 }

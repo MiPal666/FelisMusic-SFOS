@@ -22,3 +22,17 @@ The caller chooses the audio device/player and owns completed cache files.
 It retains the exact MPLA library shelf, consumes continuation pages and rejects
 repeated continuation tokens. Imports stay inside the function so pure models
 and the controller remain usable without the bundled runtime on the test host.
+
+# Desktop search, profiles and uploads
+
+`felismusic/search_adapter.py`, `profiles.py` and `uploads.py` are copied from
+`desktop/felismusic_gui/search.py`, `profiles.py` and `uploads.py` in the local
+Desktop 1.0.1 checkout at implementation time (2026-11-12), GPL-3.0-or-later.
+The corresponding parser regressions are adapted in `tests/test_search_*parser.py`
+and `test_search_upload_links.py`. They preserve server-selected Library tabs,
+profile section/cursor validation and private artist links from upload albums.
+
+`searching.py` and `search_details.py` adapt Desktop backend normalization, scope
+restrictions and detail endpoint choices to uniform Silica model roles. Profile
+continuations are parked between explicit requests; failures retain the previous
+cursor and rows for retry. These modules do not import Desktop Qt or Cast code.

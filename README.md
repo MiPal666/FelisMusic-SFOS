@@ -7,11 +7,29 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-67** adds Videos to catalog search. Video results
-play audio and support the same track menus and batch-selection actions as
-song results. Invalid/unavailable results are filtered out. The existing
-native cutout-safe menu now contains five choices. Build 66 passed device
-validation; 67 awaits testing. Search All and further types/scopes remain planned.
+Current build **0.1.0-69** replaces the artist/profile section choice page with
+the same native expanding menu used by Search. Content safe insets respect the
+JP2026 cutout in every orientation. Other sort/choice pages remain unchanged.
+Michal confirmed the entire build 69 working on the Jolla, including the Search block from 68.
+
+Build **0.1.0-68** completes typed Search in one batch. Catalog supports
+All, Songs, Videos, Albums, Artists, Playlists, Profiles, Podcasts and Episodes.
+Library supports All/Songs/Albums/Artists; Uploads searches all private types.
+Private scopes require sign-in. Both native option menus expand below their
+controls within the cutout-safe viewport.
+
+Mixed results route to typed details, including profile videos/playlists,
+podcast episodes and private upload albums/artists. Audio rows retain their type
+in the queue and expose supported track actions; collections offer Open and
+Information. Selection skips collection rows and preserves repeated songs.
+Tapping audio starts the playable search results from that occurrence.
+Profiles load additional pages manually, retaining their cursor and rows on retry.
+The standalone Library sections for Profiles, Podcasts and Uploads remain pending,
+as does public-link sharing. These are not implicitly completed by Search.
+
+Build 69 passes 344 automated tests, QML syntax checks and Czech translation
+compilation. Michal built the RPM and confirmed the entire build working on the
+Jolla. The local SDK build attempt here could not access its Docker engine.
 
 Build **0.1.0-66** restores an in-page native search-type menu,
 using Silica ValueButton/ContextMenu expanding below the control. Search

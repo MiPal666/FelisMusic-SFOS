@@ -132,7 +132,7 @@ obsahu. Samotná karta se do výběru skladeb nezařadí.
 | Obsah | Desktop | SFOS 55 |
 | --- | --- | --- |
 | Knihovní skladby, Oblíbená hudba, Historie | Společný výběr a akce skladeb. | Dostupné od 52. |
-| Hledání skladeb/videí | Výběr přehratelných řádků i mezi jinými typy výsledků. | Výběr výsledků skladeb od 54. Hledání videí zbývá. |
+| Hledání skladeb/videí | Výběr přehratelných řádků i mezi jinými typy výsledků. | Výběr skladeb od 54 a videí od 67; v 68 i smíšené výsledky včetně nahraných a epizod (jen podporované akce). |
 | Konečný vlastní/cizí playlist | Výběr po úplném načtení; vlastní playlist navíc hromadné odebrání. | Dostupné, hromadné odebrání od 48. |
 | Album a skladby interpreta | Výběr ze skladeb alba nebo aktuální sekce interpreta. | Album od 50, interpret od 51. |
 | Dynamický mix, včetně Mixů pro vás | Načtený náhled má `detailComplete=True`; výběr pracuje s náhledem. | Implementováno v 55. |
@@ -302,3 +302,13 @@ hodnocení a změny knihovny/odběrů; akce celých kolekcí; vytváření a úp
 playlistů; přesuny/odebírání ve frontě; profily, podcasty a nahrané. Toto není
 automatická objednávka na všechny tyto změny najednou ani důvod přidat další build
 během testování 24.
+
+## SFOS hledání – přenos 68
+
+`searching.py`/`search_details.py` převádějí stejné typy, scopes a endpointy.
+`search_adapter.py`, `profiles.py`, `uploads.py` jsou převzaty z desktopu;
+odpovídající parserové regrese jsou v `tests/test_search_*`.
+UI používá společný typovaný model a InlineChoice z mobilního vzoru 66.
+Profily jsou nyní dostupné přes hledání, knihovní vstup zatím není zapojen.
+Generické podcastové API řádky ponechávají desktopový typ song; explicitní
+episode má omezené akce. Sdílení veřejných odkazů zůstává samostatným blokem.

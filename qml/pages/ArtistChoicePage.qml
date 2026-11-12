@@ -21,7 +21,7 @@ Page {
         delegate: BackgroundItem {
             width: list.width
             onClicked: pageStack.replace(Qt.resolvedUrl("ContentPage.qml"), {
-                backend: page.backend, kind: "artist", browseId: modelData.id, title: modelData.name
+                backend: page.backend, kind: modelData.id.indexOf("FEmusic_library_privately_owned_artist") === 0 ? "upload_artist" : "artist", browseId: modelData.id, title: modelData.name
             })
             Label {
                 x: Theme.horizontalPageMargin

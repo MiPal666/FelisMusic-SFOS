@@ -289,7 +289,7 @@ Page {
             highlighted: down || menuOpen || (page.selectingSongs ? selectedSong : backend.queueSourceId === page.playlistId
                          ? backend.queueIndex === index
                          : (!!model.videoId && backend.currentSong.videoId === model.videoId))
-            property var songData: ({videoId: model.videoId, title: model.title,
+            property var songData: ({kind: model.kind || "song", videoId: model.videoId, title: model.title,
                                      subtitle: model.subtitle, thumbnail: model.thumbnail,
                                      duration: model.duration, album: model.album,
                                      likeStatus: model.likeStatus, albumId: model.albumId,

@@ -11,6 +11,7 @@ Page {
     readonly property bool ratingTarget: backend.ratingAction.videoId === information.videoId
     readonly property var libraryAction: backend.songLibraryAction
     readonly property bool libraryTarget: libraryAction.videoId === information.videoId
+    readonly property bool librarySupported: ["upload_song", "episode"].indexOf(information.kind) < 0
     readonly property bool libraryAvailable: libraryTarget && typeof libraryAction.inLibrary === "boolean"
     allowedOrientations: Orientation.All
 
@@ -94,7 +95,7 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                visible: backend.canRateSongs && !!information.playable && !page.libraryAvailable
+                visible: page.librarySupported && backend.canRateSongs && !!information.playable && !page.libraryAvailable
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 text: page.libraryAction.writing ? qsTr("Saving library change…")
@@ -105,7 +106,7 @@ Page {
             }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: backend.canRateSongs && page.libraryTarget && !page.libraryAction.pending
+                visible: page.librarySupported && backend.canRateSongs && page.libraryTarget && !page.libraryAction.pending
                          && (page.libraryAvailable || !!page.libraryAction.failed)
                 text: !page.libraryAvailable ? qsTr("Check library again")
                     : page.libraryAction.inLibrary ? qsTr("Remove from library") : qsTr("Add to library")

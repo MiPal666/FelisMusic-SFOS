@@ -63,11 +63,12 @@ const old=state.loadContent('album','MPREold','songs');
 const fresh=state.loadContent('artist','UCmain','songs');
 state.cancelPage('content',old);
 assert.equal(state._contentRequest,fresh);
-assert.equal(calls.length,2);
+assert.equal(calls.length,3);
+assert.deepEqual(Array.from(calls[2][1]),['content',old]);
 state.cancelPage('content',fresh);
 assert.equal(state._contentRequest,fresh+1);
-assert.equal(calls[2][0],'felismusic.controller.cancel_browse');
-assert.equal(calls[2][1][0],'content');
+assert.equal(calls[3][0],'felismusic.controller.cancel_browse');
+assert.deepEqual(Array.from(calls[3][1]),['content',fresh]);
 ''')
 
     def test_playlist_multiselect_saves_occurrences_in_list_order_without_playing(self):
@@ -122,21 +123,23 @@ assert.equal(state.selectionReady,false);
         getter = 'Object.defineProperty(this, "selectionActionsReady", {get: function() {return (' + expression + ');}});'
         self.check_js('''
 state.backend=state;
-state.searchTypeIndex=0; state.searchResultType="songs"; state.searchShowsPlaylists=false;
+state.searchFilter='songs'; state.searchResultType='songs';
+state.searchScope='catalog'; state.searchResultScope='catalog';
 state.searchBusy=false; state.hasSearched=true; state.errorMessage='';
-state.songs={count:3};
+state.searchResults={count:3};state.searchSnapshot=()=>[{playable:true}];
 assert.equal(state.selectionActionsReady,true);
-state.searchTypeIndex=1;
-assert.equal(state.selectionActionsReady,false);
-state.searchTypeIndex=0; state.searchShowsPlaylists=true;
-assert.equal(state.selectionActionsReady,false);
-state.searchShowsPlaylists=false; state.searchBusy=true;
+state.searchFilter='all';assert.equal(state.selectionActionsReady,false);
+state.searchResultType='all';assert.equal(state.selectionActionsReady,true);
+state.searchScope='library';assert.equal(state.selectionActionsReady,false);
+state.searchResultScope='library';assert.equal(state.selectionActionsReady,true);
+state.searchSnapshot=()=>[{playable:false}];assert.equal(state.selectionActionsReady,false);
+state.searchSnapshot=()=>[{playable:true}];state.searchBusy=true;
 assert.equal(state.selectionActionsReady,false);
 state.searchBusy=false; state.errorMessage='Failed';
 assert.equal(state.selectionActionsReady,false);
 state.errorMessage=''; state.canRateSongs=false;
 assert.equal(state.selectionActionsReady,false);
-state.canRateSongs=true; state.songs.count=0;
+state.canRateSongs=true; state.searchResults.count=0;
 assert.equal(state.selectionActionsReady,false);
 ''', [getter])
 
@@ -217,6 +220,7 @@ state.backend = state;
 state.selection = songs;
 state.songs = {get count(){return songs.length;},get(index){return songs[index];}};
 state.queue = state.songs;
+state.searchResults = state.songs;
 songs.push({videoId:'same', playable:true, title:'First'},
            {videoId:'blocked', playable:false},
            {videoId:'same', playable:true, title:'Second'},
@@ -329,6 +333,7 @@ state.backend = state;
 state.selection = songs;
 state.songs = {get count(){return songs.length;},get(index){return songs[index];}};
 state.queue = state.songs;
+state.searchResults = state.songs;
 state.qsTr = text => ({arg(count){return text.replace('%1', count);}});
 state.selectingSongs = true;
 state.selectionActionsReady = false;

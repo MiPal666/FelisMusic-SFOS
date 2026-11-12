@@ -521,7 +521,12 @@
       <source>Add to end of queue</source>
       <translation>Přidat na konec fronty</translation>
     </message>
-  </context>
+
+    <message>
+        <source>Search in</source>
+        <translation>Kde hledat</translation>
+    </message>
+</context>
   <context>
     <name>TrackActions</name>
     <message>
@@ -932,7 +937,28 @@
       <source>Only part of the list was loaded. Use Refresh to try again.</source>
       <translation>Načetla se jen část seznamu. Zkus Obnovit.</translation>
     </message>
-  </context>
+
+    <message>
+        <source>Videos</source>
+        <translation>Videa</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Playlisty</translation>
+    </message>
+    <message>
+        <source>Episodes</source>
+        <translation>Epizody</translation>
+    </message>
+    <message>
+        <source>Load more</source>
+        <translation>Načíst další</translation>
+    </message>
+    <message>
+        <source>Retry loading</source>
+        <translation>Zkusit načíst znovu</translation>
+    </message>
+</context>
   <context>
     <name>ArtistChoicePage</name>
     <message>
@@ -1286,4 +1312,137 @@
     <message><source>YouTube Music player for Sailfish OS</source><translation>Přehrávač YouTube Music pro Sailfish OS</translation></message>
     <message><source>License</source><translation>Licence</translation></message>
   </context>
+<context>
+    <name>SearchOptions</name>
+    <message>
+        <source>All</source>
+        <translation>Vše</translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>Skladby</translation>
+    </message>
+    <message>
+        <source>Videos</source>
+        <translation>Videa</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>Alba</translation>
+    </message>
+    <message>
+        <source>Artists</source>
+        <translation>Interpreti</translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation>Playlisty</translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation>Profily</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>Podcasty</translation>
+    </message>
+    <message>
+        <source>Episodes</source>
+        <translation>Epizody</translation>
+    </message>
+    <message>
+        <source>Song</source>
+        <translation>Skladba</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>Album</translation>
+    </message>
+    <message>
+        <source>Artist</source>
+        <translation>Interpret</translation>
+    </message>
+    <message>
+        <source>Playlist</source>
+        <translation>Playlist</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <source>Podcast</source>
+        <translation>Podcast</translation>
+    </message>
+    <message>
+        <source>Episode</source>
+        <translation>Epizoda</translation>
+    </message>
+    <message>
+        <source>Uploaded song</source>
+        <translation>Nahraná skladba</translation>
+    </message>
+    <message>
+        <source>Uploaded album</source>
+        <translation>Nahrané album</translation>
+    </message>
+    <message>
+        <source>Uploaded artist</source>
+        <translation>Nahraný interpret</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>Knihovna</translation>
+    </message>
+    <message>
+        <source>Uploads</source>
+        <translation>Nahrané</translation>
+    </message>
+    <message>
+        <source>YT Music catalog</source>
+        <translation>Katalog YT Music</translation>
+    </message>
+</context>
+<context>
+    <name>CollectionActions</name>
+    <message>
+        <source>Open</source>
+        <translation>Otevřít</translation>
+    </message>
+    <message>
+        <source>Information</source>
+        <translation>Informace</translation>
+    </message>
+</context>
+<context>
+    <name>CollectionInfoPage</name>
+    <message>
+        <source>Information</source>
+        <translation>Informace</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Název</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <source>Artist / author</source>
+        <translation>Interpret / autor</translation>
+    </message>
+    <message>
+        <source>Year</source>
+        <translation>Rok</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Otevřít</translation>
+    </message>
+</context>
 </TS>

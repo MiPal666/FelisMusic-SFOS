@@ -1,8 +1,7 @@
 # Funkční srovnání SFOS a desktopu
 
-Stav 2026-11-12: SFOS **0.1.0-63 ověřeno na Jolle**, desktopový checkout
-**1.0.1**. Michal potvrdil funkčnost řazení 63 i MPRIS z 62.
-Při implementaci 63 prošlo 307 automatických testů.
+Stav 2026-11-12: SFOS **0.1.0-69 celé ověřeno na Jolle**, desktopový checkout **1.0.1**.
+Bloky 68–69 dokončují hledání a jeho návazné detaily; 344 automatických testů.
 Technická mapa desktopových funkcí a testů je v
 [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
 
@@ -50,13 +49,13 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Řazení knihovny / oblíbených / interpreta | Částečně | Knihovní Skladby/Alba/Interpreti ověřeny v 59, seznam playlistů v 60, Oblíbená hudba v 61. Řazení sekcí detailu interpreta ověřeno v 63. |
 | Historie poslechu | Implementováno v 25 | Osobní seznam, přehrání, TrackActions, Obnovit; Michal potvrdil ve 25. |
 | Mixy pro vás | Implementováno v 25 | Domovská stránka a ID filtr jako Desktop loadMixes; obaly, obsah a přehrání, Michal potvrdil ve 25. |
-| Profily uživatelů a jejich obsah | Chybí | Odlišné od interpretů i podcastových kanálů. |
-| Podcasty a epizody | Chybí | Není samostatná SFOS sekce ani jejich typové hledání. |
-| Nahrané skladby/alba/interpreti | Chybí | Potřebují vlastní API větve, typy a navigaci. |
-| Hledat skladby v katalogu | Hotovo | SFOS nyní požaduje prvních 20 výsledků s filtrem songs. |
+| Profily uživatelů a jejich obsah | Částečně v 68 | Hledání a detail videí/playlistů s ručním stránkováním. Samostatná knihovní sekce zbývá. |
+| Podcasty a epizody | Částečně v 68 | Typové hledání, detail a přehrávání epizod. Knihovní sekce, uložené epizody v navigaci a správa odběrů zbývají. |
+| Nahrané skladby/alba/interpreti | Částečně v 68 | Soukromé hledání, typy, detail alba/interpreta a privátní návazné odkazy. Samostatné knihovní seznamy zbývají. |
+| Hledat skladby v katalogu | Hotovo | Limit 20; v 68 společný model smíšených výsledků a fronta všech přehratelných výsledků od vybraného výskytu. |
 | Hledat playlisty v katalogu | Implementováno v 32 | Samostatný filtr a otevření konečných playlistů. |
-| Hledat alba/interprety/videa/profily/podcasty/epizody | Částečně | Alba a interpreti funkčně ověřeny v 64 s otevřením detailu. Výběr typu v 65 ověřen, v 66 vrácen na nativní nabídku s bezpečnými okraji; nové rozložení 66 Michal ověřil. Videa s přehráváním zvuku a akcemi ověřena v 67. Profily, podcasty a epizody zbývají. |
-| Hledat v knihovně / nahraných | Chybí | Desktop má oddělené scopes a adaptér vybrané záložky knihovny. |
+| Hledat vše / alba / interprety / videa / profily / podcasty / epizody | Implementováno v 68 | Alba/interpreti/videa ověřeny do 67. Vše a nové typy s odpovídajícími detaily a akcemi Michal ověřil v 69. |
+| Hledat v knihovně / nahraných | Implementováno v 68 | Stejné přípustné filtry a adaptér vybrané záložky jako desktop. Bez účtu neaktivní, žádný anonymní fallback. Michal ověřil v 69. |
 | Obnovit, prázdný výsledek a chyba seznamu | Hotovo | Neúplně načtený seznam má zvláštní upozornění. |
 | Postupné načítání a okamžité přehrání prefixu | Hotovo | Michalem potvrzeno ve 24; zbytek se doplňuje i do rozehrané fronty. |
 | Úplná shoda všech pravidel stránkování | Částečně / jinak | SFOS stránkuje navíc přehledy knihovny; alba/singly interpreta stále čte celé. Ruční vložení skladby odpojí doplňování starého zdroje; desktop má podrobnější vazby výskytů a ochrany hromadných akcí. |
@@ -180,3 +179,14 @@ výběry na samostatných stránkách s tímto nativním vzorem, kde je vhodný.
 
 Sestavení 67 přidává hledání videí s přehráváním zvuku, jednotlivými
 akcemi a hromadným výběrem jako u skladeb. Telefonní ověření čeká.
+
+Sestavení 68 sjednocuje celé Hledání: katalogové typy, Vše, osobní rozsahy,
+smíšený model, přehrávání/výběr, profily a jejich ruční pokračování, podcastové
+a soukromé nahrané detaily. Samostatné knihovní sekce a sdílení zůstávají
+v plánu. Hledání má dvě nativní rozbalovací nabídky podle ověřeného vzoru 66.
+Celý blok Michal ověřil v sestavení 69; prošlo 344 automatických testů.
+
+Sestavení 69 na Michalovu žádost převádí výběr sekcí interpreta/profilu
+na společné nativní InlineChoice jako Hledání. ContentPage chrání výřez
+ve všech orientacích. Ostatní starší výběrové stránky zatím nemigrují.
+Michal potvrdil celé sestavení 69 jako funkční na Jolle.

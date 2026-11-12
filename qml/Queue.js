@@ -8,6 +8,7 @@ function snapshot(songs) {
         var videoId = String(song.videoId || "")
         copy.push({
             videoId: videoId,
+            kind: String(song.kind || "song"),
             title: String(song.title || ""),
             subtitle: String(song.subtitle || ""),
             thumbnail: String(song.thumbnail || ""),

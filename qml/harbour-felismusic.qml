@@ -49,8 +49,28 @@ ApplicationWindow {
         return true
     }
 
+    function openResult(item) {
+        if (!item || !bridge.ready)
+            return false
+        if (item.kind === "playlist" && item.playlistId) {
+            pageStack.push(Qt.resolvedUrl("pages/PlaylistPage.qml"), {
+                backend: bridge, playlistId: item.playlistId, title: item.title || ""
+            })
+            return true
+        }
+        if (["album", "artist", "upload_album", "upload_artist", "podcast", "profile"].indexOf(item.kind) < 0)
+            return false
+        var id = item.kind === "podcast" ? item.playlistId || item.browseId : item.browseId
+        if (!id) return false
+        var properties = {backend: bridge, kind: item.kind, browseId: id, title: item.title || ""}
+        if (item.kind === "profile") properties.section = "auto"
+        pageStack.push(Qt.resolvedUrl("pages/ContentPage.qml"), properties)
+        return true
+    }
+
     Connections {
         target: bridge
         onNavigateRequested: app.navigate(destination)
+        onOpenResultRequested: app.openResult(item)
     }
 }

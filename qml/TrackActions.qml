@@ -116,7 +116,7 @@ ContextMenu {
     MenuItem {
         id: addToPlaylist
         text: qsTr("Add to playlist…")
-        visible: backend.canRateSongs && !!actions.song && actions.song.playable !== false
+        visible: backend.canRateSongs && !!actions.song && actions.song.playable !== false && actions.song.kind !== "episode"
         height: visible ? implicitHeight : 0
         enabled: visible && !backend.playlistSave.pending
         onClicked: {
@@ -132,17 +132,18 @@ ContextMenu {
     MenuItem {
         id: openAlbum
         text: qsTr("Open album")
-        visible: !!actions.song && /^MPRE[A-Za-z0-9_-]+$/.test(actions.song.albumId || "")
+        visible: !!actions.song && /^(MPRE|FEmusic_library_privately_owned_release_detail)[A-Za-z0-9_-]+$/.test(actions.song.albumId || "")
         height: visible ? implicitHeight : 0
         enabled: backend.ready
-        onClicked: pageStack.push(Qt.resolvedUrl("pages/ContentPage.qml"), {
-            backend: actions.backend, kind: "album", browseId: actions.song.albumId, title: actions.song.album || ""
+        onClicked: backend.openResultRequested({
+            kind: actions.song.kind === "upload_song" ? "upload_album" : "album",
+            browseId: actions.song.albumId, title: actions.song.album || ""
         })
     }
     Item {
         width: parent.width
         height: visible ? Theme.paddingLarge : 0
-        visible: !!actions.song && /^MPRE[A-Za-z0-9_-]+$/.test(actions.song.albumId || "")
+        visible: !!actions.song && /^(MPRE|FEmusic_library_privately_owned_release_detail)[A-Za-z0-9_-]+$/.test(actions.song.albumId || "")
                  && actions.navigationArtists.length > 0
     }
     MenuItem {
@@ -153,8 +154,9 @@ ContextMenu {
         onClicked: {
             if (actions.navigationArtists.length === 1) {
                 var artist = actions.navigationArtists[0]
-                pageStack.push(Qt.resolvedUrl("pages/ContentPage.qml"), {
-                    backend: actions.backend, kind: "artist", browseId: artist.id, title: artist.name
+                backend.openResultRequested({
+                    kind: artist.id.indexOf("FEmusic_library_privately_owned_artist") === 0 ? "upload_artist" : "artist",
+                    browseId: artist.id, title: artist.name
                 })
             } else {
                 pageStack.push(Qt.resolvedUrl("pages/ArtistChoicePage.qml"), {
@@ -172,6 +174,8 @@ ContextMenu {
     }
     MenuItem {
         text: qsTr("Start mix")
+        visible: !!actions.song && ["upload_song", "episode"].indexOf(actions.song.kind) < 0
+        height: visible ? implicitHeight : 0
         enabled: backend.ready && !backend.mixBusy && !!actions.song && actions.song.playable !== false
         onClicked: {
             if (backend.startMix(actions.song) && !actions.fromQueue)

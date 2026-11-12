@@ -1,76 +1,90 @@
-"""Typed search isolates models and routes collections without touching playback."""
+"""Exercise production search JS: scopes, stale results, routing and audio queues."""
 import json
 import shutil
 import subprocess
 import unittest
-from test_replay import qml_function
+from test_replay import qml_function, ROOT
 
 
 @unittest.skipUnless(shutil.which('node'), 'Node required')
 class SearchTypesTests(unittest.TestCase):
-    def test_filter_switch_stale_results_and_detail_routes(self):
-        functions='\n'.join(qml_function(name) for name in ('search','finishSearch','beginLogin','logout'))
-        functions+='\n'+'\n'.join(qml_function(name,'qml/pages/SearchPage.qml') for name in ('openCollection','chooseSearchType','clearSongSelection','selectedSearchFilter'))
-        script=r'''
+    def test_scopes_results_actions_and_detail_routes(self):
+        functions = '\n'.join(qml_function(name) for name in ('search', 'finishSearch', 'searchSnapshot', 'beginLogin', 'logout'))
+        functions += '\n' + '\n'.join(qml_function(name, 'qml/pages/SearchPage.qml') for name in (
+            'chooseSearchType', 'chooseSearchScope', 'clearSongSelection', 'selectedSearchFilter', 'playResult'))
+        functions += '\n' + qml_function('openResult', 'qml/harbour-felismusic.qml')
+        options = (ROOT / 'qml/SearchOptions.js').read_text().replace('.pragma library', '')
+        script = r'''
 const assert=require('node:assert/strict'),vm=require('node:vm');
-function model(){const rows=[];return {rows,clear(){rows.length=0},append(x){rows.push(x)}}}
-const calls=[],opened=[];
-const state={ready:true,canRateSongs:true,searchResultType:'songs',searchShowsPlaylists:false,
- results:model(),playlistSearchResults:model(),collectionSearchResults:model(),_searchRequest:0,
+function model(){const rows=[];return {rows,get count(){return rows.length},get(i){return rows[i]},clear(){rows.length=0},append(x){rows.push(x)}}}
+const calls=[],opened=[],queues=[];
+const options={qsTranslate:(c,s)=>s};vm.createContext(options);vm.runInContext(OPTIONS,options);
+const state={ready:true,canRateSongs:true,searchResultType:'all',searchResultScope:'catalog',searchScope:'catalog',searchFilter:'all',
+ results:model(),playlistSearchResults:model(),collectionSearchResults:model(),allSearchResults:model(),_searchRequest:0,
+ SearchOptions:options,qsTr:s=>s,Qt:{resolvedUrl:x=>x},
  isPlaylistDeleted:id=>id==='PLgone',py:{call(method,args){calls.push([method,args])}},
- Qt:{resolvedUrl:x=>x},pageStack:{push(url,properties){opened.push([url,properties])}}};
+ pageStack:{push(url,properties){opened.push([url,properties])}},
+ startQueue(items,index){queues.push([Array.from(items),index]);return true}};
+state.searchResults=state.allSearchResults;
 state.clearQueue=()=>{};state.clearLibrary=()=>{};state.resetSongAccountState=()=>{};
-state.backend=state;state.page=state;
-Object.defineProperty(state,'searchShowsCollections',{get(){return ['albums','artists'].includes(state.searchResultType)}});
+state.backend=state;state.page=state;state.bridge=state;
 vm.createContext(state);vm.runInContext(CODE,state);
-state.search(' album ','albums');
-assert.equal(calls[0][1][2],'albums');
-const old=state._searchRequest;
-state.search('artist','artists');
-state.finishSearch({request:old,collections:[{browseId:'MPREold'}]});
-assert.equal(state.collectionSearchResults.rows.length,0);assert.equal(state.searchBusy,true);
-state.finishSearch({request:state._searchRequest,collections:[{browseId:'UCnew',title:'Artist'}]});
-assert.equal(state.searchBusy,false);
-state.openCollection(state.collectionSearchResults.rows[0]);
-assert.equal(opened[0][0],'ContentPage.qml');assert.equal(opened[0][1].kind,'artist');
-assert.equal(opened[0][1].browseId,'UCnew');
-state.search('album','albums');
-state.finishSearch({request:state._searchRequest,collections:[{browseId:'MPREalbum',title:'Album'}]});
-state.openCollection(state.collectionSearchResults.rows[0]);
-assert.equal(opened[1][1].kind,'album');assert.equal(opened[1][1].browseId,'MPREalbum');
-state.search('song','songs');assert.equal(state.collectionSearchResults.rows.length,0);
-state.finishSearch({request:state._searchRequest,songs:[{videoId:'track'}]});
-assert.equal(state.results.rows[0].videoId,'track');
-state.openCollection({});assert.equal(opened.length,2);
-state.search('clip','videos');assert.equal(calls.at(-1)[1][2],'videos');
-state.finishSearch({request:state._searchRequest,songs:[{videoId:'clip',kind:'video'}]});
-assert.equal(state.results.rows[0].videoId,'clip');assert.equal(state.searchShowsCollections,false);
-state.openCollection({});assert.equal(opened.length,2);
-state.search('playlist',true);assert.equal(calls.at(-1)[1][2],'playlists');
-state.finishSearch({request:state._searchRequest,playlists:[{playlistId:'PLgone'},{playlistId:'PLok'}]});
-assert.equal(state.playlistSearchResults.rows.length,1);
-let count=calls.length;
-state.search('query','bad');assert.equal(calls.length,count);
-state.canRateSongs=false;state.search('query','playlists');assert.equal(calls.length,count);
-state.search('album','albums');assert.equal(calls.length,count+1);
-state.finishSearch({request:state._searchRequest,collections:[{browseId:'MPREalbum'}]});
-state.logout();assert.equal(state.collectionSearchResults.rows.length,0);
-state.finishSearch({request:state._searchRequest-1,collections:[{browseId:'MPREstale'}]});
-assert.equal(state.collectionSearchResults.rows.length,0);
-state.collectionSearchResults.append({browseId:'MPREtest'});
-state.beginLogin();assert.equal(state.collectionSearchResults.rows.length,0);
-state.searchTypeIndex=0;state.selectingSongs=true;
-const callsBeforeChoice=calls.length;
-state.canRateSongs=true;
-for (const [index,key] of ['songs','playlists','albums','artists','videos'].entries()) {
- state.chooseSearchType(key);assert.equal(state.searchTypeIndex,index);
- assert.equal(state.selectedSearchFilter(),key);assert.equal(state.selectingSongs,false);
+state.search('mixed','all','catalog');const old=state._searchRequest;
+state.search('mine','albums','library');
+assert.deepEqual(Array.from(calls.at(-1)[1]),['mine',old+1,'albums','library']);
+state.finishSearch({request:old,items:[{title:'stale'}]});assert.equal(state.searchBusy,true);
+assert.equal(state.searchResults.count,0);
+state.finishSearch({request:state._searchRequest,items:[{kind:'playlist',playlistId:'PLgone'},{kind:'album',browseId:'MPREalbum',title:'Album'}]});
+assert.equal(state.searchBusy,false);assert.equal(state.searchResults.count,1);
+for(const kind of ['album','artist','upload_album','upload_artist','profile','podcast','playlist']){
+ const item={kind,browseId:'browse',playlistId:'list',title:'Title'};
+ assert.equal(state.openResult(item),true);
+ assert.equal(opened.at(-1)[1].kind,kind==='playlist'?undefined:kind);
+ if(kind==='podcast')assert.equal(opened.at(-1)[1].browseId,'list');
 }
-state.canRateSongs=false;state.chooseSearchType('songs');
-state.chooseSearchType('playlists');assert.equal(state.searchTypeIndex,0);
-state.chooseSearchType('unknown');assert.equal(state.searchTypeIndex,0);
-assert.equal(calls.length,callsBeforeChoice);
+let count=opened.length;
+assert.equal(state.openResult({kind:'wrong'}),false);assert.equal(opened.length,count);
+state.search('audio','all','catalog');
+state.finishSearch({request:state._searchRequest,items:[
+ {kind:'album',title:'Album',playable:false},
+ {kind:'song',videoId:'same',playable:true},
+ {kind:'video',videoId:'same',playable:true},
+ {kind:'episode',videoId:'episode',playable:true}]});
+state.playResult(2);assert.equal(queues.length,1);assert.equal(queues[0][1],1);
+assert.deepEqual(queues[0][0].map(x=>x.kind),['song','video','episode']);
+state.playResult(0);assert.equal(queues.length,1);
+state.search('upload','videos','uploads');assert.equal(calls.at(-1)[1][2],'all');
+state.search('library','playlists','library');assert.equal(calls.at(-1)[1][2],'all');
+count=calls.length;state.search('bad','unknown','catalog');assert.equal(calls.length,count);
+state.canRateSongs=false;
+state.search('private','all','library');state.search('private','all','uploads');assert.equal(calls.length,count);
+state.search('public','profiles','catalog');assert.equal(calls.length,count+1);
+state.canRateSongs=true;
+state.searchScope='catalog';state.chooseSearchType('episodes');assert.equal(state.searchFilter,'episodes');
+state.chooseSearchScope('library');assert.equal(state.searchFilter,'all');
+state.chooseSearchType('albums');assert.equal(state.searchFilter,'albums');
+state.chooseSearchScope('uploads');assert.equal(state.selectedSearchFilter(),'all');
+state.chooseSearchType('songs');assert.equal(state.searchFilter,'all');
+state.canRateSongs=false;state.chooseSearchScope('library');assert.equal(state.searchScope,'uploads');
+state.searchResults.append({kind:'album'});state.logout();assert.equal(state.searchResults.count,0);
+state.finishSearch({request:state._searchRequest-1,items:[{kind:'album'}]});assert.equal(state.searchResults.count,0);
+state.searchResults.append({kind:'profile'});state.beginLogin();assert.equal(state.searchResults.count,0);
+'''.replace('OPTIONS', json.dumps(options)).replace('CODE', json.dumps(functions))
+        result = subprocess.run(['node', '-e', script], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
-'''.replace('CODE',json.dumps(functions))
+    def test_upload_episode_guards_and_queue_type_snapshots(self):
+        functions = '\n'.join(qml_function(name) for name in ('beginPlaylistSelection', 'startMix', 'loadSongLibrary'))
+        queue = (ROOT / 'qml/Queue.js').read_text().replace('.pragma library', '')
+        script = r'''const assert=require('node:assert/strict'),vm=require('node:vm');
+const state={};vm.createContext(state);vm.runInContext(CODE,state);vm.runInContext(QUEUE,state);
+for (const kind of ['upload_song','episode']) {
+ const song={kind,videoId:'abcdefghijk',playable:true,albumId:'Private',artistLinksJson:'[]'};
+ assert.equal(state.startMix(song),false);
+ assert.equal(state.loadSongLibrary(song),undefined);
+ const copy=state.snapshot([song]);assert.equal(copy[0].kind,kind);assert.equal(copy[0].albumId,'Private');
+}
+assert.equal(state.beginPlaylistSelection([{kind:'episode',playable:true}],'Episode',false),false);
+'''.replace('CODE',json.dumps(functions)).replace('QUEUE',json.dumps(queue))
         result=subprocess.run(['node','-e',script],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)

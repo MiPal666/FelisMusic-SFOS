@@ -65,3 +65,9 @@ DISTFILES += qml/Navigation.js qml/pages/AboutPage.qml
 
 qml_root.files += qml/SystemPlayer.qml
 DISTFILES += qml/SystemPlayer.qml
+
+# Complete typed search and its collection details.
+qml_root.files += qml/InlineChoice.qml qml/CollectionActions.qml qml/SearchOptions.js
+qml_pages.files += qml/pages/CollectionInfoPage.qml
+python.files += python/felismusic/searching.py python/felismusic/search_details.py python/felismusic/search_adapter.py python/felismusic/profiles.py python/felismusic/uploads.py
+DISTFILES += qml/InlineChoice.qml qml/CollectionActions.qml qml/SearchOptions.js qml/pages/CollectionInfoPage.qml python/felismusic/searching.py python/felismusic/search_details.py python/felismusic/search_adapter.py python/felismusic/profiles.py python/felismusic/uploads.py

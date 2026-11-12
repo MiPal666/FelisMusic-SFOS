@@ -24,9 +24,17 @@ def valid_playlist_id(value):
     return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,200}", value) is not None
 
 
+UPLOAD_ALBUM = 'FEmusic_library_privately_owned_release_detail'
+UPLOAD_ARTIST = 'FEmusic_library_privately_owned_artist'
+
+
 def valid_collection_id(kind, value):
     if not valid_playlist_id(value):
         return False
+    if kind == 'upload_album':
+        return value.startswith(UPLOAD_ALBUM) and len(value) > len(UPLOAD_ALBUM)
+    if kind == 'upload_artist':
+        return value.startswith(UPLOAD_ARTIST) and len(value) > len(UPLOAD_ARTIST)
     return value.startswith("MPRE") if kind == "album" else kind == "artist" and value.startswith(("UC", "MPLAUC"))
 
 
@@ -46,33 +54,36 @@ def artist_links(value):
     links, seen = [], set()
     for artist in artist_items(value):
         artist_id = artist.get("id")
-        if valid_collection_id("artist", artist_id) and artist_id not in seen:
+        if (valid_collection_id("artist", artist_id) or valid_collection_id("upload_artist", artist_id)) and artist_id not in seen:
             seen.add(artist_id)
             links.append({"id": artist_id, "name": str(artist.get("name") or "")})
     return links
 
 
-def song(item, *, album_id="", album_name="", album_thumbnail="", artists=None):
+def song(item, *, album_id="", album_name="", album_thumbnail="", artists=None, kind=None):
     video_id = item.get("videoId") or ""
     playable = (isinstance(video_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id) is not None
                 and item.get("isAvailable") is not False)
     album = item.get("album") or {}
     target = next((value for value in ((album.get("id") if isinstance(album, dict) else ""),
                                       item.get("albumId"), album_id)
-                   if valid_collection_id("album", value)), "")
-    raw_artists = artist_items(item.get("artists") or item.get("artist"))
+                   if valid_collection_id("album", value) or valid_collection_id("upload_album", value)), "")
+    raw_artists = artist_items(item.get("artistLinks") or item.get("artists") or item.get("artist"))
     effective_artists = raw_artists or artist_items(artists)
     links = artist_links(effective_artists)
     if not links and raw_artists:
         # Match names rather than directing guest-only rows to the album's main artist.
         names = {str(x.get("name") or "") for x in raw_artists}
         links = artist_links([x for x in artist_items(artists) if x.get("name") in names])
-    return {"kind": "song", "browseId": "", "year": "", "videoId": video_id if playable else "", "playable": playable,
+    uploaded = (item.get("entityId") or valid_collection_id("upload_album", target)
+                or any(valid_collection_id("upload_artist", a.get("id")) for a in effective_artists))
+    return {"kind": kind or ("upload_song" if uploaded else "song"),
+            "browseId": "", "year": "", "videoId": video_id if playable else "", "playable": playable,
             "title": item.get("title") or "", "subtitle": artist_names(effective_artists),
             "thumbnail": thumbnail(item.get("thumbnails")) or thumbnail(item.get("thumbnail")) or album_thumbnail,
             "duration": str(item.get("duration") or item.get("length") or ""),
             "album": (str(album.get("name") or "") if isinstance(album, dict) else str(album)) or album_name,
-            "albumId": target if valid_collection_id("album", target) else "",
+            "albumId": target,
             "artistLinksJson": json.dumps(links, ensure_ascii=False),
             "likeStatus": str(item.get("likeStatus") or "UNKNOWN")}
 

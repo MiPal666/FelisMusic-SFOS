@@ -245,7 +245,7 @@ Page {
             id: row
             width: list.width
             contentHeight: Theme.itemSizeMedium + (page.songList ? Theme.paddingSmall : 0)
-            property var songData: ({videoId: model.videoId, title: model.title, subtitle: model.subtitle,
+            property var songData: ({kind: model.kind || "song", videoId: model.videoId, title: model.title, subtitle: model.subtitle,
                                      thumbnail: model.thumbnail, duration: model.duration, album: model.album,
                                      albumId: model.albumId, artistLinksJson: model.artistLinksJson,
                                      likeStatus: model.likeStatus, playable: model.playable})

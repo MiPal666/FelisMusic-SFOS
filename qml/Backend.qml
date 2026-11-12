@@ -9,6 +9,7 @@ Item {
     signal loginSucceeded()
     signal loginFailed()
     signal navigateRequested(string destination)
+    signal openResultRequested(var item)
     signal catalogReady(var result)
     signal catalogFailed(var result)
     signal contentReady(var result)
@@ -118,7 +119,9 @@ Item {
     property alias songs: results
     property alias searchPlaylists: playlistSearchResults
     property bool searchShowsPlaylists: false
-    property string searchResultType: "songs"
+    property string searchResultType: "all"
+    property string searchResultScope: "catalog"
+    property alias searchResults: allSearchResults
     readonly property bool searchShowsCollections: searchResultType === "albums" || searchResultType === "artists"
     property alias searchCollections: collectionSearchResults
     readonly property bool paused: audio.playbackState === Audio.PausedState
@@ -134,6 +137,7 @@ Item {
     ListModel { id: results }
     ListModel { id: playlistSearchResults }
     ListModel { id: collectionSearchResults }
+    ListModel { id: allSearchResults }
     ListModel { id: libraryResults }
     ListModel { id: playlistResults }
     ListModel { id: queueResults }
@@ -265,6 +269,8 @@ Item {
     }
 
     function beginPlaylistSelection(songs, title, collection) {
+        if (songs.some(function(song) { return song.kind === "episode" }))
+            return false
         if (!canRateSongs || playlistSave.pending || (playlistCreation.pending && playlistCreation.videoIds))
             return false
         var videoIds = songs.filter(function(song) {
@@ -626,7 +632,7 @@ Item {
             _catalogRequest += 1
         else if (lane === "content" && request === _contentRequest)
             _contentRequest += 1
-        else
+        else if (lane !== "content")
             return
         if (ready)
             py.call("felismusic.controller.cancel_browse", [lane, request === undefined ? null : request])
@@ -642,37 +648,69 @@ Item {
         _uri = ""
     }
 
-    function search(query, filter) {
-        // Keep legacy boolean callers compatible while using explicit types in the UI.
+    function searchSnapshot() {
+        var items = []
+        for (var i = 0; i < allSearchResults.count; ++i) {
+            var copy = {}
+            var row = allSearchResults.get(i)
+            Object.keys(row).forEach(function(key) { copy[key] = row[key] })
+            items.push(copy)
+        }
+        return items
+    }
+
+    function search(query, filter, scope) {
         var type = typeof filter === "string" ? filter : filter ? "playlists" : "songs"
-        if (!ready || query.trim().length === 0 || (type === "playlists" && !canRateSongs)
-                || ["songs", "playlists", "albums", "artists", "videos"].indexOf(type) < 0)
+        scope = scope || "catalog"
+        if (!ready || query.trim().length === 0
+                || ["catalog", "library", "uploads"].indexOf(scope) < 0
+                || (scope !== "catalog" && !canRateSongs)
+                || ["all", "songs", "playlists", "albums", "artists", "videos", "profiles", "podcasts", "episodes"].indexOf(type) < 0)
             return
-        if (searchResultType !== type) {
+        if (scope === "uploads" || (scope === "library" && ["all", "songs", "albums", "artists"].indexOf(type) < 0))
+            type = "all"
+        if (searchResultType !== type || searchResultScope !== scope) {
             results.clear()
             playlistSearchResults.clear()
             collectionSearchResults.clear()
+            allSearchResults.clear()
         }
         searchResultType = type
+        searchResultScope = scope
         searchShowsPlaylists = type === "playlists"
         errorMessage = ""
         searchBusy = true
         hasSearched = true
         _searchRequest += 1
-        py.call("felismusic.controller.search", [query, _searchRequest, type])
+        py.call("felismusic.controller.search", [query, _searchRequest, type, scope])
     }
 
     function finishSearch(result) {
         if (result.request !== _searchRequest)
             return
-        var model = searchShowsCollections ? collectionSearchResults : searchShowsPlaylists ? playlistSearchResults : results
-        var items = searchShowsCollections ? result.collections : searchShowsPlaylists ? result.playlists : result.songs
-        model.clear()
-        for (var i = 0; i < items.length; ++i) {
-            if (!searchShowsPlaylists || !isPlaylistDeleted(items[i].playlistId))
-                model.append(items[i])
+        if (result.items) {
+            allSearchResults.clear()
+            for (var row = 0; row < result.items.length; ++row) {
+                var item = result.items[row]
+                if (item.kind !== "playlist" || !isPlaylistDeleted(item.playlistId))
+                    allSearchResults.append(item)
+            }
+        } else {
+            // Compatibility with an already-running older Python request.
+            var model = searchShowsCollections ? collectionSearchResults : searchShowsPlaylists ? playlistSearchResults : results
+            var items = searchShowsCollections ? result.collections : searchShowsPlaylists ? result.playlists : result.songs
+            model.clear()
+            for (var i = 0; i < items.length; ++i) {
+                if (!searchShowsPlaylists || !isPlaylistDeleted(items[i].playlistId))
+                    model.append(items[i])
+            }
         }
         searchBusy = false
+    }
+
+    function loadMoreContent(request) {
+        if (ready && request >= 0)
+            py.call("felismusic.controller.request_more", ["content", request])
     }
 
     function playSong(song) {
@@ -864,7 +902,7 @@ Item {
 
     function appendQueueRow(sourceIndex) {
         var song = _queueSnapshot[sourceIndex]
-        queueResults.append({videoId: song.videoId, title: song.title, subtitle: song.subtitle,
+        queueResults.append({kind: song.kind || "song", videoId: song.videoId, title: song.title, subtitle: song.subtitle,
                              thumbnail: song.thumbnail, duration: song.duration,
                              album: song.album, likeStatus: song.likeStatus,
                              albumId: song.albumId, artistLinksJson: song.artistLinksJson,
@@ -1172,6 +1210,8 @@ Item {
     }
 
     function loadSongLibrary(song) {
+        if (song && ["upload_song", "episode"].indexOf(song.kind) >= 0)
+            return
         if (!canRateSongs || !song.playable || songLibraryAction.writing
                 || (songLibraryAction.pending && songLibraryAction.videoId === song.videoId))
             return
@@ -1303,6 +1343,7 @@ Item {
         results.clear()
         playlistSearchResults.clear()
         collectionSearchResults.clear()
+        allSearchResults.clear()
         currentSong = ({})
         accountBusy = true
         resetSongAccountState()
@@ -1334,6 +1375,7 @@ Item {
         results.clear()
         playlistSearchResults.clear()
         collectionSearchResults.clear()
+        allSearchResults.clear()
         accountBusy = true
         resetSongAccountState()
         errorMessage = ""
@@ -1364,6 +1406,8 @@ Item {
     }
 
     function startMix(song) {
+        if (song && ["upload_song", "episode"].indexOf(song.kind) >= 0)
+            return false
         var seed = Queue.snapshot([song])[0]
         if (!ready || !seed.playable)
             return false

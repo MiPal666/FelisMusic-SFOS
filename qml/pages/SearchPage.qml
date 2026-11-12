@@ -1,6 +1,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import ".."
+import "../SearchOptions.js" as SearchOptions
 
 Page {
     id: page
@@ -9,49 +10,38 @@ Page {
     property bool selectingSongs: false
     property var selectedSongIndices: []
     property int selectionSaveRequest: -1
-    property int searchTypeIndex: Math.max(0, ["songs", "playlists", "albums", "artists", "videos"].indexOf(backend.searchResultType))
+    property string queryText: ""
+    property string searchFilter: backend.searchResultType
+    property string searchScope: backend.searchResultScope
     readonly property real cutoutDepth: Screen.hasCutouts ? Math.max(0, Screen.topCutout.y + Screen.topCutout.height) : 0
     readonly property real safeTopInset: orientation === Orientation.Portrait ? cutoutDepth : 0
     readonly property real safeLeftInset: orientation === Orientation.Landscape ? cutoutDepth : 0
     readonly property real safeRightInset: orientation === Orientation.LandscapeInverted ? cutoutDepth : 0
     readonly property real safeBottomInset: orientation === Orientation.PortraitInverted ? cutoutDepth : 0
     readonly property bool selectionActionsReady: backend.ready && backend.canRateSongs
-        && !backend.searchBusy && !backend.searchShowsPlaylists
-        && ((backend.searchResultType === "songs" && searchTypeIndex === 0)
-            || (backend.searchResultType === "videos" && searchTypeIndex === 4))
-        && backend.hasSearched && !backend.errorMessage.length && !backend.mixBusy && backend.songs.count > 0
+        && !backend.searchBusy && backend.searchResultType === searchFilter && backend.searchResultScope === searchScope
+        && backend.hasSearched && !backend.errorMessage.length && !backend.mixBusy && backend.searchResults.count > 0
+        && backend.searchSnapshot().some(function(item) { return item.playable })
     allowedOrientations: Orientation.All
 
-    function searchTypeLabel() {
-        return [qsTr("Songs"), qsTr("Playlists"), qsTr("Albums"), qsTr("Artists"), qsTr("Videos")][searchTypeIndex] || qsTr("Songs")
-    }
-
     function chooseSearchType(key) {
-        var index = ["songs", "playlists", "albums", "artists", "videos"].indexOf(key)
-        if (index < 0 || (key === "playlists" && !backend.canRateSongs))
+        if (SearchOptions.types(searchScope).indexOf(key) < 0)
             return
         clearSongSelection()
-        searchTypeIndex = index
+        searchFilter = key
+    }
+
+    function chooseSearchScope(key) {
+        if (["catalog", "library", "uploads"].indexOf(key) < 0 || (key !== "catalog" && !backend.canRateSongs))
+            return
+        clearSongSelection()
+        searchScope = key
+        if (SearchOptions.types(key).indexOf(searchFilter) < 0)
+            searchFilter = "all"
     }
 
     function selectedSearchFilter() {
-        return ["songs", "playlists", "albums", "artists", "videos"][searchTypeIndex] || "songs"
-    }
-
-    function resultTitle() {
-        if (backend.searchResultType === "videos") return qsTr("Videos")
-        if (backend.searchResultType === "albums") return qsTr("Albums")
-        if (backend.searchResultType === "artists") return qsTr("Artists")
-        return backend.searchShowsPlaylists ? qsTr("Playlists") : qsTr("Songs")
-    }
-
-    function openCollection(item) {
-        if (!backend.searchShowsCollections)
-            return
-        pageStack.push(Qt.resolvedUrl("ContentPage.qml"), {
-            backend: page.backend, kind: backend.searchResultType === "albums" ? "album" : "artist",
-            browseId: item.browseId, title: item.title
-        })
+        return SearchOptions.types(searchScope).indexOf(searchFilter) >= 0 ? searchFilter : "all"
     }
 
     function clearSongSelection() {
@@ -61,7 +51,8 @@ Page {
     }
 
     function toggleSongSelection(index) {
-        if (!selectingSongs || !selectionActionsReady)
+        if (!selectingSongs || !selectionActionsReady || index < 0 || index >= backend.searchResults.count
+                || !backend.searchResults.get(index).playable)
             return
         selectionSaveRequest = -1
         selectedSongIndices = selectedSongIndices.indexOf(index) < 0
@@ -74,8 +65,8 @@ Page {
             return
         selectingSongs = true
         var indices = []
-        for (var i = 0; i < backend.songs.count; ++i) {
-            if (backend.songs.get(i).playable)
+        for (var i = 0; i < backend.searchResults.count; ++i) {
+            if (backend.searchResults.get(i).playable)
                 indices.push(i)
         }
         selectionSaveRequest = -1
@@ -86,9 +77,9 @@ Page {
         if (!selectingSongs || !selectionActionsReady)
             return []
         var songs = []
-        for (var i = 0; i < backend.songs.count; ++i) {
-            if (selectedSongIndices.indexOf(i) >= 0)
-                songs.push(backend.songs.get(i))
+        for (var i = 0; i < backend.searchResults.count; ++i) {
+            if (selectedSongIndices.indexOf(i) >= 0 && backend.searchResults.get(i).playable)
+                songs.push(backend.searchResults.get(i))
         }
         return songs
     }
@@ -109,11 +100,21 @@ Page {
             clearSongSelection()
     }
 
-    onSelectionActionsReadyChanged: {
-        if (!selectionActionsReady)
-            clearSongSelection()
+    function playResult(index) {
+        var snapshot = backend.searchSnapshot()
+        if (index < 0 || index >= snapshot.length || !snapshot[index].playable)
+            return false
+        var target = snapshot.slice(0, index).filter(function(item) { return item.playable }).length
+        var songs = snapshot.filter(function(item) { return item.playable })
+        if (!backend.startQueue(songs, target, "", qsTr("Search")))
+            return false
+        pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
+        return true
     }
-    onSearchTypeIndexChanged: clearSongSelection()
+
+    onSearchFilterChanged: clearSongSelection()
+    onSearchScopeChanged: clearSongSelection()
+    onSelectionActionsReadyChanged: { if (!selectionActionsReady) clearSongSelection() }
 
     SilicaListView {
         id: list
@@ -125,23 +126,15 @@ Page {
         anchors.rightMargin: page.safeRightInset
         anchors.bottom: selectionBar.top
         anchors.bottomMargin: page.safeBottomInset
-        model: backend.searchShowsCollections ? backend.searchCollections
-             : backend.searchShowsPlaylists ? backend.searchPlaylists : backend.songs
+        model: backend.searchResults
         clip: true
         BrowseMenu {
             backend: page.backend
             currentDestination: "search"
-            showSelectSongs: ((backend.searchResultType === "songs" && page.searchTypeIndex === 0)
-                || (backend.searchResultType === "videos" && page.searchTypeIndex === 4)) && !backend.searchShowsPlaylists
-                && backend.canRateSongs && !page.selectingSongs
+            showSelectSongs: page.selectionActionsReady && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
-            onSelectSongsRequested: {
-                if (page.selectionActionsReady) {
-                    page.forceActiveFocus()
-                    page.selectingSongs = true
-                }
-            }
-            showSelectAllSongs: page.selectingSongs || showSelectSongs
+            onSelectSongsRequested: { page.forceActiveFocus(); page.selectingSongs = true }
+            showSelectAllSongs: page.selectionActionsReady
             selectAllSongsEnabled: page.selectionActionsReady
             onSelectAllSongsRequested: page.selectAllSongs()
             showSelectionQueueActions: page.selectingSongs
@@ -149,7 +142,7 @@ Page {
             onSelectionQueueRequested: page.enqueueSelectedSongs(next)
             showSelectionSave: page.selectingSongs
             selectionSaveEnabled: page.selectionActionsReady && page.selectedSongIndices.length > 0
-                && !backend.playlistSave.pending
+                && !backend.playlistSave.pending && page.selectedSongs().every(function(song) { return song.kind !== "episode" })
             onSelectionSaveRequested: {
                 if (page.beginSelectedSongsSave())
                     pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
@@ -159,68 +152,52 @@ Page {
             width: list.width
             spacing: Theme.paddingSmall
             PageHeader { title: qsTr("Search") }
-            Item {
-                id: typeHost
+            InlineChoice {
+                id: scopeChoice
                 width: parent.width
-                // ContextMenu is bottom-anchored to its host. Growing the host
-                // puts every option below the button, without ComboBox recentering.
-                height: typeButton.height + (typeMenu.parent === typeHost ? typeMenu.height : 0)
-                ValueButton {
-                    id: typeButton
-                    width: parent.width
-                    label: qsTr("Search for")
-                    value: page.searchTypeLabel() + " ▾"
-                    onClicked: {
-                        page.forceActiveFocus()
-                        if (typeMenu.active)
-                            typeMenu.close()
-                        else {
-                            list.positionViewAtBeginning()
-                            typeMenu.open(typeHost)
-                        }
-                    }
-                }
-                ContextMenu {
-                    id: typeMenu
-                    MenuItem { text: qsTr("Songs"); onClicked: page.chooseSearchType("songs") }
-                    MenuItem {
-                        text: qsTr("Playlists")
-                        enabled: backend.canRateSongs
-                        onClicked: page.chooseSearchType("playlists")
-                    }
-                    MenuItem { text: qsTr("Albums"); onClicked: page.chooseSearchType("albums") }
-                    MenuItem { text: qsTr("Artists"); onClicked: page.chooseSearchType("artists") }
-                    MenuItem { text: qsTr("Videos"); onClicked: page.chooseSearchType("videos") }
-                }
+                label: qsTr("Search in")
+                selectedKey: page.searchScope
+                options: [
+                    {key: "catalog", title: SearchOptions.scopeTitle("catalog")},
+                    {key: "library", title: SearchOptions.scopeTitle("library"), enabled: backend.canRateSongs},
+                    {key: "uploads", title: SearchOptions.scopeTitle("uploads"), enabled: backend.canRateSongs}
+                ]
+                onOpening: { typeChoice.close(); page.forceActiveFocus(); list.positionViewAtBeginning() }
+                onChosen: page.chooseSearchScope(key)
+            }
+            InlineChoice {
+                id: typeChoice
+                width: parent.width
+                label: qsTr("Search for")
+                visible: page.searchScope !== "uploads"
+                selectedKey: page.selectedSearchFilter()
+                options: SearchOptions.filterOptions(page.searchScope)
+                onOpening: { scopeChoice.close(); page.forceActiveFocus(); list.positionViewAtBeginning() }
+                onChosen: page.chooseSearchType(key)
             }
             TextField {
-                id: query
                 width: parent.width
                 enabled: backend.ready
-                placeholderText: page.searchTypeIndex === 4 ? qsTr("Search videos")
-                    : page.searchTypeIndex === 2 ? qsTr("Search albums")
-                    : page.searchTypeIndex === 3 ? qsTr("Search artists")
-                    : page.searchTypeIndex === 1 ? qsTr("Search playlists") : qsTr("Search songs")
-                label: page.searchTypeIndex === 4 ? qsTr("Video or artist")
-                    : page.searchTypeIndex === 2 ? qsTr("Album name")
-                    : page.searchTypeIndex === 3 ? qsTr("Artist name")
-                    : page.searchTypeIndex === 1 ? qsTr("Playlist name") : qsTr("Song or artist")
+                text: page.queryText
+                onTextChanged: page.queryText = text
+                placeholderText: qsTr("Search YouTube Music")
+                label: qsTr("Search text")
                 EnterKey.iconSource: "image://theme/icon-m-search"
-                EnterKey.enabled: !backend.searchBusy && text.trim().length > 0
-                    && (page.searchTypeIndex !== 1 || backend.canRateSongs)
+                EnterKey.enabled: backend.ready && !backend.searchBusy && text.trim().length > 0
+                    && (page.searchScope === "catalog" || backend.canRateSongs)
                 EnterKey.onClicked: {
                     focus = false
-                    backend.search(text, page.selectedSearchFilter())
+                    backend.search(text, page.selectedSearchFilter(), page.searchScope)
                 }
             }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: qsTr("Search")
-                enabled: backend.ready && !backend.searchBusy && query.text.trim().length > 0
-                    && (page.searchTypeIndex !== 1 || backend.canRateSongs)
+                enabled: backend.ready && !backend.searchBusy && page.queryText.trim().length > 0
+                    && (page.searchScope === "catalog" || backend.canRateSongs)
                 onClicked: {
-                    query.focus = false
-                    backend.search(query.text, page.selectedSearchFilter())
+                    page.forceActiveFocus()
+                    backend.search(page.queryText, page.selectedSearchFilter(), page.searchScope)
                 }
             }
             BusyIndicator {
@@ -238,7 +215,9 @@ Page {
                 font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.Wrap
             }
-            SectionHeader { text: page.resultTitle() }
+            SectionHeader {
+                text: SearchOptions.typeTitle(backend.searchResultType) + " · " + SearchOptions.scopeTitle(backend.searchResultScope)
+            }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
@@ -252,51 +231,37 @@ Page {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 visible: backend.hasSearched && !backend.searchBusy && list.count === 0 && backend.errorMessage.length === 0
-                text: backend.searchResultType === "videos" ? qsTr("No videos found.")
-                    : backend.searchResultType === "albums" ? qsTr("No albums found.")
-                    : backend.searchResultType === "artists" ? qsTr("No artists found.")
-                    : backend.searchShowsPlaylists ? qsTr("No playlists found.") : qsTr("No songs found.")
+                text: qsTr("No results found.")
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeSmall
             }
         }
         delegate: ListItem {
-            id: songItem
+            id: resultRow
             width: list.width
             contentHeight: Theme.itemSizeMedium + Theme.paddingSmall
+            readonly property var item: backend.searchResults.get(index)
             readonly property bool selectedSong: page.selectingSongs && page.selectedSongIndices.indexOf(index) >= 0
+            enabled: !page.selectingSongs || model.playable
+            opacity: enabled ? 1 : Theme.opacityLow
             highlighted: down || menuOpen || (page.selectingSongs ? selectedSong
-                : !backend.searchShowsCollections && !backend.searchShowsPlaylists && backend.currentSong.videoId === model.videoId)
-            property var songData: backend.searchShowsCollections || backend.searchShowsPlaylists ? ({}) : ({videoId: model.videoId, title: model.title,
-                                     subtitle: model.subtitle, thumbnail: model.thumbnail,
-                                     duration: model.duration, album: model.album,
-                                     likeStatus: model.likeStatus, albumId: model.albumId,
-                                     artistLinksJson: model.artistLinksJson, playable: true})
-            menu: backend.searchShowsCollections || backend.searchShowsPlaylists || page.selectingSongs ? null : songMenu
-            Component {
-                id: songMenu
-                TrackActions { backend: page.backend; song: songItem.songData }
-            }
+                : model.playable && backend.currentSong.videoId === model.videoId)
+            menu: page.selectingSongs ? null : model.playable ? trackMenu : collectionMenu
+            Component { id: trackMenu; TrackActions { backend: page.backend; song: resultRow.item } }
+            Component { id: collectionMenu; CollectionActions { backend: page.backend; item: resultRow.item } }
             onClicked: {
-                if (page.selectingSongs)
-                    page.toggleSongSelection(index)
-                else if (backend.searchShowsCollections)
-                    page.openCollection(model)
-                else if (backend.searchShowsPlaylists)
-                    pageStack.push(Qt.resolvedUrl("PlaylistPage.qml"), {
-                        backend: backend, playlistId: model.playlistId, title: model.title
-                    })
-                else if (backend.playSong(songItem.songData))
-                    pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: backend})
+                if (page.selectingSongs) page.toggleSongSelection(index)
+                else if (model.playable) page.playResult(index)
+                else backend.openResultRequested(resultRow.item)
             }
             Label {
                 id: selectionMark
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.horizontalPageMargin
                 anchors.verticalCenter: parent.verticalCenter
-                visible: page.selectingSongs
-                text: songItem.selectedSong ? "✓" : "○"
-                color: songItem.selectedSong ? Theme.highlightColor : Theme.secondaryColor
+                visible: page.selectingSongs && model.playable
+                text: resultRow.selectedSong ? "✓" : "○"
+                color: resultRow.selectedSong ? Theme.highlightColor : Theme.secondaryColor
             }
             Image {
                 id: artwork
@@ -317,15 +282,13 @@ Page {
                 SongTitle {
                     width: parent.width
                     text: model.title
-                    color: songItem.highlighted ? Theme.highlightColor : Theme.primaryColor
-                    liked: !backend.searchShowsCollections && !backend.searchShowsPlaylists && backend.ratingFor(songItem.songData) === "LIKE"
+                    color: resultRow.highlighted ? Theme.highlightColor : Theme.primaryColor
+                    liked: model.playable && backend.ratingFor(resultRow.item) === "LIKE"
                 }
                 Label {
                     width: parent.width
-                    visible: !backend.searchShowsPlaylists
-                    text: visible ? model.subtitle + (backend.searchShowsCollections
-                        ? (model.year ? " · " + model.year : "")
-                        : (model.duration ? " · " + model.duration : "")) : ""
+                    text: SearchOptions.typeTitle(model.kind) + (model.subtitle ? " · " + model.subtitle : "")
+                        + (model.duration ? " · " + model.duration : model.year ? " · " + model.year : "")
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: Theme.secondaryColor
                     truncationMode: TruncationMode.Fade
@@ -353,22 +316,12 @@ Page {
             onClicked: page.clearSongSelection()
         }
     }
-    PlaybackBar {
-        id: player
-        width: parent.width
-        anchors.bottom: parent.bottom
-        backend: page.backend
-    }
+    PlaybackBar { id: player; width: parent.width; anchors.bottom: parent.bottom; backend: page.backend }
     Connections {
         target: backend
-        onSearchBusyChanged: {
-            if (backend.searchBusy)
-                page.clearSongSelection()
-        }
-        onSearchResultTypeChanged: {
-            page.searchTypeIndex = Math.max(0, ["songs", "playlists", "albums", "artists", "videos"].indexOf(backend.searchResultType))
-            page.clearSongSelection()
-        }
+        onSearchBusyChanged: { if (backend.searchBusy) page.clearSongSelection() }
+        onSearchResultTypeChanged: { page.searchFilter = backend.searchResultType; page.clearSongSelection() }
+        onSearchResultScopeChanged: { page.searchScope = backend.searchResultScope; page.clearSongSelection() }
         onPlaylistSaveChanged: {
             if (page.selectionSaveRequest === backend._playlistSaveRequest
                     && (backend.playlistSave.outcome === "verified" || backend.playlistSave.outcome === "created"))

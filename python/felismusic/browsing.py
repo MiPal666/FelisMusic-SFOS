@@ -308,6 +308,10 @@ def artist_sort_orders(items, releases=False):
 
 
 def content_pages(api, kind, browse_id, section, cancelled):
+    if kind in ('profile', 'podcast', 'upload_album', 'upload_artist'):
+        from .search_details import pages
+        yield from pages(api, kind, browse_id, section, cancelled)
+        return
     accumulated = []
     for page in _content_pages(api, kind, browse_id, section, cancelled):
         if kind == 'artist':

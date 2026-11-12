@@ -1,5 +1,67 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-69 – nativní nabídka sekcí interpreta
+
+Michal hlásí 68 jinak v pořádku a požaduje upravit sekce interpreta na trase
+Hledat → Knihovna → Interpret → Otevřít interpreta. ContentPage nahrazuje
+stránkový výběr společným InlineChoice z Hledání. Nabídka se rozbaluje pod
+volbou, neotevírá novou stránku a viewport rezervuje výřez ve všech orientacích.
+Stejný ovladač sdílí profil (Videa/Playlisty). Význam a API sekcí zůstávají;
+řazení a jiné starší výběry se nyní nemigrují. Geometrický Qt test ověřuje
+SearchPage i ContentPage ve všech čtyřech orientacích. Prošlo 344 testů,
+kontrola syntaxe ContentPage a kompilace českého překladu. Michal potvrdil
+celé sestavení 69 jako funkční na Jolle, včetně celého bloku Hledání z 68.
+
+## Sestavení 0.1.0-68 – celé Hledání v jednom bloku
+
+Michal potvrdil 67 a požádal dokončit celou sekci místo jednoho filtru na build.
+Commit 67 je `421eb1f`; celý blok 68 Michal následně ověřil v sestavení 69.
+
+Katalog nabízí Vše, Skladby, Videa, Alba, Interprety, Playlisty, Profily,
+Podcasty a Epizody. Knihovna nabízí Vše/Skladby/Alba/Interprety; Nahrané
+hledají bez typu. Volby se řídí desktopovým `search(mode, scope)` a limit je 20.
+Soukromé rozsahy vyžadují účet a nikdy nespadají do anonymního katalogu.
+Převzatý `search_adapter.py` respektuje serverem zvolenou záložku Knihovny
+bez změny sdíleného klienta a zachovává veřejný parser i continuations.
+
+Smíšené výsledky mají jednotné role, označení typu a odpovídající detail.
+Dlouhé podržení skladby/videa/nahrané skladby/epizody nabízí TrackActions;
+kolekce mají Otevřít/Informace a po otevření příslušné akce detailu. Informace
+kolekce zobrazují metadata z výsledku, ne nový požadavek na plný souhrn.
+Výběr jednotlivých skladeb i Vybrat vše označí pouze přehratelné řádky,
+zachová duplicitní výskyty i pořadí. Klepnutí na audio nyní tvoří frontu
+ze všech přehratelných výsledků od zvoleného výskytu, jako desktop.
+Nový dotaz/rozsah, změna účtu a opožděné odpovědi nesmějí obnovit starý výběr.
+
+Nové návazné větve: soukromé nahrané album a interpret (jejich vlastní API,
+obálky a privátní odkazy); profil s oddělenými videi/playlisty; podcast a epizody
+včetně odlišení SE, RDPN a běžného podcastu. Profily používají přesný desktopový
+parser a ruční pokračování přes Načíst další. Při chybě další stránky zůstane
+původní kurzor i načtené řádky, tlačítko nabídne nový pokus. Zaparkovaná čtečka
+přežije vnořený detail a zruší se při zániku stránky nebo Obnovit. Přehrání
+profilu používá kopii načtené části, neváže frontu na další ruční pokračování.
+
+Typ skladby přežije kopii fronty i Informace: nahrané a explicitní epizody
+nenabízejí katalogový mix ani zápis do katalogové knihovny; explicitní epizody
+se neukládají do hudebního playlistu. Stejně jako desktop ponecháváme generické
+řádky bez resultType z podcastového API jako běžné skladby. Rating zůstává
+řízen videoId. Veřejné sdílení je samostatný zbývající blok, tímto není dokončeno.
+
+Vzor z 66 je vyčleněn do InlineChoice.qml: dvě nativní nabídky se vzájemně
+zavírají, rozbalují se dolů a celý viewport respektuje výřez JP2026. Starší
+výběrové stránky se hromadně nemigrují. Profily/Podcasty/Nahrané na hlavním
+rozcestníku zatím zůstávají neaktivní – tento blok dokončuje jejich hledání
+a detaily, nikoli vstupní knihovní sekce nebo správu odběrů podcastů.
+
+Automatické ověření: celá sada 343 testů, reálný Qt ListModel se smíšenými
+rolemi a nezávislou kopií fronty, všechny kombinace filtrů/rozsahů, soukromá
+autentizace, opožděné odpovědi, navigace, výběr výskytů, endpointy detailů,
+ruční cursor/retry/úklid, převzaté regresní testy parsování knihovny/profilů
+/nahraných odkazů. Syntaxe všech 32 QML souborů a český překlad prošly.
+SDK build zde nelze dokončit: docker.sock permission denied, následně SDK
+zkouší nedostupný VirtualBox. Pokus byl ukončen; oprávnění se neměnila.
+Michal následně sestavil a otestoval celý blok v 69 a potvrdil jeho funkčnost.
+
 ## Sestavení 0.1.0-67 – katalogové hledání videí
 
 Nabídka hledání přidává pátý typ Videa. API používá filtr videos stejně

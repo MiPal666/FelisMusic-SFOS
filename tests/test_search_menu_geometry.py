@@ -12,10 +12,17 @@ from test_replay import ROOT
 @unittest.skipUnless(importlib.util.find_spec('PyQt5'), 'Qt 5 bindings required')
 class SearchMenuGeometryTests(unittest.TestCase):
     def test_expanded_options_stay_below_control_inside_safe_viewport(self):
-        source = (ROOT / 'qml/pages/SearchPage.qml').read_text()
+        self.check_geometry('SearchPage')
+
+    def test_artist_sections_respect_the_cutout_in_all_orientations(self):
+        self.check_geometry('ContentPage')
+
+    def check_geometry(self, page):
+        source = (ROOT / ('qml/pages/' + page + '.qml')).read_text()
         insets = re.search(r'    readonly property real cutoutDepth:.*?(?=\n    readonly property bool selectionActionsReady)', source, re.S).group()
         margins = '\n'.join(re.findall(r'        anchors\.(?:top|left|right|bottom)Margin: page\.safe\w+', source))
-        host_height = re.search(r'                height: typeButton\.height.*', source).group()
+        choice = (ROOT / 'qml/InlineChoice.qml').read_text()
+        host_height = re.search(r'    implicitHeight: button\.height.*', choice).group().replace('implicitHeight:', 'height:').replace('button.', 'typeButton.').replace('menu.', 'typeMenu.').replace('=== choice', '=== typeHost')
         qml = '''import QtQuick 2.6
 Item {
  id: page
