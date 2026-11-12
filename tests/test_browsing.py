@@ -14,6 +14,19 @@ A,B='ojvldIzbaMo','abcdefghijk'
 
 
 class BrowsingTests(unittest.TestCase):
+    def test_liked_sort_indices_arrive_only_on_completion_and_keep_occurrences(self):
+        songs = [{'videoId': 'same', 'title': 'Zulu', 'subtitle': ''},
+                 {'videoId': 'same', 'title': 'Straße', 'subtitle': 'B'},
+                 {'videoId': 'other', 'title': 'STRASSE', 'subtitle': 'A'},
+                 {'videoId': 'same', 'title': 'Straße', 'subtitle': 'B'}]
+        with patch('felismusic.browsing.playlist_pages', return_value=iter([
+                {'songs': songs[:2], 'more': True}, {'songs': songs[2:], 'more': False}])):
+            pages = list(browsing.catalog_pages(Mock(), 'liked', lambda: False))
+        self.assertNotIn('sortOrders', pages[0])
+        self.assertEqual(pages[1]['sortOrders']['a_to_z'], [2, 1, 3, 0])
+        self.assertEqual(pages[1]['sortOrders']['z_to_a'], [0, 1, 3, 2])
+        self.assertEqual(pages[0]['items'] + pages[1]['items'], songs)
+
     def test_playlist_sort_stream_preserves_ids_and_stable_unicode_names(self):
         raw = [({'playlistId': 'PLz', 'title': 'Zulu'}),
                ({'playlistId': 'PLa', 'title': 'Alpha'}),

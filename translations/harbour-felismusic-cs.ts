@@ -693,6 +693,7 @@
   </context>
   <context>
     <name>CatalogPage</name>
+    <message><source>YTM default</source><translation>Výchozí YTM</translation></message>
     <message><source>Sort by</source><translation>Řadit podle</translation></message>
     <message><source>Recently added</source><translation>Nedávno přidané</translation></message>
     <message><source>A–Z</source><translation>A–Z</translation></message>

@@ -1,5 +1,17 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-61 – místní řazení Oblíbené hudby
+
+Oblíbená hudba podporuje Výchozí YTM, A–Z a Z–A. Stejně jako desktopové
+sortLiked se řazení zpřístupní až po úplném načtení a dále nevyžaduje
+síťový požadavek. Python připraví stabilní pořadí výskytů podle casefold
+názvu a podtitulu, QML zachovává původní snapshot pro návrat na YTM.
+Nové načtení nejdříve zobrazuje serverové dávky; zvolený abecední režim
+se použije až na kompletní výsledek. Při chybě zůstane dostupná načtená
+část a řazení je zablokované. Změna ruší výběr, nikoli přehrávání.
+
+Michal ověřil 60. Michal potvrdil sestavení 61 jako funkční na Jolle.
+
 ## Sestavení 0.1.0-60 – řazení seznamu playlistů
 
 Playlisty mají volby Výchozí YTM, A–Z a Z–A v nabídce Řadit podle.

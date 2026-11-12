@@ -153,3 +153,7 @@ Sestavení 60 přidává řazení seznamu playlistů (Výchozí YTM, A–Z, Z–
 Lokální casefold odpovídá desktopu; shodné názvy zachovají pořadí YTM
 namísto desktopového podtitulu jako druhého klíče. Průběžně načtené
 položky se řadí po každé dávce. Michal ověřil sestavení 60 na Jolle.
+
+Sestavení 61 doplňuje lokální řazení kompletní Oblíbené hudby podle
+desktopového sortLiked (Výchozí YTM, A–Z, Z–A), bez nového stahování
+při změně pořadí. Zachovává výskyty a původní pořadí. Michal ověřil na Jolle.

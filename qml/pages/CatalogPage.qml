@@ -7,10 +7,13 @@ Page {
     objectName: "felismusic-" + category
     property var backend
     property string category
-    property string sortOrder: "recently_added"
-    readonly property bool sortable: ["songs", "albums", "artists"].indexOf(category) >= 0
+    property string sortOrder: category === "liked" ? "" : "recently_added"
+    property var likedDefault: []
+    property var likedSortOrders: ({})
+    readonly property bool sortable: ["songs", "albums", "artists", "liked"].indexOf(category) >= 0
     readonly property var sortOptions: [
-        {key: "recently_added", title: qsTr("Recently added")},
+        {key: category === "liked" ? "" : "recently_added",
+         title: category === "liked" ? qsTr("YTM default") : qsTr("Recently added")},
         {key: "a_to_z", title: qsTr("A–Z")},
         {key: "z_to_a", title: qsTr("Z–A")}
     ]
@@ -99,7 +102,9 @@ Page {
         errorText = ""
         rows.clear()
         selection = []
-        request = sortable ? backend.loadCatalog(category, sortOrder) : backend.loadCatalog(category)
+        likedDefault = []
+        likedSortOrders = ({})
+        request = sortable && category !== "liked" ? backend.loadCatalog(category, sortOrder) : backend.loadCatalog(category)
         if (request < 0) {
             busy = false
             errorText = qsTr("Sign in to open this list.")
@@ -109,10 +114,27 @@ Page {
         if (!sortable || busy || sortOptions.every(function(option) { return option.key !== order })
                 || sortOrder === order)
             return
+        if (category === "liked" && (!loaded || errorText.length || !likedSortOrders.a_to_z))
+            return
         clearSongSelection()
         sortOrder = order
-        reload()
+        if (category === "liked")
+            applyLikedSort()
+        else
+            reload()
         list.positionViewAtBeginning()
+    }
+
+    function applyLikedSort() {
+        if (category !== "liked" || busy || errorText.length || !likedSortOrders.a_to_z)
+            return
+        clearSongSelection()
+        selection = sortOrder ? likedSortOrders[sortOrder].map(function(index) {
+            return likedDefault[index]
+        }) : likedDefault.slice()
+        rows.clear()
+        for (var i = 0; i < selection.length; ++i)
+            rows.append(selection[i])
     }
 
     function cancelPending() {
@@ -136,6 +158,8 @@ Page {
             backend: page.backend
             showSort: page.sortable && !page.selectingSongs
             sortEnabled: backend.ready && backend.canRateSongs && !page.busy
+                && (page.category !== "liked" || (page.loaded && !page.errorText.length
+                    && !!page.likedSortOrders.a_to_z))
             onSortRequested: {
                 var chooser = pageStack.push(Qt.resolvedUrl("SectionChoicePage.qml"), {
                     backend: page.backend, title: qsTr("Sort by"),
@@ -355,6 +379,12 @@ Page {
             for (var i = 0; i < result.items.length; ++i) rows.append(result.items[i])
             page.busy = result.more === true
             page.loaded = true
+            if (page.category === "liked" && !page.busy && result.sortOrders) {
+                page.likedDefault = page.selection.slice()
+                page.likedSortOrders = result.sortOrders
+                if (page.sortOrder)
+                    page.applyLikedSort()
+            }
         }
         onCatalogFailed: {
             if (result.request !== page.request) return

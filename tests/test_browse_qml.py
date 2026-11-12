@@ -271,6 +271,29 @@ state.changeSort('z_to_a');
 assert.deepEqual(Array.from(calls[1][1]),['songs',2,'z_to_a']);
 """, functions)
 
+    def test_liked_sort_is_local_reversible_and_rejects_incomplete_lists(self):
+        functions = [qml_function(name, 'qml/pages/CatalogPage.qml') for name in
+                     ('changeSort', 'applyLikedSort', 'clearSongSelection')]
+        self.check_js("""
+state.category='liked';state.sortable=true;state.busy=false;state.loaded=true;state.errorText='';
+state.sortOrder='';state.sortOptions=[{key:''},{key:'a_to_z'},{key:'z_to_a'}];
+state.likedDefault=[{videoId:'same',title:'Z'},{videoId:'same',title:'A'},{videoId:'last',title:'M'}];
+state.selection=state.likedDefault.slice();state.likedSortOrders={};
+state.rows={clear(){rows.length=0},append(x){rows.push(x)}};
+state.list={positionViewAtBeginning(){}};
+state.changeSort('a_to_z');assert.equal(state.sortOrder,'');
+state.likedSortOrders={a_to_z:[1,2,0],z_to_a:[0,2,1]};
+state.selectingSongs=true;state.selectedSongIndices=[0];
+state.changeSort('a_to_z');
+assert.deepEqual(rows.map(x=>x.title),['A','M','Z']);
+assert.equal(state.selectingSongs,false);
+state.changeSort('z_to_a');assert.deepEqual(rows.map(x=>x.title),['Z','M','A']);
+state.changeSort('');assert.deepEqual(rows.map(x=>x.title),['Z','A','M']);
+assert.equal(calls.length,0);
+state.errorText='incomplete';state.changeSort('a_to_z');assert.equal(state.sortOrder,'');
+state.errorText='';state.busy=true;state.changeSort('a_to_z');assert.equal(state.sortOrder,'');
+""", functions)
+
     def check_song_selection(self, page):
         functions = [qml_function(name, f'qml/pages/{page}.qml') for name in (
             'clearSongSelection', 'toggleSongSelection', 'selectedSongs', 'beginSelectedSongsSave',

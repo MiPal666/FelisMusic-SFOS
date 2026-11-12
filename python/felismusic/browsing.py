@@ -265,8 +265,18 @@ def catalog_pages(api, category, cancelled, order=None):
     elif category == 'mixes':
         yield {'items': personalized_mixes(api), 'more': False}
     elif category == 'liked':
+        accumulated = []
         for page in playlist_pages(api, 'LM', cancelled, liked=True):
-            yield {'items': page['songs'], 'more': page['more']}
+            accumulated.extend(page['songs'])
+            result = {'items': page['songs'], 'more': page['more']}
+            if not page['more']:
+                key = lambda index: (str(accumulated[index].get('title') or '').casefold(),
+                                     str(accumulated[index].get('subtitle') or '').casefold())
+                result['sortOrders'] = {
+                    'a_to_z': sorted(range(len(accumulated)), key=key),
+                    'z_to_a': sorted(range(len(accumulated)), key=key, reverse=True),
+                }
+            yield result
     elif category == 'songs':
         from .paging import LibrarySongPages
         for tracks, more in read_pages(LibrarySongPages(api, order=order), cancelled):
