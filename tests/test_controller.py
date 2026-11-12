@@ -12,6 +12,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 from felismusic.audio import PreparedAudio
 from felismusic.controller import Controller, normalize_songs
+from felismusic.library import collection_header
 from felismusic.session import SessionError
 
 
@@ -530,7 +531,7 @@ class ControllerTests(unittest.TestCase):
         self.controller.load_playlist("PL_example", 4)
         self.join()
         api.get_playlist.assert_called_once_with("PL_example", limit=None)
-        self.assertEqual(self.messages, [("playlist_ready", {"request": 4, "title": "Empty", "songs": [], "more": False})])
+        self.assertEqual(self.messages, [("playlist_ready", {"request": 4, "title": "Empty", "songs": [], "more": False, "header": collection_header({})})])
 
     def test_browse_failure_is_not_published_as_empty_success_or_raw_error(self):
         api = Mock()

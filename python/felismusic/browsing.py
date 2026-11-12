@@ -187,6 +187,7 @@ def artist_subscription_controls(data):
 
 def artist_metadata(data):
     return {'title': str(data.get('name') or ''), 'subtitle': '', 'year': '',
+            'header': library.collection_header(data),
             'thumbnail': library.thumbnail(data.get('thumbnails')) or library.thumbnail(data.get('thumbnail')),
             'artistSubscription': artist_subscription_controls(data),
             'radioId': (data.get('radioId') or '').strip() if isinstance(data.get('radioId'), str) else '',
@@ -205,6 +206,7 @@ def content(api, kind, browse_id, section, cancelled):
                               album_thumbnail=art, artists=data.get('artists')) for item in data.get('tracks') or []]
         return {'title': str(data.get('title') or ''), 'subtitle': library.artist_names(data.get('artists')),
                 'thumbnail': art, 'year': str(data.get('year') or ''), 'items': songs,
+                'header': library.collection_header(data, album=True),
                 'audioPlaylistId': data.get('audioPlaylistId') or '', 'albumLibrary': controls}
     if section not in ('library', 'songs', 'albums', 'singles') or (section == 'library' and not browse_id.startswith('MPLAUC')):
         raise ValueError('Invalid artist section')

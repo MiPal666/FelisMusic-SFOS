@@ -2,6 +2,7 @@
 
 Uses the upstream Desktop tab/profile/upload adapters, with no Qt dependency.
 """
+import json
 from . import library
 from .search_adapter import search_music
 
@@ -81,6 +82,8 @@ def normalize(item, forced='', scope='catalog'):
     if kind == 'upload_artist':
         candidate = item.get('radioId') or ''
         row['radioId'] = candidate.strip() if isinstance(candidate, str) and library.valid_playlist_id(candidate.strip()) else ''
+    if kind not in AUDIO_KINDS:
+        row['summaryJson'] = json.dumps(library.collection_header(item, album=kind in ('album', 'upload_album')), ensure_ascii=False)
     return row
 
 

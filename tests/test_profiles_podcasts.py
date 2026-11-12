@@ -116,7 +116,7 @@ class ProfileCacheTests(unittest.TestCase):
         script=r'''
 const assert=require('node:assert/strict'),vm=require('node:vm');
 const calls=[],rows=[];
-const state={kind:'profile',section:'videos',sectionKeys:['videos','playlists'],request:7,busy:false,loaded:true,
+const state={collectionHeader:{},kind:'profile',section:'videos',sectionKeys:['videos','playlists'],request:7,busy:false,loaded:true,
  profileSections:{},selection:[{videoId:'abcdefghijk',kind:'video'}],hasMore:true,manualMore:true,errorText:'',
  selectingSongs:true,selectedSongIndices:[0],selectionSaveRequest:0,
  backend:{ready:true,cancelPage(lane,request){calls.push([lane,request])}},
@@ -178,6 +178,7 @@ Item {
  property bool manualMore: true
  property string errorText: ''
  property var selection: [{key:'video'}]
+ property var collectionHeader: ({})
  property var profileSections: ({})
  property bool selectingSongs: true
  property var selectedSongIndices: [0]

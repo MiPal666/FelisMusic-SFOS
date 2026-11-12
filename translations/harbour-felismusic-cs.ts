@@ -1172,6 +1172,7 @@
         <source>Open link in browser</source>
         <translation>Otevřít odkaz v prohlížeči</translation>
     </message>
+    <message><source>Information</source><translation>Informace</translation></message>
 </context>
   <context>
     <name>NavigationPage</name>
@@ -1567,6 +1568,41 @@
     <message>
         <source>Open</source>
         <translation>Otevřít</translation>
+    </message>
+</context>
+<context>
+    <name>CollectionSummary</name>
+    <message>
+        <source>Loaded: %1 of %2</source>
+        <translation>Načteno: %1 z %2</translation>
+    </message>
+    <message>
+        <source>Loaded: %1</source>
+        <translation>Načteno: %1</translation>
+    </message>
+    <message>
+        <source>Available songs: %1 of %2</source>
+        <translation>Dostupné skladby: %1 z %2</translation>
+    </message>
+    <message>
+        <source>Songs: %1</source>
+        <translation>Skladby: %1</translation>
+    </message>
+    <message>
+        <source>Items: %1</source>
+        <translation>Položky: %1</translation>
+    </message>
+    <message>
+        <source>Total songs: %1</source>
+        <translation>Celkem skladeb: %1</translation>
+    </message>
+    <message>
+        <source>Available duration: %1</source>
+        <translation>Délka dostupných: %1</translation>
+    </message>
+    <message>
+        <source>Duration: %1</source>
+        <translation>Délka: %1</translation>
     </message>
 </context>
 </TS>

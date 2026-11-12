@@ -5,6 +5,7 @@ PullDownMenu {
     id: menu
     property var backend
     property string publicLink: ""
+    property var collectionInformation: null
     property string currentDestination: ""
     property bool showSort: false
     property bool sortEnabled: false
@@ -238,8 +239,22 @@ PullDownMenu {
     }
     Item {
         width: parent.width
-        visible: menu.publicLink.length > 0 && !menu.showSelectAllSongs
+        visible: (menu.publicLink.length > 0 || !!menu.collectionInformation) && !menu.showSelectAllSongs
             && !(menu.showSaveCollection || menu.showSelectSongs || menu.showSelectionQueueActions)
+            && !(menu.showSourcePlayback && !menu.showCollectionActions)
+        height: visible ? Theme.paddingLarge : 0
+    }
+    MenuItem {
+        text: qsTr("Information")
+        visible: !!menu.collectionInformation
+        height: visible ? implicitHeight : 0
+        onClicked: pageStack.push(Qt.resolvedUrl("pages/CollectionInfoPage.qml"), {
+            backend: menu.backend, information: menu.collectionInformation
+        })
+    }
+    Item {
+        width: parent.width
+        visible: !!menu.collectionInformation && menu.publicLink.length > 0
         height: visible ? Theme.paddingLarge : 0
     }
     MenuItem {
@@ -261,7 +276,7 @@ PullDownMenu {
     }
     Item {
         width: parent.width
-        visible: menu.publicLink.length > 0
+        visible: menu.publicLink.length > 0 || !!menu.collectionInformation
         height: visible ? Theme.paddingLarge : 0
     }
     MenuItem {

@@ -80,7 +80,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Přesunout/odebrat výskyty ve vlastním playlistu | Částečně | Od 41 odebrání jednoho výskytu, od 42 přesun o jednu pozici, od 48 také hromadné odebrání. SFOS uchovává rozehranou frontu jako samostatnou kopii. |
 | Zachování výběru při neúspěšném odebrání | Implementováno v 78, automaticky ověřeno | Pending blokuje akce, ne výběr. Read error zachová výběr i retry; uncertain zachová výběr, další zápis blokuje do Obnovit. Úspěch/změna modelu jej zruší. 422 testů včetně reálného Qt 5; na Michalovu žádost bez telefonní simulace chyby. |
 | Smazat vlastní playlist | Implementováno v 43 | Samostatné potvrzení a možnost ověřit nejednoznačnou odpověď bez dalšího zápisu. |
-| Souhrnná hlavička kolekce | Částečně | Základní titul, obal a část metadat existují; chybí úplný desktopový souhrn autor/rok/celkový počet/délka podle stavu načtení a jednotné akce celé kolekce. |
+| Souhrnná hlavička kolekce | Implementováno v 79, ověřeno na Jolle | Autor/rok, načtený/celkový/dostupný počet a známá délka, obal/popis v Info. Duplicity se sčítají, chybějící délky nejsou nula; mix nemá předstíraný konec. Ostatní sekce mají počet položek. 433 testů. |
 
 ## Mixy a doporučení
 
@@ -126,10 +126,12 @@ zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
    nemusí chybu spolehlivě vyvolat a timeout nepotvrzuje neprovedení zápisu.
 3. Sdílení veřejných odkazů (kopírovat/otevřít): na Michalovu žádost přesunuto
    před blok 2; Michal potvrdil 75 na Jolle, připraveno ke commitu.
-4. Cast a výstupy společně s hlasitostí/mute zvoleného výstupu. Fyzická tlačítka
-   Jolly pro Cast vyžadují vlastní integraci a ověření, nepředpokládat ji automaticky.
-5. Souhrny kolekcí.
-6. Cover v Lipsticku.
+4. Souhrny kolekcí: na Michalovu žádost nyní před Castem; implementováno v 79,
+   433 testů, Michal potvrdil 79 na Jolle; připraveno ke commitu.
+5. Cover v Lipsticku.
+6. Cast a výstupy společně s hlasitostí/mute až jako poslední funkční blok,
+   podle Michalova pokynu z 12. 11. Fyzická tlačítka Jolly pro Cast vyžadují
+   vlastní integraci a ověření, nepředpokládat ji automaticky.
 7. Michal projde celou funkční aplikaci a navrhne konečné ovládání/design;
    rozsáhlé přeuspořádání nabídek odložit do této fáze.
 

@@ -34,7 +34,7 @@ const state={sourceSong:song=>song,originContext:()=>({}),sourcePlaybackRequest:
              playlistSave:{},_playlistSaveRequest:0,playlistItemsChanged(){},
              playlistEdit:{},_playlistEditRequest:0,playlistEditor:null,_playlistRequest:0,_playlistLibraryId:'',
              playlistBusy:false,playlistHasMore:false,playlistError:'',playlistMove:{},_playlistMoveRequest:0,
-             playlistRemove:{},_playlistRemoveRequest:0,_removedPlaylistRows:{},queueSourceId:'',
+             playlistHeader:{},playlistRemove:{},_playlistRemoveRequest:0,_removedPlaylistRows:{},queueSourceId:'',
              playlistDelete:{},_playlistDeleteRequest:0,_deletedPlaylists:[],playlistDeleted(){},
              playlistSearchResults:{get count(){return searchRows.length;},get(index){return searchRows[index];},
                  remove(index,count){searchRows.splice(index,count);}},

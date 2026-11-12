@@ -1,5 +1,46 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-79 – souhrny kolekcí
+
+Po automaticky ověřené 78 Michal požádal o Souhrny kolekcí; Cast a hlasitost
+přesunul na konec funkčních bloků. Nové pořadí je v DESKTOP_PARITY.md.
+Přečteny desktop._collection_header / detailHeaderSummary, hlavička Main.qml
+a test_collection_headers.py. Souhrny používají již načtená data, bez nových API
+požadavků pouze kvůli hlavičce nebo Informacím.
+
+Alba, Nahraná alba a playlisty přenášejí autora/interprety, validní rok,
+serverový trackCount, délku kolekce, vlastní obal a popis. Neplatné boolean/
+textové počty se nepovažují za nulu; chybějící metadata se nevymýšlejí.
+Typed výsledky hledání a knihovní alba předávají stejný malý summaryJson
+pro Informace i bez otevření/stažení skladeb. Modely zachovávají jednotné role.
+
+CollectionSummary pod názvem detailu uvádí autora/rok, načtený počet při
+stránkování a dokončený počet po dočtení. Nedostupné řádky SFOS na rozdíl od
+části desktopových seznamů zachovává, proto explicitně rozlišuje počet
+přehratelných skladeb z celkového počtu. Délka se spočítá až pro dokončený
+seznam, ze všech přehratelných výskytů s kladnou známou délkou, včetně duplicit.
+Pokud chybí byť jedna délka, ponechá se pouze skutečná serverová délka kolekce
+nebo se údaj vynechá. Součet dostupných skladeb je tak označen. Mix ukazuje jen
+načtený počet, bez předstírané konečné délky/počtu. Interpret/profil/podcast
+ukazuje počet aktuální sekce; popis a další metadata pouze pokud je API dodá.
+
+Informace v pulldown detailu otevřou zachycený souhrn, obal a popis kolekce.
+Informace z řádku hledání/knihovny používají dostupná metadata, ne falešný nulový
+počet. Texty jsou plain text, zalamují se a neberou prostor dlouhým popisem na
+samotné stránce skladeb. Profilové cache zachovávají hlavičku příslušné sekce.
+Odebrání výskytů playlistu upraví známý celkový počet a zneplatní starou
+serverovou délku; souhrn přepočítá zbývající skladby. Přesun nemění součet.
+Mezery před/za Informacemi respektují již zobrazené skupiny a nevzniká dvojitá
+mezera za přehrávacími akcemi interpreta.
+
+Automatické ověření: 433 testů, včetně pravidel metadat, částečného/dokončeného
+seznamu, neznámé délky, nedostupných položek, duplicit, Nahraných, hledání,
+přepočtu po odebrání a stavů mezer v menu. Reálné Qt 5 ověřuje produkční
+souhrnné vazby/JS nad ListModel (Silica Label v host testu nahrazuje Qt Text),
+nikoli fyzické rozložení na telefonu. Syntaxe 33 QML/Python a kompilace českého
+katalogu (420 dokončených překladů) v pořádku. Michal potvrdil sestavení 79
+jako funkční na Jolle; připraveno ke commitu. Cast ani hlasitost nejsou součástí 79.
+
 ## Sestavení 0.1.0-78 – výběr po neúspěšném odebrání z playlistu
 
 Michal potvrdil 76–77, commit `64831b4`, a výslovně zadal testování tohoto

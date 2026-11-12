@@ -74,3 +74,6 @@ DISTFILES += qml/InlineChoice.qml qml/CollectionActions.qml qml/SearchOptions.js
 
 qml_root.files += qml/PublicLinks.js
 DISTFILES += qml/PublicLinks.js
+
+qml_root.files += qml/CollectionSummary.qml qml/Summary.js
+DISTFILES += qml/CollectionSummary.qml qml/Summary.js

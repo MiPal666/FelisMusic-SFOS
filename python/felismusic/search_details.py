@@ -23,7 +23,8 @@ def pages(api, kind, browse_id, section, cancelled, *, radio_id=None):
             items = [track(x, kind='upload_song', album_id=browse_id, album_name=title, artwork=art,
                            artists=data.get('artists')) for x in data.get('tracks') or []]
             yield dict(title=title, subtitle=library.artist_names(data.get('artists')), thumbnail=art,
-                       year=str(data.get('year') or ''), items=items, more=False)
+                       year=str(data.get('year') or ''), items=items, more=False,
+                       header=library.collection_header(data, album=True))
         else:
             raw = api.get_library_upload_artist(browse_id, limit=None) or []
             title = next((str(a.get('name') or '') for item in raw
@@ -63,7 +64,7 @@ def pages(api, kind, browse_id, section, cancelled, *, radio_id=None):
         # As on Desktop, explicit episode rows keep their type; generic tracks
         # returned by podcast collection APIs retain the standard song contract.
         items = [track(x, kind=x.get('resultType') or 'song', artwork=art) for x in raw]
-        yield dict(title=str(data.get('title') or ''), subtitle=subtitle, thumbnail=art, items=items, more=False)
+        yield dict(title=str(data.get('title') or ''), subtitle=subtitle, thumbnail=art, items=items, more=False, header=library.collection_header(data))
         return
     if kind != 'profile' or not library.valid_collection_id('artist', browse_id):
         raise ValueError('Unsupported detail')
@@ -74,7 +75,7 @@ def pages(api, kind, browse_id, section, cancelled, *, radio_id=None):
     if section not in blocks:
         raise ValueError('Invalid profile section')
     metadata = dict(title=data.get('name') or '', subtitle='', thumbnail=library.thumbnail(data.get('thumbnails')),
-                    section=section, sectionKeys=['videos', 'playlists'])
+                    section=section, sectionKeys=['videos', 'playlists'], header=library.collection_header(data))
     state = {'params': blocks[section].get('params'), 'started':False, 'complete':False}
     seen = set()
     while True:

@@ -7,7 +7,20 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-78** preserves selected playlist occurrences while a
+Current build **0.1.0-79** adds collection summaries to album/playlist details
+and Information: creator, valid year, loaded/total or available track counts,
+known duration, collection artwork and description. Partial lists and dynamic
+mixes do not claim a complete duration. Completed lists sum known playable
+occurrence lengths, including duplicates; missing lengths use only supplied
+collection metadata. Confirmed playlist removal updates counts and duration.
+Artist/profile/podcast sections show their current item counts.
+
+Metadata uses existing reads; Information does not fetch a collection just for
+its summary. Build 79 passes 433 tests, 33 QML/Python syntax checks and 420
+finished translations. Michal confirmed build 79 working on the Jolla. Cast and
+volume are deferred until after the remaining cover work, as requested.
+
+Build **0.1.0-78** preserves selected playlist occurrences while a
 removal is pending and after a read error or ambiguous write outcome. Actions
 remain locked during the request; an uncertain write cannot be retried until
 Refresh. Successful removal clears selection through the model's row changes.

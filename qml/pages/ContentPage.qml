@@ -21,6 +21,7 @@ Page {
     property string errorText: ""
     property string displayTitle: title
     property string subtitle: ""
+    property var collectionHeader: ({})
     property string artworkUrl: ""
     property var selection: []
     property var defaultRows: []
@@ -83,7 +84,7 @@ Page {
         if (kind !== "profile" || sectionKeys.indexOf(section) < 0 || request < 0 || (!loaded && !manualMore))
             return
         profileSections[section] = {request: request, items: selection.slice(), loaded: loaded,
-                                    hasMore: hasMore, manualMore: manualMore, errorText: errorText}
+                                    hasMore: hasMore, manualMore: manualMore, errorText: errorText, header: collectionHeader}
     }
 
     function clearProfileSections() {
@@ -108,6 +109,7 @@ Page {
             selection = cached.items.slice()
             rows.clear()
             for (var i = 0; i < selection.length; ++i) rows.append(selection[i])
+            collectionHeader = cached.header || ({})
             loaded = cached.loaded
             hasMore = cached.hasMore
             manualMore = cached.manualMore
@@ -243,6 +245,7 @@ Page {
         audioPlaylistId = ""
         artistRadioId = ""
         artistHasSongs = false
+        collectionHeader = ({})
         collectionControls = null
         collectionControlsUpdated = false
         collectionActionFailed = false
@@ -297,6 +300,10 @@ Page {
         model: rows
         clip: true
         BrowseMenu {
+            collectionInformation: page.selectingSongs ? null : ({kind: page.kind, browseId: page.browseId,
+                title: page.displayTitle, thumbnail: page.artworkUrl, subtitle: page.collectionHeader.creator || "",
+                year: page.collectionHeader.year || "", summaryText: collectionSummary.text,
+                description: page.collectionHeader.description || ""})
             publicLink: page.selectingSongs ? "" : backend.publicLink({kind: page.kind, browseId: page.browseId})
             backend: page.backend
             showSort: (page.kind === "artist" || page.kind === "upload_artist") && !page.selectingSongs
@@ -397,14 +404,12 @@ Page {
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
             }
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * x
-                text: page.subtitle
-                visible: text.length > 0
-                color: Theme.secondaryColor
-                font.pixelSize: Theme.fontSizeSmall
-                wrapMode: Text.Wrap
+            CollectionSummary {
+                id: collectionSummary
+                header: page.collectionHeader
+                items: page.loaded ? page.selection : null
+                complete: page.loaded && !page.busy && !page.hasMore && !page.errorText.length
+                songs: page.songList && ["profile", "podcast"].indexOf(page.kind) < 0
             }
             InlineChoice {
                 width: parent.width
@@ -599,6 +604,7 @@ Page {
             if (!page.collectionControlsUpdated)
                 page.collectionControls = result.artistSubscription || result.albumLibrary || null
             page.subtitle = result.subtitle + (result.year ? " · " + result.year : "")
+            page.collectionHeader = result.header || {creator: result.subtitle || "", year: result.year || "", thumbnail: result.thumbnail || ""}
             if (result.section && page.kind === "profile") page.section = result.section
             page.loaded = true
             page.hasMore = result.more === true

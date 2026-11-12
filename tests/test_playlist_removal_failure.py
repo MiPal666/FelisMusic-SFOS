@@ -89,6 +89,7 @@ Item {
   property string _playlistLibraryId: "PLmine"
   property int _playlistRemoveRequest: 0
   property var playlistEditor: ({})
+  property var playlistHeader: ({})
   property var playlistRemove: ({})
   property var playlistMove: ({})
   property var playlistDelete: ({})

@@ -60,6 +60,27 @@ def artist_links(value):
     return links
 
 
+def collection_header(data, *, album=False):
+    """Desktop header contract: validate metadata, never infer totals from a page."""
+    author = data.get("author") or data.get("channel") or ""
+    if isinstance(author, dict):
+        author = author.get("name") or ""
+    creator = artist_names(data.get("artists") or data.get("artist")) if album else author
+    year = data.get("year")
+    year = str(year).strip() if isinstance(year, (str, int)) and not isinstance(year, bool) else ""
+    if len(year) != 4 or not year.isdigit():
+        year = ""
+    total = data.get("trackCount")
+    if isinstance(total, str) and total.isascii() and total.isdigit():
+        total = int(total)
+    if isinstance(total, bool) or not isinstance(total, int) or total < 0:
+        total = None
+    return {"creator": creator if isinstance(creator, str) else "", "year": year,
+            "total": total, "duration": data.get("duration") if isinstance(data.get("duration"), str) else "",
+            "thumbnail": thumbnail(data.get("thumbnails")) or thumbnail(data.get("thumbnail")),
+            "description": data.get("description") if isinstance(data.get("description"), str) else ""}
+
+
 def song(item, *, album_id="", album_name="", album_thumbnail="", artists=None, kind=None):
     video_id = item.get("videoId") or ""
     playable = (isinstance(video_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id) is not None
@@ -78,7 +99,7 @@ def song(item, *, album_id="", album_name="", album_thumbnail="", artists=None, 
     uploaded = (item.get("entityId") or valid_collection_id("upload_album", target)
                 or any(valid_collection_id("upload_artist", a.get("id")) for a in effective_artists))
     return {"kind": kind or ("upload_song" if uploaded else "song"),
-            "browseId": "", "year": "", "videoId": video_id if playable else "", "playable": playable,
+            "summaryJson": "", "browseId": "", "year": "", "videoId": video_id if playable else "", "playable": playable,
             "title": item.get("title") or "", "subtitle": artist_names(effective_artists),
             "thumbnail": thumbnail(item.get("thumbnails")) or thumbnail(item.get("thumbnail")) or album_thumbnail,
             "duration": str(item.get("duration") or item.get("length") or ""),
@@ -102,6 +123,7 @@ def collections(items, kind):
                    subtitle=artist_names(item.get("artists")) if kind == "album" else "",
                    thumbnail=thumbnail(item.get("thumbnails")) or thumbnail(item.get("thumbnail")),
                    year=str(item.get("year") or ""))
+        row["summaryJson"] = json.dumps(collection_header(item, album=kind == "album"), ensure_ascii=False)
         rows.append(row)
     return rows
 
@@ -137,4 +159,4 @@ def playlist(data):
     # Keep unavailable rows and duplicate IDs: both are part of playlist order.
     tracks = [dict(song(item), setVideoId=str(item.get("setVideoId") or ""),
                    playlistVideoId=str(item.get("videoId") or "")) for item in data.get("tracks") or []]
-    return {"title": data.get("title") or "", "songs": tracks}
+    return {"title": data.get("title") or "", "songs": tracks, "header": collection_header(data)}

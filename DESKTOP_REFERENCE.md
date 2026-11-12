@@ -434,3 +434,24 @@ a produkční QML funkce/vazby nad reálným Qt 5 ListModel. Včetně timeoutu
 po skutečném aplikování změny na fake serveru, bez automatického opakování.
 Všech 422 testů prošlo; Michal výslovně delegoval chybové testy na Kláru.
 Telefonní simulace nebyla vyžadována ani tvrzena.
+
+## SFOS souhrny kolekcí – blok 79
+
+Reference: backend._collection_header / detailHeaderSummary a
+tests/test_collection_headers.py; Main.qml collectionHeaderSummary.
+Přebírá se rozlišení autora playlistu a interpreta alba, validace roku/count,
+načtené vs. dokončené části a sčítání pouze známých kladných délek všech
+dostupných výskytů (duplicitám se nic neodečítá).
+
+SFOS library.collection_header předává metadata v detailových dávkách
+a summaryJson řádcích. Summary.js + CollectionSummary.qml je vykreslí
+v detailu/Info bez dodatečného API dotazu. SFOS ponechává i nedostupné řádky,
+proto explicitně ukazuje dostupný počet a délku. Osobní mix má jen loaded count.
+Interpret/profil/podcast mají počet aktuální sekce; celé historické snapshoty
+a návrat ke zdroji se tím nedoplňují. Informace na detailu zachytí malý souhrn,
+popis a obal. Playlist removal aktualizuje total a zneplatní starý server duration.
+
+Ověření: test_collection_summary.py, regresní empty/model/profile-cache testy,
+433 testů celkem. Skutečný Qt 5 testuje produkční vazby s Qt Text místo Silica
+Label; fyzický telefonní vzhled se za automaticky ověřený nevydává.
+Michal následně potvrdil sestavení 79 jako funkční na Jolle.

@@ -33,7 +33,7 @@ class LibraryModelsTests(unittest.TestCase):
         self.assertEqual(result["songs"][3]["subtitle"], "Artist")
 
     def test_empty_playlist_is_a_successful_empty_model(self):
-        self.assertEqual(library.playlist({"title": "Empty", "tracks": []}), {"title": "Empty", "songs": []})
+        self.assertEqual(library.playlist({"title": "Empty", "tracks": []}), {"title": "Empty", "songs": [], "header": library.collection_header({})})
 
 
     def test_track_metadata_keeps_album_rating_and_radio_duration(self):

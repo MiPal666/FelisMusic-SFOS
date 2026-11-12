@@ -147,6 +147,10 @@ Page {
         clip: true
         model: backend.playlistSongs
         BrowseMenu {
+            collectionInformation: page.selectingSongs ? null : ({kind: "playlist", playlistId: page.playlistId,
+                title: backend.playlistTitle || page.title, thumbnail: backend.playlistHeader.thumbnail || "",
+                summaryText: collectionSummary.text, description: backend.playlistEditor
+                    ? backend.playlistEditor.description : backend.playlistHeader.description || ""})
             publicLink: page.selectingSongs ? "" : backend.publicLink({kind: "playlist", playlistId: page.playlistId})
             backend: page.backend
             showCollectionActions: page.finitePlaylist && !page.selectingSongs
@@ -225,6 +229,15 @@ Page {
         header: Column {
             width: list.width
             PageHeader { title: backend.playlistTitle || page.title || qsTr("Playlist") }
+            CollectionSummary {
+                id: collectionSummary
+                header: backend.playlistHeader
+                items: backend.playlistLoaded ? backend.playlistSnapshot() : null
+                revision: backend.playlistSongs.count
+                complete: backend.playlistLoaded && !backend.playlistHasMore && !backend.playlistBusy
+                    && !backend.playlistError.length && !backend.playlistDynamic
+                dynamic: backend.playlistDynamic
+            }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x

@@ -125,6 +125,7 @@ Item {
     property string libraryError: ""
     property string playlistError: ""
     property string playlistTitle: ""
+    property var playlistHeader: ({})
     property int _libraryRequest: 0
     property int _playlistRequest: 0
     property alias playlists: libraryResults
@@ -355,6 +356,7 @@ Item {
         playlistEditor = null
         _playlistLibraryChecked = false
         playlistTitle = title
+        playlistHeader = ({})
         playlistHasMore = false
         playlistDynamic = false
         playlistResults.clear()
@@ -409,9 +411,18 @@ Item {
         if (queueSourceId.replace(/^VL/, "") === result.playlistId)
             queueSourceId = ""
         if (_playlistLibraryId === result.playlistId) {
+            var previousCount = playlistResults.count
             for (var i = playlistResults.count - 1; i >= 0; --i) {
                 if (setVideoIds.indexOf(playlistResults.get(i).setVideoId) >= 0)
                     playlistResults.remove(i, 1)
+            }
+            var delta = previousCount - playlistResults.count
+            if (delta > 0) {
+                var header = {}
+                Object.keys(playlistHeader).forEach(function(key) { header[key] = playlistHeader[key] })
+                if (typeof header.total === "number") header.total = Math.max(playlistResults.count, header.total - delta)
+                header.duration = "" // Old server duration no longer describes this collection.
+                playlistHeader = header
             }
         }
     }
@@ -1961,6 +1972,7 @@ Item {
                     backend.playlistLibraryControls = result.playlistLibrary || null
                     backend.playlistEditor = result.playlistEditor || null
                 }
+                backend.playlistHeader = result.header || backend.playlistHeader
                 backend.appendPlaylistRows(result.songs)
                 if (result.playlistOrder && backend.applyPlaylistOrder(result.playlistOrder)
                         && backend.queueSourceId.replace(/^VL/, "") === backend._playlistLibraryId)
