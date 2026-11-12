@@ -28,7 +28,7 @@ const track = n => ({videoId:String(n).padStart(11,'0'), title:'Song '+n,
 const songs = queue.snapshot(Array.from({length:8},(_,i)=>track(i)));
 const calls = [], rows = Array.from(songs), current = songs[2];
 let now = 100000, source = 'file:///current.m4a';
-const state = {sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},
+const state = {sourceUploaded:false,sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},
     Queue:queue, qsTr:text=>text, Date:{now:()=>now},
     ready:true, radioActive:true, _radioArmed:true, refillBusy:false, mixBusy:false,
     waitingForRadio:false, _mixRequest:0, _mixSeed:{}, errorMessage:"", radioMessage:'', _refillRequest:0, _refillNextAt:0,

@@ -156,11 +156,11 @@ assert.equal(state.selectionActionsReady,false);
 state.backend=state;
 state.loaded=true; state.busy=false; state.errorText='';
 state.selection=[{videoId:'abcdefghijk',playable:true}];
-for (const category of ['songs','liked','history']) {
+for (const category of ['songs','liked','history','upload_songs']) {
     state.category=category;
     assert.equal(state.selectionActionsReady,true);
 }
-for (const category of ['albums','artists','mixes']) {
+for (const category of ['albums','artists','mixes','upload_albums','upload_artists']) {
     state.category=category;
     assert.equal(state.selectionActionsReady,false);
 }

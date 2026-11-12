@@ -9,6 +9,7 @@ Page {
     property var backend
     property string kind
     property string browseId
+    property string suppliedRadioId: ""
     property string title: ""
     property string section: kind === "profile" ? "auto" : kind === "artist" && browseId.indexOf("MPLAUC") === 0 ? "library" : "songs"
     property int request: -1
@@ -43,6 +44,9 @@ Page {
     property string audioPlaylistId: ""
     property string artistRadioId: ""
     property bool artistHasSongs: false
+    readonly property bool uploadMixReady: kind === "upload_artist" && loaded && !busy && !errorText.length
+        && backend.ready && backend.canRateSongs && !backend.mixBusy && !selectingSongs
+        && /^[A-Za-z0-9_-]{1,200}$/.test(audioPlaylistId)
     readonly property bool artistPlaybackReady: kind === "artist" && loaded && !busy && !errorText.length
         && backend.ready && !backend.mixBusy && !selectingSongs
     readonly property bool artistShuffleReady: artistPlaybackReady && (section === "songs"
@@ -76,6 +80,12 @@ Page {
     }
 
     function startSourcePlayback(action) {
+        if (kind === "upload_artist") {
+            if (action !== "mix" || !uploadMixReady || !backend.startUploadArtistMix(audioPlaylistId, browseId, displayTitle))
+                return false
+            sourcePlaybackRequest = backend._mixRequest
+            return true
+        }
         if (!artistPlaybackReady)
             return false
         if (action === "shuffle") {
@@ -184,7 +194,9 @@ Page {
         collectionControls = null
         collectionControlsUpdated = false
         collectionActionFailed = false
-        request = backend.loadContent(kind, browseId, section)
+        request = kind === "upload_artist" && suppliedRadioId.length
+            ? backend.loadContent(kind, browseId, section, suppliedRadioId)
+            : backend.loadContent(kind, browseId, section)
         if (request < 0) busy = false
     }
     function changeSort(order) {
@@ -243,12 +255,14 @@ Page {
                 })
                 chooser.sectionChosen.connect(function(key) { page.changeSort(key) })
             }
-            showSourcePlayback: page.kind === "artist" && !page.selectingSongs
+            showSourcePlayback: (page.kind === "artist" || page.kind === "upload_artist") && !page.selectingSongs
+            showSourceShuffle: page.kind === "artist"
             sourceShuffleEnabled: page.artistShuffleReady
             sourceShuffleText: qsTr("Shuffle artist songs")
             showSourceMix: true
-            sourceMixEnabled: page.artistPlaybackReady && /^[A-Za-z0-9_-]{1,200}$/.test(page.artistRadioId)
-            sourceMixText: qsTr("Start artist mix")
+            sourceMixEnabled: page.kind === "upload_artist" ? page.uploadMixReady
+                : page.artistPlaybackReady && /^[A-Za-z0-9_-]{1,200}$/.test(page.artistRadioId)
+            sourceMixText: page.kind === "upload_artist" ? qsTr("Start uploaded artist mix") : qsTr("Start artist mix")
             onSourcePlaybackRequested: page.startSourcePlayback(action)
             showCollectionActions: ["album", "upload_album", "upload_artist", "podcast"].indexOf(page.kind) >= 0 && !page.selectingSongs
             collectionReady: page.collectionReady
@@ -273,7 +287,7 @@ Page {
                 if (page.beginSelectedSongsSave())
                     pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
             }
-            collectionMixId: page.audioPlaylistId
+            collectionMixId: page.kind === "upload_artist" ? "" : page.audioPlaylistId
             libraryActionText: {
                 if (page.selectingSongs || ["album", "artist"].indexOf(page.kind) < 0 || !page.collectionControls || !backend.canRateSongs)
                     return ""

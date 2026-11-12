@@ -50,7 +50,7 @@ def normalize(item, forced='', scope='catalog'):
         kind = forced or item.get('resultType') or str(item.get('category') or '').lower()
     kind = {'single':'album', 'ep':'album', 'channel':'profile', 'albums':'album', 'artists':'artist',
             'playlists':'playlist', 'songs':'song', 'videos':'video', 'podcasts':'podcast', 'episodes':'episode'}.get(kind, kind)
-    row = dict(library.song({}, kind=kind), playlistId='')
+    row = dict(library.song({}, kind=kind), playlistId='', radioId='')
     if item.get('videoId'):
         if kind not in AUDIO_KINDS:
             kind = 'song'
@@ -78,6 +78,9 @@ def normalize(item, forced='', scope='catalog'):
                    thumbnail=library.thumbnail(item.get('thumbnails')) or library.thumbnail(item.get('thumbnail')))
     else:
         return None
+    if kind == 'upload_artist':
+        candidate = item.get('radioId') or ''
+        row['radioId'] = candidate.strip() if isinstance(candidate, str) and library.valid_playlist_id(candidate.strip()) else ''
     return row
 
 

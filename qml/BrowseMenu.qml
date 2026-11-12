@@ -12,6 +12,7 @@ PullDownMenu {
     property bool refreshEnabled: true
     property bool showClearQueue: false
     property bool showSourcePlayback: false
+    property bool showSourceShuffle: true
     property bool sourceShuffleEnabled: false
     property bool showSourceMix: false
     property bool sourceMixEnabled: false
@@ -104,14 +105,14 @@ PullDownMenu {
     }
     MenuItem {
         text: menu.sourceShuffleText
-        visible: menu.showSourcePlayback
+        visible: menu.showSourcePlayback && menu.showSourceShuffle
         height: visible ? implicitHeight : 0
         enabled: menu.sourceShuffleEnabled
         onClicked: menu.sourcePlaybackRequested("shuffle")
     }
     Item {
         width: parent.width
-        visible: menu.showSourcePlayback && menu.showSourceMix
+        visible: menu.showSourcePlayback && menu.showSourceShuffle && menu.showSourceMix
         height: visible ? Theme.paddingLarge : 0
     }
     MenuItem {
@@ -123,7 +124,7 @@ PullDownMenu {
     }
     Item {
         width: parent.width
-        visible: menu.showSourcePlayback && !(menu.showSaveCollection || menu.showSelectSongs || menu.showSelectionQueueActions)
+        visible: menu.showSourcePlayback && (menu.showCollectionActions || !(menu.showSaveCollection || menu.showSelectSongs || menu.showSelectionQueueActions))
         height: visible ? Theme.paddingLarge : 0
     }
     MenuItem {

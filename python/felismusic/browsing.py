@@ -259,7 +259,7 @@ def read_pages(pager, cancelled):
 
 def catalog_pages(api, category, cancelled, order=None):
     if order is not None and (order not in ('recently_added', 'a_to_z', 'z_to_a')
-                              or category not in ('songs', 'albums', 'artists')):
+                              or category not in ('songs', 'albums', 'artists', 'upload_songs', 'upload_albums', 'upload_artists')):
         raise ValueError('Unsupported catalog order')
     check(cancelled)
     if category == 'history':
@@ -280,15 +280,20 @@ def catalog_pages(api, category, cancelled, order=None):
                     'z_to_a': sorted(range(len(accumulated)), key=key, reverse=True),
                 }
             yield result
-    elif category == 'songs':
-        from .paging import LibrarySongPages
-        for tracks, more in read_pages(LibrarySongPages(api, order=order), cancelled):
-            yield {'items': [library.song(item) for item in tracks], 'more': more}
+    elif category in ('songs', 'upload_songs'):
+        from .paging import LibrarySongPages, UploadSongPages
+        pager = UploadSongPages if category == 'upload_songs' else LibrarySongPages
+        for tracks, more in read_pages(pager(api, order=order), cancelled):
+            yield {'items': [library.song(item, kind='upload_song' if category == 'upload_songs' else None) for item in tracks], 'more': more}
     else:
         from .paging import LibraryCollectionPages
         seen = set()
         for raw, more in read_pages(LibraryCollectionPages(api, category, order=order), cancelled):
-            items = library.collections(raw, 'album' if category == 'albums' else 'artist')
+            if category.startswith('upload_'):
+                from .searching import normalize
+                items = [row for item in raw if (row := normalize(item, scope='uploads')) is not None]
+            else:
+                items = library.collections(raw, 'album' if category == 'albums' else 'artist')
             fresh = [item for item in items if item['browseId'] not in seen]
             seen.update(item['browseId'] for item in fresh)
             yield {'items': fresh, 'more': more}
@@ -310,10 +315,10 @@ def artist_sort_orders(items, releases=False):
     return orders
 
 
-def content_pages(api, kind, browse_id, section, cancelled):
+def content_pages(api, kind, browse_id, section, cancelled, *, radio_id=None):
     if kind in ('profile', 'podcast', 'upload_album', 'upload_artist'):
         from .search_details import pages
-        yield from pages(api, kind, browse_id, section, cancelled)
+        yield from pages(api, kind, browse_id, section, cancelled, radio_id=radio_id)
         return
     accumulated = []
     for page in _content_pages(api, kind, browse_id, section, cancelled):
@@ -431,3 +436,25 @@ def dynamic_mix_pages(api, playlist_id, cancelled):
         yield dict(library.playlist({'tracks': tracks}), more=more, dynamic=True)
         if not more:
             return
+
+
+def upload_artist_mix_pages(api, radio_id, browse_id, title, cancelled):
+    """Finite server-issued private watch order; preserve every occurrence."""
+    from .paging import WatchPages
+    if not library.valid_playlist_id(radio_id) or not library.valid_collection_id('upload_artist', browse_id):
+        raise ValueError('Invalid uploaded artist mix')
+    pager = WatchPages(api, radio_id, shuffle=False, limit=None)
+    first, empty = True, 0
+    fallback = [{'id': browse_id, 'name': title}]
+    for raw, more in read_pages(pager, cancelled):
+        items = [library.song(x, kind='upload_song', artists=fallback) for x in raw]
+        items = [x for x in items if x['playable']]
+        if first and not items:
+            empty += 1
+            if not more or empty >= 3:
+                raise ValueError('Empty uploaded artist mix')
+            continue
+        first = False
+        yield {'items': items, 'more': more}
+    if first:
+        raise ValueError('Empty uploaded artist mix')

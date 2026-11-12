@@ -36,3 +36,13 @@ profile section/cursor validation and private artist links from upload albums.
 restrictions and detail endpoint choices to uniform Silica model roles. Profile
 continuations are parked between explicit requests; failures retain the previous
 cursor and rows for retry. These modules do not import Desktop Qt or Cast code.
+
+# Uploaded library shelves and finite artist mixes (build 71)
+
+`UploadSongPages` in `paging.py` is copied from Desktop
+`desktop/felismusic_gui/paging.py` (local 1.0.1 checkout, 2026-11-12,
+GPL-3.0-or-later), with pure parser regressions adapted as
+`tests/test_upload_song_parser.py`. The existing collection pager is extended
+with private album/artist endpoints. `browsing.upload_artist_mix_pages` adapts
+Desktop `startUploadArtistMix` to a finite, progressive, occurrence-preserving
+WatchPages reader. This is distinct from deduplicated, unbounded catalog radio.

@@ -7,7 +7,23 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-70** adds artist radio, Liked Music radio and direct
+Current build **0.1.0-71** adds the Uploads library section to the home hub and
+Go to menu. Its native cutout-safe pickers switch Songs/Albums/Artists and server
+sorting. Private lists load progressively; loaded songs can already play while
+complete-list actions wait for the remaining pages. Uploaded rows retain private
+album/artist navigation, information/rating, selection, queue and playlist actions,
+and local shuffle. Artist cards pass their issued mix IDs into the detail.
+
+Uploaded artist mixes use a finite private WatchPages order, preserving duplicates
+and manual queue insertions through continuation. They do not request catalog
+radio recommendations. Existing playback stays intact until the first usable
+page arrives; subsequent pages append without restarting playback. Stop while
+a started queue is loading prevents automatic resume. Build 71 passes 378 tests,
+QML/Python syntax and Czech translation checks. Michal accepted build 71 as
+working on the Jolla, including Uploads search. Device coverage is limited by
+the data and optional actions YTM exposes for uploaded music.
+
+Build **0.1.0-70** adds artist radio, Liked Music radio and direct
 shuffle actions for artists, Liked Music and library Songs. Artist radio uses
 the issued radio ID unchanged; Liked radio uses authenticated RDAMPLLL. Shuffle
 preserves duplicate occurrences and uses complete finite song lists. Artist
@@ -40,8 +56,8 @@ in the queue and expose supported track actions; collections offer Open and
 Information. Selection skips collection rows and preserves repeated songs.
 Tapping audio starts the playable search results from that occurrence.
 Profiles load additional pages manually, retaining their cursor and rows on retry.
-The standalone Library sections for Profiles, Podcasts and Uploads remain pending,
-as does public-link sharing. These are not implicitly completed by Search.
+The standalone Library sections for Profiles and Podcasts remain pending,
+as does public-link sharing. The Uploads section is added in build 71. These are not implicitly completed by Search.
 
 Build 69 passes 344 automated tests, QML syntax checks and Czech translation
 compilation. Michal built the RPM and confirmed the entire build working on the

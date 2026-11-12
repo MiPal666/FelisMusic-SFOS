@@ -17,6 +17,9 @@ class SearchMenuGeometryTests(unittest.TestCase):
     def test_artist_sections_respect_the_cutout_in_all_orientations(self):
         self.check_geometry('ContentPage')
 
+    def test_upload_section_and_sort_picker_viewport_respects_the_cutout(self):
+        self.check_geometry('CatalogPage')
+
     def check_geometry(self, page):
         source = (ROOT / ('qml/pages/' + page + '.qml')).read_text()
         insets = re.search(r'    readonly property real cutoutDepth:.*?(?=\n    readonly property bool selectionActionsReady)', source, re.S).group()

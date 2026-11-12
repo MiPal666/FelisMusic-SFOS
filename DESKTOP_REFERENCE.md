@@ -137,9 +137,9 @@ obsahu. Samotná karta se do výběru skladeb nezařadí.
 | Album a skladby interpreta | Výběr ze skladeb alba nebo aktuální sekce interpreta. | Album od 50, interpret od 51. |
 | Dynamický mix, včetně Mixů pro vás | Načtený náhled má `detailComplete=True`; výběr pracuje s náhledem. | Implementováno v 55. |
 | Fronta, včetně fronty mixu | Výběr z aktuálního pořadí fronty. | Implementováno v 55, včetně shuffle. |
-| Nahrané skladby, nahrané album/interpret | Stejné akce, zachování typu `upload_song`. | Sekce zatím chybí. |
+| Nahrané skladby, nahrané album/interpret | Stejné akce, zachování typu `upload_song`. | Sekce a jejich akce implementovány v 71, čekají na telefonní test. |
 | Videa na profilu | Výběr z řádků videí; playlist na profilu se nejdřív otevře. | Profily zatím chybí. |
-| Podcasty a epizody | Řádky s `videoId` lze vybrat a vložit do fronty. Uložení závisí na skutečném typu řádku. | Sekce zatím chybí. |
+| Podcasty a epizody | Řádky s `videoId` lze vybrat a vložit do fronty. Uložení závisí na skutečném typu řádku. | Sekce a jejich akce implementovány v 71, čekají na telefonní test. |
 
 Společné hromadné akce v `Main.qml/selectedActionsMenu` jsou Přehrát jako
 další, Přidat na konec fronty a Přidat do playlistu. Uložení podporuje
@@ -325,3 +325,16 @@ Skladbách se opakuje existující místní shuffleCollection bez API.
 Rozdílem je líné načítání SFOS sekcí a stávající přepínač shuffle fronty,
 ne význam mixu nebo výběru skladeb. Nové akce jsou v BrowseMenu; původní
 výběrové a playlistové akce se nemění. Regrese: test_source_playback.py.
+
+## SFOS Nahrané – blok 71
+
+UploadSongPages je převzatý přímo z desktopového paging.py, spolu s čistými
+regresemi test_upload_song_pages.py (SFOS test_upload_song_parser.py).
+LibraryCollectionPages přidává odpovídající privátní alba/interprety a zachovává
+upstream parser, body/order i cursor. CatalogPage sdílí rozcestník Nahraných,
+InlineChoice a hromadné akce. Soukromý mix interpreta odpovídá desktopovému
+startUploadArtistMix: konečný WatchPages bez shuffle nebo katalogového refillu,
+včetně duplicit a pokračování po ručním vložení do fronty. SFOS používá
+samostatně vlastněnou upload_mix čtečku; playlistové/přehrávací původy stále
+nejsou úplnou kopií desktopového navigačního grafu. Další regrese:
+test_upload_section.py a rozšířené test_navigation/paging/menu_geometry.

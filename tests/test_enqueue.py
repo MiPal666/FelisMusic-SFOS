@@ -26,7 +26,7 @@ vm.runInContext(fs.readFileSync(process.argv[1], 'utf8').replace(/^\.pragma libr
 const current = {videoId: 'ojvldIzbaMo', title: 'Current'};
 const rows = [];
 const calls = [];
-const state = {sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},
+const state = {sourceUploaded:false,sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},
     radioActive:false, _radioArmed:false, _refillRequest:0, refillBusy:false,
     waitingForRadio:false, _refillNextAt:0, radioMessage:"",
     mixBusy: false,

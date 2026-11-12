@@ -4,21 +4,25 @@ import ".."
 
 Page {
     id: page
-    objectName: "felismusic-" + category
+    objectName: isUploads ? "felismusic-uploads" : "felismusic-" + category
     property var backend
     property string category
+    readonly property bool isUploads: category.indexOf("upload_") === 0
     property string sortOrder: category === "liked" ? "" : "recently_added"
     property var likedDefault: []
     property var likedSortOrders: ({})
-    readonly property bool sortable: ["songs", "albums", "artists", "liked"].indexOf(category) >= 0
+    readonly property bool sortable: ["songs", "albums", "artists", "liked", "upload_songs", "upload_albums", "upload_artists"].indexOf(category) >= 0
     readonly property var sortOptions: [
         {key: category === "liked" ? "" : "recently_added",
          title: category === "liked" ? qsTr("YTM default") : qsTr("Recently added")},
         {key: "a_to_z", title: qsTr("A–Z")},
         {key: "z_to_a", title: qsTr("Z–A")}
     ]
-    readonly property bool songList: category === "songs" || category === "liked" || category === "history"
-    readonly property string pageTitle: category === "songs" ? qsTr("Songs")
+    readonly property bool songList: category === "songs" || category === "liked" || category === "history" || category === "upload_songs"
+    readonly property string pageTitle: category === "upload_songs" ? qsTr("Uploaded songs")
+                                     : category === "upload_albums" ? qsTr("Uploaded albums")
+                                     : category === "upload_artists" ? qsTr("Uploaded artists")
+                                     : category === "songs" ? qsTr("Songs")
                                      : category === "liked" ? qsTr("Liked Music")
                                      : category === "history" ? qsTr("History")
                                      : category === "mixes" ? qsTr("Mixes for you")
@@ -33,6 +37,11 @@ Page {
     property bool loaded: false
     property bool catalogDirty: false
     property string errorText: ""
+    readonly property real cutoutDepth: Screen.hasCutouts ? Math.max(0, Screen.topCutout.y + Screen.topCutout.height) : 0
+    readonly property real safeTopInset: orientation === Orientation.Portrait ? cutoutDepth : 0
+    readonly property real safeLeftInset: orientation === Orientation.Landscape ? cutoutDepth : 0
+    readonly property real safeRightInset: orientation === Orientation.LandscapeInverted ? cutoutDepth : 0
+    readonly property real safeBottomInset: orientation === Orientation.PortraitInverted ? cutoutDepth : 0
     readonly property bool selectionActionsReady: songList && backend.ready && backend.canRateSongs
         && loaded && !busy && !errorText.length && !backend.mixBusy
         && selection.some(function(song) { return song.playable })
@@ -57,6 +66,16 @@ Page {
             return false
         sourcePlaybackRequest = backend._mixRequest
         return true
+    }
+
+    function changeUploadSection(key) {
+        if (!isUploads || ["upload_songs", "upload_albums", "upload_artists"].indexOf(key) < 0 || key === category)
+            return
+        cancelSourcePlayback()
+        category = key
+        sortOrder = "recently_added"
+        reload()
+        list.positionViewAtBeginning()
     }
 
     function clearSongSelection() {
@@ -173,14 +192,18 @@ Page {
     SilicaListView {
         id: list
         anchors.top: parent.top
+        anchors.topMargin: page.safeTopInset
         anchors.left: parent.left
+        anchors.leftMargin: page.safeLeftInset
         anchors.right: parent.right
+        anchors.rightMargin: page.safeRightInset
         anchors.bottom: selectionBar.top
+        anchors.bottomMargin: page.safeBottomInset
         clip: true
         model: rows
         BrowseMenu {
             backend: page.backend
-            showSort: page.sortable && !page.selectingSongs
+            showSort: page.sortable && !page.isUploads && !page.selectingSongs
             sortEnabled: backend.ready && backend.canRateSongs && !page.busy
                 && (page.category !== "liked" || (page.loaded && !page.errorText.length
                     && !!page.likedSortOrders.a_to_z))
@@ -198,6 +221,19 @@ Page {
             sourceShuffleText: page.category === "liked" ? qsTr("Shuffle liked music") : qsTr("Shuffle songs")
             sourceMixText: qsTr("Start liked music mix")
             onSourcePlaybackRequested: page.startSourcePlayback(action)
+            showCollectionActions: page.category === "upload_songs" && !page.selectingSongs
+            collectionReady: page.selectionActionsReady
+            showSaveCollection: page.category === "upload_songs" && backend.canRateSongs && !page.selectingSongs
+            saveCollectionEnabled: page.selectionActionsReady && !backend.playlistSave.pending
+            onCollectionAction: {
+                if (!page.selectionActionsReady) return
+                if (action === "save") {
+                    if (backend.beginPlaylistSelection(page.selection, page.pageTitle, true))
+                        pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
+                } else if (backend.playCollectionAction(action, page.selection, "", page.pageTitle, "")) {
+                    pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
+                }
+            }
             showSelectSongs: page.songList && backend.canRateSongs && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
             onSelectSongsRequested: {
@@ -224,10 +260,36 @@ Page {
         header: Column {
             width: list.width
             PageHeader {
-                title: page.pageTitle
+                title: page.isUploads ? qsTr("Uploads") : page.pageTitle
                 description: page.sortable ? page.sortOptions.filter(function(option) {
                     return option.key === page.sortOrder
                 })[0].title : ""
+            }
+            InlineChoice {
+                id: uploadSection
+                width: parent.width
+                visible: page.isUploads
+                enabled: backend.ready && backend.canRateSongs
+                label: qsTr("Section")
+                selectedKey: page.category
+                options: [
+                    {key: "upload_songs", title: qsTr("Songs")},
+                    {key: "upload_albums", title: qsTr("Albums")},
+                    {key: "upload_artists", title: qsTr("Artists")}
+                ]
+                onOpening: { uploadSort.close(); page.forceActiveFocus(); list.positionViewAtBeginning() }
+                onChosen: page.changeUploadSection(key)
+            }
+            InlineChoice {
+                id: uploadSort
+                width: parent.width
+                visible: page.isUploads
+                enabled: backend.ready && backend.canRateSongs && !page.busy && !backend.mixBusy
+                label: qsTr("Sort by")
+                selectedKey: page.sortOrder
+                options: page.sortOptions
+                onOpening: { uploadSection.close(); page.forceActiveFocus(); list.positionViewAtBeginning() }
+                onChosen: page.changeSort(key)
             }
             Label {
                 x: Theme.horizontalPageMargin
@@ -266,7 +328,8 @@ Page {
         }
         ViewPlaceholder {
             enabled: page.loaded && !page.busy && !page.errorText.length && rows.count === 0
-            text: page.category === "history" ? qsTr("No listening history yet.")
+            text: page.isUploads ? qsTr("No uploads in this section.")
+                : page.category === "history" ? qsTr("No listening history yet.")
                 : page.category === "mixes" ? qsTr("No personalized mixes available.")
                 : page.category === "liked" ? qsTr("No liked songs yet.")
                 : page.category === "songs" ? qsTr("No songs in your library.")
@@ -285,16 +348,19 @@ Page {
             readonly property bool selectedSong: page.selectingSongs && page.selectedSongIndices.indexOf(index) >= 0
             highlighted: down || menuOpen || (page.selectingSongs ? selectedSong
                 : page.songList && !!model.videoId && backend.currentSong.videoId === model.videoId)
-            menu: page.songList && !page.selectingSongs ? songMenu : null
+            menu: page.selectingSongs ? null : page.songList ? songMenu : page.isUploads ? collectionMenu : null
             Component { id: songMenu; TrackActions { backend: page.backend; song: row.songData } }
+            Component { id: collectionMenu; CollectionActions { backend: page.backend; item: rows.get(index) } }
             onClicked: {
                 if (page.selectingSongs) {
                     page.toggleSongSelection(index)
                 } else if (page.songList) {
                     if (backend.startQueue(page.selection, index, "", page.pageTitle)) {
-                        backend.bindSource("catalog", page.request, page.busy)
+                        backend.bindSource("catalog", page.request, page.busy, false, page.category === "upload_songs")
                         pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: page.backend})
                     }
+                } else if (page.isUploads) {
+                    backend.openResultRequested(rows.get(index))
                 } else if (page.category === "mixes") {
                     pageStack.push(Qt.resolvedUrl("PlaylistPage.qml"), {
                         backend: page.backend, playlistId: model.browseId, title: model.title

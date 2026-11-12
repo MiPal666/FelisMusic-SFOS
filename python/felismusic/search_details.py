@@ -10,7 +10,7 @@ def track(item, *, kind=None, album_id='', album_name='', artwork='', artists=No
     return dict(row, playlistId='')
 
 
-def pages(api, kind, browse_id, section, cancelled):
+def pages(api, kind, browse_id, section, cancelled, *, radio_id=None):
     from .browsing import check, artist_sort_orders
     check(cancelled)
     if kind in ('upload_album', 'upload_artist'):
@@ -31,15 +31,16 @@ def pages(api, kind, browse_id, section, cancelled):
                           if a.get('id') == browse_id and a.get('name')), '')
             fallback = [{'id': browse_id, 'name': title or 'Artist'}]
             items = [track(x, kind='upload_song', artists=fallback) for x in raw]
-            radio = ''
-            try:
-                for artist in api.get_library_upload_artists(limit=None) or []:
-                    if artist.get('browseId') == browse_id:
-                        candidate = artist.get('radioId') or ''
-                        radio = candidate if library.valid_playlist_id(candidate) else ''
-                        break
-            except Exception:
-                pass  # Radio metadata is optional; the uploaded songs remain usable.
+            radio = radio_id if library.valid_playlist_id(radio_id) else ''
+            if not radio:
+                try:
+                    for artist in api.get_library_upload_artists(limit=None) or []:
+                        if artist.get('browseId') == browse_id:
+                            candidate = artist.get('radioId') or ''
+                            radio = candidate if library.valid_playlist_id(candidate) else ''
+                            break
+                except Exception:
+                    pass  # Optional metadata must not prevent uploaded song playback.
             yield dict(title=title, subtitle='', thumbnail='', items=items, more=False,
                        audioPlaylistId=radio, sortOrders=artist_sort_orders(items))
         return

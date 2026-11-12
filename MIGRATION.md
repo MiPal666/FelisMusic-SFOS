@@ -1,5 +1,55 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-71 – celá sekce Nahrané
+
+Michal potvrdil zkoušené funkce 70 a uložil commit `06312a6`. Následující
+společný blok zapojuje Nahrané na hlavním rozcestníku i v Přejít na.
+Dostupnost vyžaduje účet. Jeden CatalogPage s identitou felismusic-uploads
+přepíná Skladby/Alba/Interprety nativními InlineChoice; další nabídka vybírá
+serverové řazení Nově přidané/A–Z/Z–A. Viewport respektuje výřez ve všech
+orientacích. Návrat přes Přejít na zachová právě otevřenou sekci.
+
+Reference: desktop loadLibrarySection/upload_songs, UploadSongPages,
+load_upload_album, startUploadArtistMix, shuffleUploadSongs a testy
+upload_song_pages/order/actions/navigation/shuffle/artist_mix.
+UploadSongPages je převzatý z desktopu, první veřejný parser volá limit=0
+na kopii klienta, pokračování používá stejný body/order a přesný cursor.
+Seznamy alb/interpretů používají odpovídající privátní API a jejich původní
+parser s pokračováním. Načtené části jsou hned použitelné; skladbové výskyty
+se nededuplikují, karty kolekcí ano. Chyba další části zachová načtené řádky.
+
+Nahrané skladby mají přehrávání, menu skladby, Informace/rating, výběr,
+Vybrat vše, vložení jednotlivě/výběrem/celým seznamem jako další nebo na konec,
+uložení do existujícího/nového playlistu a místní náhodné spuštění. Hromadné
+akce vyžadují dokončené načtení. Typ upload_song a privátní album/artist ID
+přežijí frontu i Info. Alba a interpreti otevírají existující privátní detaily,
+včetně obalů, návazných odkazů, hromadných akcí a řazení skladeb interpreta.
+Metadata radioId z karty interpreta se předají detailu bez dalšího stahování
+seznamu interpretů; při vstupu z hledání/odkazu zůstává záložní přesné dohledání.
+Nahrané nepřebírají katalogový mix skladby nebo zápis do online knihovny.
+
+Mix nahraného interpreta používá přesně vydané privátní radioId a konečný
+WatchPages(shuffle=False, limit=None), nikoli RDAMPL/radio první skladby.
+První použitelná část založí frontu, zbytek se přidává průběžně. Duplicity,
+serverové pořadí, upload typ, metadata a ručně vložené položky zůstávají.
+Nespouští se katalogový refill; při přirozeném konci skončí. Nová fronta má
+shuffle i repeat vypnuté. Původní poslech se do prvního úspěšného výsledku
+nemění. Stop/odchod před prvním výsledkem jej invaliduje. Po spuštění Stop
+ponechá načítání fronty, ale nesmí obnovit poslech; stejně jako desktop.
+Vazba na průběžný zdroj Nahraných přežije ruční vložení do fronty i v hlavním
+seznamu skladeb. Nové přehrávání čtečku uvolní; pozdní chyby/dávky cizího
+požadavku se ignorují. Chyba pokračování ponechá načtenou část a upozornění.
+
+Automatické ověření: 378 testů, včetně převzatých skutečných parserových
+regresí, privátní autentizace, přesných endpointů/cursorů, duplicit, navigace,
+reálné Qt geometrie výřezu a JS toku prvního načtení/appendu/ručního vložení/
+ukončení/chyby. Syntaxe všech 32 QML, Python a kompilace českého katalogu
+prošly. Michal sestavení 71 přijal jako funkční na Jolle, včetně hledání
+v Nahraných. Upozornil na specifické chování YTM a obtížné rozlišení chyb
+od funkcí či dat, které server u nahrávek vůbec nenabízí. Nejde o potvrzení
+každé volitelné větve API. Známé omezení místního SDK se znovu neřeší;
+commit provede Michal v terminálu.
+
 ## Sestavení 0.1.0-70 – mix interpreta/Oblíbených a přímé náhodné spuštění
 
 Michal potvrdil celé 69 a uložil commit `9dc9f39`. Na jeho žádost je tento

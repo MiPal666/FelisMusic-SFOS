@@ -15,7 +15,7 @@ ApplicationWindow {
     function navigate(destination) {
         var routes = {library: "MainPage.qml", search: "SearchPage.qml",
                       queue: "QueuePage.qml", account: "AccountPage.qml", navigation: "NavigationPage.qml",
-                      about: "AboutPage.qml", playlists: "LibraryPage.qml",
+                      about: "AboutPage.qml", uploads: "CatalogPage.qml", playlists: "LibraryPage.qml",
                       songs: "CatalogPage.qml", albums: "CatalogPage.qml", artists: "CatalogPage.qml",
                       liked: "CatalogPage.qml", history: "CatalogPage.qml", mixes: "CatalogPage.qml"}
         if (!routes.hasOwnProperty(destination))
@@ -33,6 +33,7 @@ ApplicationWindow {
         var properties = {backend: bridge}
         if (["songs", "albums", "artists", "liked", "history", "mixes"].indexOf(destination) >= 0)
             properties.category = destination
+        if (destination === "uploads") properties.category = "upload_songs"
         if (destination === "navigation") {
             var current = pageStack.currentPage ? pageStack.currentPage.objectName : ""
             properties.currentDestination = current.indexOf("felismusic-") === 0 ? current.slice(11) : ""
@@ -64,6 +65,7 @@ ApplicationWindow {
         if (!id) return false
         var properties = {backend: bridge, kind: item.kind, browseId: id, title: item.title || ""}
         if (item.kind === "profile") properties.section = "auto"
+        if (item.kind === "upload_artist") properties.suppliedRadioId = item.radioId || ""
         pageStack.push(Qt.resolvedUrl("pages/ContentPage.qml"), properties)
         return true
     }

@@ -11,6 +11,7 @@ Item {
     signal navigateRequested(string destination)
     signal openResultRequested(var item)
     signal sourcePlaybackStarted(int request)
+    property bool sourceUploaded: false
     signal catalogReady(var result)
     signal catalogFailed(var result)
     signal contentReady(var result)
@@ -617,11 +618,13 @@ Item {
         return _catalogRequest
     }
 
-    function loadContent(kind, browseId, section) {
+    function loadContent(kind, browseId, section, radioId) {
         if (!ready)
             return -1
         _contentRequest += 1
-        py.call("felismusic.controller.load_content", [kind, browseId, section, _contentRequest])
+        var args = [kind, browseId, section, _contentRequest]
+        if (kind === "upload_artist" && radioId) args.push(radioId)
+        py.call("felismusic.controller.load_content", args)
         return _contentRequest
     }
 
@@ -776,8 +779,9 @@ Item {
         return sourceLoading && _sourceLane === lane && _sourceRequest === request
     }
 
-    function bindSource(lane, request, more, dynamic) {
+    function bindSource(lane, request, more, dynamic, uploaded) {
         sourceRetryAvailable = false
+        sourceUploaded = uploaded === true || lane === "upload_mix"
         sourceDynamic = dynamic === true
         sourceFetching = sourceDynamic && lane === "playlist" && request === _playlistRequest && playlistBusy
         _sourceLane = lane
@@ -792,10 +796,11 @@ Item {
             py.call("felismusic.controller.pin_browse", [_sourceLane, _sourceRequest, false])
             // The old dynamic reader can outlive its destroyed source page.
             // A more recent playlist view has its own independent reader.
-            if (_sourceLane === "playlist" && _sourceRequest !== _playlistRequest)
+            if ((_sourceLane === "playlist" && _sourceRequest !== _playlistRequest) || _sourceLane === "upload_mix")
                 py.call("felismusic.controller.cancel_browse", ["playlist", _sourceRequest])
         }
         _sourceLane = ""
+        sourceUploaded = false
         _sourceRequest = -1
         sourceLoading = false
         sourceDynamic = false
@@ -1025,7 +1030,7 @@ Item {
         cancelRefill()
         if (mixBusy)
             cancelMix()
-        releaseSource()
+        if (!sourceUploaded) releaseSource()
         var wasEmpty = queueIndex < 0
         _queueSnapshot = updated.songs
         _playOrder = updated.order
@@ -1400,6 +1405,8 @@ Item {
     }
 
     function cancelMix() {
+        if (ready && mixBusy && _mixSeed.upload === true)
+            py.call("felismusic.controller.cancel_browse", ["upload_mix", _mixRequest])
         _mixRequest += 1
         mixBusy = false
         if (ready)
@@ -1438,6 +1445,46 @@ Item {
         py.call(sourceKind === "artist" ? "felismusic.controller.load_artist_mix"
                                        : "felismusic.controller.load_collection_mix", [playlistId, _mixRequest])
         return true
+    }
+
+    function startUploadArtistMix(radioId, browseId, title) {
+        if (!ready || !canRateSongs || mixBusy || !/^[A-Za-z0-9_-]{1,200}$/.test(radioId)
+                || !/^FEmusic_library_privately_owned_artist[A-Za-z0-9_-]+$/.test(browseId))
+            return false
+        if (waitingForRadio && queueRemovalPending) stop()
+        else cancelRefill()
+        _mixRequest += 1
+        _mixSeed = {title: title, radioId: radioId, upload: true}
+        mixBusy = true
+        errorMessage = ""
+        py.call("felismusic.controller.load_upload_mix", [radioId, browseId, title, _mixRequest])
+        return true
+    }
+
+    function applyUploadMix(result) {
+        if (mixBusy && result.request === _mixRequest && _mixSeed.upload === true) {
+            var title = _mixSeed.title
+            var radioId = _mixSeed.radioId
+            var songs = Queue.snapshot(result.items)
+            var first = songs.findIndex(function(song) { return song.playable })
+            if (first < 0) return
+            mixBusy = false
+            if (startQueue(songs, first, radioId, qsTr("Mix: %1").arg(title))) {
+                bindSource("upload_mix", result.request, result.more, false, true)
+                sourcePlaybackStarted(result.request)
+            }
+        } else {
+            appendSource("upload_mix", result)
+        }
+    }
+
+    function uploadMixFailed(result) {
+        if (mixBusy && result.request === _mixRequest && _mixSeed.upload === true) {
+            mixBusy = false
+            errorMessage = qsTr("Could not load uploaded artist mix. Check the connection and try again.")
+        } else {
+            sourceFailed("upload_mix", result)
+        }
     }
 
     function startArtistShuffle(browseId, title, order) {
@@ -1715,6 +1762,8 @@ Item {
                 backend.sourceFailed("catalog", result)
                 backend.catalogFailed(result)
             })
+            setHandler("upload_mix_ready", function(result) { backend.applyUploadMix(result) })
+            setHandler("upload_mix_error", function(result) { backend.uploadMixFailed(result) })
             setHandler("content_ready", function(result) {
                 backend.appendSource("content", result)
                 backend.contentReady(result)

@@ -1,6 +1,6 @@
 # Funkční srovnání SFOS a desktopu
 
-Stav 2026-11-12: SFOS **0.1.0-69 celé ověřeno na Jolle**, **70: zkoušené funkce potvrzeny na Jolle**;
+Stav 2026-11-12: SFOS **0.1.0-69 celé ověřeno na Jolle**, **70: zkoušené funkce potvrzeny na Jolle**, **71: Nahrané přijato jako funkční na Jolle**;
 desktopový checkout **1.0.1**.
 Bloky 68–69 dokončují hledání a jeho návazné detaily; 344 automatických testů.
 Technická mapa desktopových funkcí a testů je v
@@ -35,7 +35,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Vyprázdnit frontu | Hotovo | Akce v menu Fronty. |
 | Uložit frontu/výběr jako playlist | Částečně | Uložení výběru funguje v playlistu, albu, skladbách interpreta, knihovních Skladbách, Oblíbené hudbě, Historii, hledání a od 55 také v mixech a frontě. Vybrat vše je od 57 přímo v nabídce seznamu, Michal ověřil na Jolle. |
 | Návrat na přesný původ skladby | Částečně / jinak | SFOS má page stack a opakované použití hlavních destinací, ale nemá plný desktopový graf původu každého výskytu po ručním vložení a míchání. Klepnutí na mobilní přehrávací lištu otevírá Frontu. |
-| Doplňování mixu / seznamu po ručním vložení do fronty | Odlišné | SFOS v `enqueueSongs` volá `cancelRefill` a `releaseSource`. Desktop uchovává vazbu streamu na upravenou frontu a původ jednotlivých výskytů. |
+| Doplňování mixu / seznamu po ručním vložení do fronty | Částečně | Od 71 zachová vazbu u průběžných Nahraných a jejich konečného mixu. Ostatní zdroje nadále uvolňuje releaseSource; plný desktopový graf původu výskytů chybí. |
 
 ## Knihovna, hledání a prohlížení
 
@@ -52,7 +52,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Mixy pro vás | Implementováno v 25 | Domovská stránka a ID filtr jako Desktop loadMixes; obaly, obsah a přehrání, Michal potvrdil ve 25. |
 | Profily uživatelů a jejich obsah | Částečně v 68 | Hledání a detail videí/playlistů s ručním stránkováním. Samostatná knihovní sekce zbývá. |
 | Podcasty a epizody | Částečně v 68 | Typové hledání, detail a přehrávání epizod. Knihovní sekce, uložené epizody v navigaci a správa odběrů zbývají. |
-| Nahrané skladby/alba/interpreti | Částečně v 68 | Soukromé hledání, typy, detail alba/interpreta a privátní návazné odkazy. Samostatné knihovní seznamy zbývají. |
+| Nahrané skladby/alba/interpreti | Implementováno v 71 | Knihovní sekce s řazením a postupným načítáním; privátní detaily, výběr, fronta/playlisty, náhodné spuštění a mix interpreta. Michal přijal 71 jako funkční včetně hledání; dostupnost volitelných akcí závisí na YTM. |
 | Hledat skladby v katalogu | Hotovo | Limit 20; v 68 společný model smíšených výsledků a fronta všech přehratelných výsledků od vybraného výskytu. |
 | Hledat playlisty v katalogu | Implementováno v 32 | Samostatný filtr a otevření konečných playlistů. |
 | Hledat vše / alba / interprety / videa / profily / podcasty / epizody | Implementováno v 68 | Alba/interpreti/videa ověřeny do 67. Vše a nové typy s odpovídajícími detaily a akcemi Michal ověřil v 69. |
@@ -73,7 +73,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Přidat/odebrat skladbu z knihovny | Implementováno v 30 | Informace o skladbě, zápis přes feedback token a následné ověření stavu. |
 | Uložit/odebrat album nebo cizí playlist v knihovně | Implementováno | Alba od 31, cizí playlisty od 32. Stav vychází z explicitního ovládání hlavičky. |
 | Odebírat/přestat odebírat interpreta | Implementováno v 33 | Ověření podle kanálu z hlavičky interpreta a opakované čtení při zpožděné odezvě. |
-| Přidat skladbu/výběr/celou kolekci do playlistu | Hotovo pro současné online zdroje | Jedna skladba, celé album nebo konečný playlist, výběr ze všech podporovaných seznamů včetně mixu a fronty. Nahrané mají vlastní dosud chybějící sekce. |
+| Přidat skladbu/výběr/celou kolekci do playlistu | Implementováno pro online i nahrané zdroje | Jedna skladba, celé album nebo konečný playlist, výběr ze všech podporovaných seznamů včetně mixu a fronty. Nahrané mají od 71 samostatné sekce a stejné podporované akce; Michal sestavení přijal jako funkční. |
 | Veřejný odkaz: kopírovat / otevřít v prohlížeči | Chybí | Desktop má validovaný generátor podle druhu a ID entity. |
 | Multivýběr a hromadné akce | Částečně | Výběr z konečného playlistu, alba, skladeb interpreta, knihovních Skladeb, Oblíbené hudby, Historie, hledání a od 55 z mixů a fronty. Uložení do playlistu a vložení do fronty. Vlastní playlist podporuje hromadné odebrání. Vybrat vše je od 57 přímo v nabídce seznamu, Michal ověřil na Jolle. Podrobné srovnání je v DESKTOP_REFERENCE.md. |
 | Vytvořit prázdný playlist / playlist se skladbami | Hotovo pro současné online zdroje | Prázdný playlist, jedna skladba, celé album/konečný playlist i ruční výběr, včetně názvu a viditelnosti. Popis lze následně změnit úpravou playlistu. |
@@ -93,7 +93,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Mix interpreta | Implementováno v 70 | Používá přímo vydané radioId; dostupný napříč sekcemi, nezávisle na neprázdnosti skladeb. Michal potvrdil zkoušené funkce 70 na Jolle; rozsah jednotlivých testů nebyl rozepsán. |
 | Mix Oblíbené hudby | Implementováno v 70 | Autentizovaný RDAMPLLL, navazuje na automatické doplňování. Michal potvrdil zkoušené funkce 70 na Jolle; rozsah jednotlivých testů nebyl rozepsán. |
 | Spustit náhodně album/playlist/interpreta/oblíbené/knihovní skladby | Implementováno, nové akce v 70 | Album/playlist již ověřeny; v 70 přímé akce interpreta, Oblíbených a knihovních Skladeb. Interpret používá veřejné skladby i z jiných sekcí; místní seznamy zachovávají všechny výskyty. Michal potvrdil zkoušené funkce 70 na Jolle; rozsah jednotlivých testů nebyl rozepsán. |
-| Mix nahraného interpreta | Chybí | Součást budoucí podpory Nahraných. |
+| Mix nahraného interpreta | Implementováno v 71 | Přesné soukromé radioId a konečný WatchPages stream; serverové pořadí, duplicity a ruční vložení se zachovají. Bez katalogového refillu. Součást přijaté 71; telefonní test omezuje dostupnost serverových dat/akcí. |
 
 ## Audio, účet a prostředí
 
@@ -196,3 +196,10 @@ Oblíbených RDAMPLLL a přímé náhodné spuštění interpreta/Oblíbených/k
 Skladeb. Náhodné spuštění interpreta se vztahuje na jeho veřejné skladby i při
 spuštění z jiné sekce. SFOS je v takovém případě načítá na požádání, zatímco
 desktop používá cache sekcí. 361 testů prošlo; Michal potvrdil zkoušené funkce 70 na Jolle.
+
+Sestavení 71 dokončuje sekci Nahrané (Skladby/Alba/Interpreti, řazení,
+postupné načítání, privátní navigace, výběr/playlist/fronta/shuffle a konečný
+mix nahraného interpreta). 378 testů prošlo; Michal přijal 71 jako funkční
+na Jolle včetně hledání v Nahraných. Rozsah ověření omezuje specifické chování
+YTM a dostupnost volitelných akcí. Profily a Podcasty
+na hlavním rozcestníku zatím zůstávají neaktivní.

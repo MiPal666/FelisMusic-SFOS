@@ -211,8 +211,8 @@ class LibraryPagesTests(TestCase):
         self.assertIn('continuation=one', send.call_args_list[1].args[2])
 
     def test_collection_parsers_empty_middle_page_and_repeated_cursor(self):
-        for category in ('playlists', 'albums', 'artists'):
-            grid = category != 'artists'
+        for category in ('playlists', 'albums', 'artists', 'upload_albums', 'upload_artists'):
+            grid = category not in ('artists', 'upload_artists')
             shelf = {'items' if grid else 'contents': [],
                      'continuations': [{'nextContinuationData': {'continuation': 'one'}}]}
             initial = test_browsing.LibraryArtistPagesTests.initial(shelf)

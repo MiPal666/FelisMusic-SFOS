@@ -539,7 +539,7 @@ class Controller:
                 context = self.store.api(cancelled=cancelled) if personal else self._api(cancelled=cancelled)
                 with context as api:
                     for page in read(api, cancelled):
-                        if page.get("manual") and page.get("more"):
+                        if (page.get("manual") or lane == "upload_mix") and page.get("more"):
                             self.pin_browse(lane, request_id)
                         event = lane + ("_error" if page.get("failed") else "_ready")
                         if not self._emit(key, token, event, dict(page, request=request_id)):
@@ -594,7 +594,7 @@ class Controller:
                 advance.set()
 
     def cancel_browse(self, lane, request_id=None):
-        if lane not in ("library", "playlist", "mix", "refill", "catalog", "content"):
+        if lane not in ("library", "playlist", "mix", "refill", "catalog", "content", "upload_mix"):
             return
         with self._lock:
             for key in list(self._tokens):
@@ -610,9 +610,10 @@ class Controller:
         self._start_browse("catalog", request_id,
                            lambda api, cancelled: browsing.catalog_pages(api, category, cancelled, **options))
 
-    def load_content(self, kind, browse_id, section, request_id):
+    def load_content(self, kind, browse_id, section, request_id, radio_id=None):
         self._start_browse("content", request_id,
-                           lambda api, cancelled: browsing.content_pages(api, kind, browse_id, section, cancelled),
+                           lambda api, cancelled: browsing.content_pages(api, kind, browse_id, section, cancelled,
+                               **({"radio_id": radio_id} if radio_id is not None and kind == "upload_artist" else {})),
                            personal=kind.startswith("upload_") or (kind == "podcast" and browse_id.removeprefix("VL") == "SE"))
 
     def load_mix(self, video_id, request_id):
@@ -639,6 +640,10 @@ class Controller:
             except Exception:
                 self._emit("mix", token, "mix_error", {"request": request_id})
         self._start("mix", work)
+
+    def load_upload_mix(self, radio_id, browse_id, title, request_id):
+        self._start_browse("upload_mix", request_id,
+            lambda api, cancelled: browsing.upload_artist_mix_pages(api, radio_id, browse_id, title, cancelled))
 
     def load_artist_mix(self, radio_id, request_id):
         """Use the artist's issued radio ID unchanged, never RDAMPL or a track seed."""
@@ -1134,8 +1139,8 @@ def load_catalog(category, request_id, order=None):
     _controller.load_catalog(category, request_id, order)
 
 
-def load_content(kind, browse_id, section, request_id):
-    _controller.load_content(kind, browse_id, section, request_id)
+def load_content(kind, browse_id, section, request_id, radio_id=None):
+    _controller.load_content(kind, browse_id, section, request_id, radio_id)
 
 
 def load_mix(video_id, request_id):
@@ -1225,3 +1230,7 @@ def load_artist_mix(radio_id, request_id):
 
 def load_artist_shuffle(browse_id, order, request_id):
     _controller.load_artist_shuffle(browse_id, order, request_id)
+
+
+def load_upload_mix(radio_id, browse_id, title, request_id):
+    _controller.load_upload_mix(radio_id, browse_id, title, request_id)

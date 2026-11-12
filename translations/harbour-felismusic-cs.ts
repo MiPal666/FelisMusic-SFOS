@@ -79,7 +79,11 @@
       <source>Could not load more songs. Retry from the queue, or use Refresh here.</source>
       <translation>Další skladby se nepodařilo načíst. Zkus pokračování znovu ve frontě, nebo zde použij Obnovit.</translation>
     </message>
-  </context>
+      <message>
+        <source>Could not load uploaded artist mix. Check the connection and try again.</source>
+        <translation>Mix nahraného interpreta se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.</translation>
+    </message>
+</context>
   <context>
     <name>PlaybackBar</name>
     <message>
@@ -832,6 +836,30 @@
         <source>Start liked music mix</source>
         <translation>Spustit mix Oblíbené hudby</translation>
     </message>
+    <message>
+        <source>Uploads</source>
+        <translation>Nahrané</translation>
+    </message>
+    <message>
+        <source>Section</source>
+        <translation>Sekce</translation>
+    </message>
+    <message>
+        <source>Uploaded songs</source>
+        <translation>Nahrané skladby</translation>
+    </message>
+    <message>
+        <source>Uploaded albums</source>
+        <translation>Nahraná alba</translation>
+    </message>
+    <message>
+        <source>Uploaded artists</source>
+        <translation>Nahraní interpreti</translation>
+    </message>
+    <message>
+        <source>No uploads in this section.</source>
+        <translation>V této sekci nejsou žádné nahrané položky.</translation>
+    </message>
 </context>
   <context>
     <name>ContentPage</name>
@@ -977,6 +1005,10 @@
     <message>
         <source>Start artist mix</source>
         <translation>Spustit mix interpreta</translation>
+    </message>
+    <message>
+        <source>Start uploaded artist mix</source>
+        <translation>Spustit mix nahraného interpreta</translation>
     </message>
 </context>
   <context>

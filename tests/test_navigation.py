@@ -25,7 +25,7 @@ const bridge={ready:true,accountBusy:false,accountName:'Test',queue:{count:5}};
 function newPage(url,properties) {
     const names={'MainPage.qml':'library','SearchPage.qml':'search',
                  'QueuePage.qml':'queue','NavigationPage.qml':'navigation','AccountPage.qml':'account','CatalogPage.qml':'liked','LibraryPage.qml':'playlists','AboutPage.qml':'about'};
-    return Object.assign({objectName:'felismusic-'+(url.endsWith('CatalogPage.qml') ? properties.category : names[url.split('/').pop()])},properties);
+    return Object.assign({objectName:'felismusic-'+(url.endsWith('CatalogPage.qml') ? (properties.category.startsWith("upload_") ? "uploads" : properties.category) : names[url.split('/').pop()])},properties);
 }
 const pageStack={
     get currentPage(){return pages[pages.length-1];},
@@ -111,7 +111,7 @@ assert.equal(state.navigate('__proto__'),false);
 assert.equal(state.navigate('unknown'),false);
 assert.equal(state.navigate('profiles'),false);
 assert.equal(state.navigate('podcasts'),false);
-assert.equal(state.navigate('uploads'),false);
+bridge.accountName='';assert.equal(state.navigate('uploads'),false);bridge.accountName='Test';
 bridge.ready=false;
 assert.equal(state.navigate('search'),false);
 bridge.ready=true;bridge.accountBusy=true;
@@ -195,7 +195,7 @@ assert.equal(calls.length,0);
     def test_all_catalog_routes_and_playlists_are_direct_and_bounded(self):
         self.check_js("""
 for (let pass=0;pass<3;pass++) {
-    for (const destination of ['playlists','songs','albums','artists','mixes','history','search','queue','liked']) {
+    for (const destination of ['playlists','songs','albums','artists','mixes','history','search','queue','liked','uploads']) {
         pages.push({objectName:'detail'});
         state.navigate('navigation');
         assert.equal(state.navigate(destination),true);
@@ -207,11 +207,23 @@ for (let pass=0;pass<3;pass++) {
 assert.equal(bridge.queue.count,5);
 """)
 
+    def test_uploads_navigation_reuses_the_current_section_and_requires_account(self):
+        self.check_js("""
+assert.equal(state.navigate('uploads'),true);
+assert.equal(pages.at(-1).objectName,'felismusic-uploads');
+assert.equal(pages.at(-1).category,'upload_songs');
+const uploads=pages.at(-1);uploads.category='upload_albums';
+pages.push({objectName:'detail'});
+assert.equal(state.navigate('uploads'),true);assert.equal(pages.at(-1),uploads);
+assert.equal(uploads.category,'upload_albums');
+bridge.accountName='';assert.equal(state.navigate('uploads'),false);
+""")
+
     def test_hub_order_and_disabled_future_sections(self):
         self.check_js("""
 assert.deepEqual(Array.from(state.entries(),x=>x.destination),
  ['queue','liked','playlists','songs','albums','artists','mixes','profiles','podcasts','uploads','history','search']);
-for (const destination of ['profiles','podcasts','uploads'])
+for (const destination of ['profiles','podcasts'])
  assert.equal(state.available(destination,bridge),false);
 bridge.queue.count=0;
 assert.equal(state.navigate('queue'),true);

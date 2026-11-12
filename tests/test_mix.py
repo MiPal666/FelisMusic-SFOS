@@ -23,7 +23,7 @@ const queue = vm.createContext({});
 vm.runInContext(fs.readFileSync(process.argv[1], 'utf8').replace(/^\.pragma library\s*\n/, ''), queue);
 const seed = {videoId:'ojvldIzbaMo', title:'Seed', album:'Album', likeStatus:'LIKE'};
 const rows = [], calls = [];
-const state = {sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},
+const state = {sourceUploaded:false,sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},
     radioActive:false, _radioArmed:false, _refillRequest:0, refillBusy:false,
     waitingForRadio:false, _refillNextAt:0, radioMessage:"",
     Queue:queue, qsTr:text=>text, ready:true, mixBusy:false, _mixRequest:0,
