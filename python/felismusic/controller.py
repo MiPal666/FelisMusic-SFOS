@@ -614,7 +614,7 @@ class Controller:
         self._start_browse("content", request_id,
                            lambda api, cancelled: browsing.content_pages(api, kind, browse_id, section, cancelled,
                                **({"radio_id": radio_id} if radio_id is not None and kind == "upload_artist" else {})),
-                           personal=kind.startswith("upload_") or (kind == "podcast" and browse_id.removeprefix("VL") == "SE"))
+                           personal=kind.startswith("upload_") or (kind == "podcast" and searching.podcast_id({"browseId": browse_id}) in ("SE", "RDPN")))
 
     def load_mix(self, video_id, request_id):
         self._load_radio(video_id, request_id, "mix")

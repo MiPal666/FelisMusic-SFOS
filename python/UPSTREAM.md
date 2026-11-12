@@ -46,3 +46,12 @@ GPL-3.0-or-later), with pure parser regressions adapted as
 with private album/artist endpoints. `browsing.upload_artist_mix_pages` adapts
 Desktop `startUploadArtistMix` to a finite, progressive, occurrence-preserving
 WatchPages reader. This is distinct from deduplicated, unbounded catalog radio.
+
+# Library profiles and podcasts (build 72)
+
+The copied `profiles.load_library_profiles` reader is split into progressive
+`library_profile_pages` and a compatibility complete-list wrapper. Server filter
+identity/params, parser validation and continuation guards remain unchanged.
+The existing collection pager adds upstream `get_library_podcasts` and
+`parse_podcast` for its grid continuation pages. No alternate channel endpoint
+or invented search/library filter is used.

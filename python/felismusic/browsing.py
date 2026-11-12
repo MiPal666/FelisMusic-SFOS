@@ -259,7 +259,7 @@ def read_pages(pager, cancelled):
 
 def catalog_pages(api, category, cancelled, order=None):
     if order is not None and (order not in ('recently_added', 'a_to_z', 'z_to_a')
-                              or category not in ('songs', 'albums', 'artists', 'upload_songs', 'upload_albums', 'upload_artists')):
+                              or category not in ('songs', 'albums', 'artists', 'upload_songs', 'upload_albums', 'upload_artists', 'profiles', 'podcasts')):
         raise ValueError('Unsupported catalog order')
     check(cancelled)
     if category == 'history':
@@ -280,6 +280,20 @@ def catalog_pages(api, category, cancelled, order=None):
                     'z_to_a': sorted(range(len(accumulated)), key=key, reverse=True),
                 }
             yield result
+    elif category == 'profiles':
+        from .profiles import library_profile_pages
+        from .searching import normalize
+        accumulated = []
+        for raw, more in library_profile_pages(api):
+            check(cancelled)
+            fresh = [row for item in raw if (row := normalize(item, 'profile')) is not None]
+            if order in ('a_to_z', 'z_to_a'):
+                accumulated.extend(fresh)
+                ordered = sorted(accumulated, key=lambda x: (x['title'].casefold(), x['subtitle'].casefold()),
+                                 reverse=order == 'z_to_a')
+                yield {'items': ordered, 'more': more, 'replace': True}
+            else:
+                yield {'items': fresh, 'more': more}
     elif category in ('songs', 'upload_songs'):
         from .paging import LibrarySongPages, UploadSongPages
         pager = UploadSongPages if category == 'upload_songs' else LibrarySongPages
@@ -289,13 +303,16 @@ def catalog_pages(api, category, cancelled, order=None):
         from .paging import LibraryCollectionPages
         seen = set()
         for raw, more in read_pages(LibraryCollectionPages(api, category, order=order), cancelled):
-            if category.startswith('upload_'):
+            if category == 'podcasts':
+                from .searching import normalize
+                items = [row for item in raw if (row := normalize(item, 'podcast')) is not None]
+            elif category.startswith('upload_'):
                 from .searching import normalize
                 items = [row for item in raw if (row := normalize(item, scope='uploads')) is not None]
             else:
                 items = library.collections(raw, 'album' if category == 'albums' else 'artist')
-            fresh = [item for item in items if item['browseId'] not in seen]
-            seen.update(item['browseId'] for item in fresh)
+            fresh = [item for item in items if (item.get('playlistId') or item['browseId']) not in seen]
+            seen.update(item.get('playlistId') or item['browseId'] for item in fresh)
             yield {'items': fresh, 'more': more}
 
 

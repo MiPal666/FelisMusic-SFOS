@@ -150,7 +150,7 @@ class LibraryArtistSongPages:
 class LibraryCollectionPages:
     """Use the installed first-page parser, then its exact grid/shelf cursor."""
     def __init__(self, api, category, *, strict=False, order=None):
-        if category not in ('playlists', 'albums', 'artists', 'upload_albums', 'upload_artists'):
+        if category not in ('playlists', 'albums', 'artists', 'upload_albums', 'upload_artists', 'podcasts'):
             raise ValueError('Invalid collection category')
         self.api, self.category = api, category
         self.strict = strict
@@ -160,7 +160,7 @@ class LibraryCollectionPages:
 
     def next_page(self):
         from ytmusicapi.parsers.library import get_library_contents, parse_albums, parse_artists
-        from ytmusicapi.parsers.browsing import parse_content_list, parse_playlist
+        from ytmusicapi.parsers.browsing import parse_content_list, parse_playlist, parse_podcast
         from ytmusicapi.continuations import get_continuation_params
         grid = self.category not in ('artists', 'upload_artists')
         if not self.started:
@@ -184,7 +184,7 @@ class LibraryCollectionPages:
             shelf = nav(response, ['continuationContents', 'gridContinuation' if grid else 'musicShelfContinuation'])
             rows = shelf['items' if grid else 'contents']
             items = (parse_albums(rows) if self.category in ('albums', 'upload_albums') else parse_artists(rows)
-                     if self.category in ('artists', 'upload_artists') else parse_content_list(rows, parse_playlist))
+                     if self.category in ('artists', 'upload_artists') else parse_content_list(rows, parse_podcast if self.category == 'podcasts' else parse_playlist))
         if self.strict and (response.get("error") or not isinstance(shelf, dict)
                             or not isinstance(shelf.get("items" if grid else "contents"), list)):
             raise ValueError("Invalid library shelf")

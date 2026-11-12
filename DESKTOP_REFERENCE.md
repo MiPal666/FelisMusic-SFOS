@@ -138,8 +138,8 @@ obsahu. Samotná karta se do výběru skladeb nezařadí.
 | Dynamický mix, včetně Mixů pro vás | Načtený náhled má `detailComplete=True`; výběr pracuje s náhledem. | Implementováno v 55. |
 | Fronta, včetně fronty mixu | Výběr z aktuálního pořadí fronty. | Implementováno v 55, včetně shuffle. |
 | Nahrané skladby, nahrané album/interpret | Stejné akce, zachování typu `upload_song`. | Sekce a jejich akce implementovány v 71, čekají na telefonní test. |
-| Videa na profilu | Výběr z řádků videí; playlist na profilu se nejdřív otevře. | Profily zatím chybí. |
-| Podcasty a epizody | Řádky s `videoId` lze vybrat a vložit do fronty. Uložení závisí na skutečném typu řádku. | Sekce a jejich akce implementovány v 71, čekají na telefonní test. |
+| Videa na profilu | Výběr z řádků videí; playlist na profilu se nejdřív otevře. | Knihovní vstup a cache sekcí implementovány v 72; čeká na telefonní test. |
+| Podcasty a epizody | Řádky s `videoId` lze vybrat a vložit do fronty. Uložení závisí na skutečném typu řádku. | Knihovní vstup implementován v 72; endpointy detailů od 68. |
 
 Společné hromadné akce v `Main.qml/selectedActionsMenu` jsou Přehrát jako
 další, Přidat na konec fronty a Přidat do playlistu. Uložení podporuje
@@ -338,3 +338,15 @@ včetně duplicit a pokračování po ručním vložení do fronty. SFOS použí
 samostatně vlastněnou upload_mix čtečku; playlistové/přehrávací původy stále
 nejsou úplnou kopií desktopového navigačního grafu. Další regrese:
 test_upload_section.py a rozšířené test_navigation/paging/menu_geometry.
+
+## SFOS Profily/Podcasty – blok 72
+
+`profiles.library_profile_pages` vyčleňuje postupné dávky z převzaté desktopové
+funkce při zachování přesného filtru, params, validace typu a cursorů.
+`load_library_profiles` zůstává kompatibilní kompletní obálka. CatalogPage
+podporuje lokální řazení profilů po dávkách; podcasty mají vlastní API a grid
+parser. ContentPage uchovává dvě profilové sekce/requesty bez opakovaného
+stahování, navazující ruční pokračování a retry. SE/RDPN jsou osobní kolekce.
+Nové regrese: test_profiles_podcasts.py včetně reálného Qt modelu a upstream
+parseru podcastů. Zapisovací akce odběrů/uložení jednotlivých epizod nebyly
+nalezeny zapojené v referenčním Desktop GUI; nejsou vykazovány jako přenesené.

@@ -1,5 +1,65 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-73 – pořadí Nahraných a výchozí Alba
+
+Michal potvrdil 72 jako funkční. Na jeho žádost se sekce Nahraných nabízejí
+v pořadí Alba → Interpreti → Skladby a nově otevřené Nahrané začínají Alby.
+Opětovný návrat na již otevřenou stránku zachovává její stav jako dosud.
+Michal potvrdil opravu 73 jako funkční na Jolle. Prošlo 14 navigačních testů
+a kontrola syntaxe dotčených QML souborů. Blok 72 má 391 úspěšných testů;
+společný commit 72–73 provede Michal v terminálu.
+
+## Sestavení 0.1.0-72 – knihovní Profily a Podcasty
+
+Michal přijal 71 včetně hledání v Nahraných; commit `efc9f11`. Na jeho žádost
+je navazující blok Profilů a Podcastů společný. Obě položky rozcestníku/Přejít
+na jsou nyní aktivní pro přihlášený účet a otevírají své CatalogPage seznamy.
+Karty mají Otevřít/Informace, prázdné a chybové stavy a postupné načítání.
+Nové řazení používá nativní InlineChoice s bezpečným viewportem z 66/71.
+Starší výběry v ostatních seznamech se hromadně nemigrují.
+
+Reference: Desktop loadLibrarySection(channels/podcasts), profiles.py,
+selectProfileSection/loadMoreProfile a test_profiles.py/test_podcast_details.py.
+Profily načítají přesný serverem vydaný filtr a params z knihovní landing
+stránky; nejde o get_library_artists/get_library_channels. Původní kompletní
+load_library_profiles je kompatibilní obálka nad novým generátorem stránek.
+Typy a validační pravidla z desktopu zůstávají, opakovaný cursor/neznamý
+renderer je chyba, nikoli prázdný úspěch. Načtené karty lze otevírat ihned.
+Výchozí pořadí YTM, A–Z/Z–A místně casefold(title,subtitle); setříděný
+načtený prefix se nahrazuje po dávkách, bez duplicitních profilových ID.
+
+Detail profilu navazuje na hotové Videa/Playlisty. Přepínání sekcí nyní
+uchovává načtené řádky, request, cursor, možnost další dávky i stav opakování
+po chybě. Zaparkované čtečky přežijí přepnutí sekce i vnořený playlist;
+Obnovit a zánik stránky je uvolní. Během požadavku je přepnutí sekce neaktivní,
+stejně jako desktop. Další část je ruční, nikoli automatické stažení celého
+videoarchivu. Přehrání používá kopii načtené části. Výběr/Vybrat vše pracuje
+s právě načtenými videi; uložení celé načtené videočásti do playlistu je nyní
+přímo v nabídce. Playlist na profilu se nejdřív otevře a používá běžné akce.
+
+Podcasty používají vlastní get_library_podcasts a grid continuations se stejným
+body/order. Uložené epizody SE, Nové epizody RDPN a běžný MPSP podcast se
+normalizují jako podcastové kolekce, nikoli hudební playlisty. Zachováváme
+položky skutečně vrácené YTM. Detail rozlišuje get_saved_episodes(limit=None),
+get_episodes_playlist(RDPN) a get_podcast(id,limit=None); SE/RDPN vyžadují
+osobní API bez anonymního fallbacku. Prázdná sbírka epizod je platný výsledek.
+Přehrávání, fronta, výběr a Info navazují na blok 68. Podporované ukládání
+závisí na skutečném typu řádku; generické řádky zůstávají stejně jako desktop
+song, explicitní episode se nenabízí pro hudební playlist/katalogový mix.
+
+Rozsah desktopového GUI zahrnuje čtení knihovních podcastů a epizod; nebyly
+nalezeny připojené akce změny odběrů profilů/podcastů nebo ukládání/odebírání
+jednotlivých epizod. Dřívější poznámka o chybějící správě odběrů není důkazem
+hotové desktopové funkce. Takové nové zapisovací akce se v tomto bloku
+nevymýšlejí od nuly; sdílení veřejných odkazů zůstává samostatný blok.
+
+Automatické ověření: 391 testů včetně reálného parseru knihovních podcastů,
+serverem vydaného profilu/params, postupného načítání, přesných endpointů
+SE/RDPN/podcastu, autentizace, řazení, cache/retry a úklidu profilových čteček.
+Reálný Qt ListModel ověřuje přepnutí sekcí bez opakovaného načtení. Syntaxe
+všech 32 QML, Python a kompilace českých překladů prošly. Michal potvrdil
+sestavení 72 jako funkční na Jolle.
+
 ## Sestavení 0.1.0-71 – celá sekce Nahrané
 
 Michal potvrdil zkoušené funkce 70 a uložil commit `06312a6`. Následující

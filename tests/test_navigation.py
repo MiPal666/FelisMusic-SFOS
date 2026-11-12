@@ -109,8 +109,9 @@ assert.equal(bridge.queue.count,5);
         self.check_js('''
 assert.equal(state.navigate('__proto__'),false);
 assert.equal(state.navigate('unknown'),false);
+bridge.accountName='';
 assert.equal(state.navigate('profiles'),false);
-assert.equal(state.navigate('podcasts'),false);
+assert.equal(state.navigate('podcasts'),false);bridge.accountName='Test';
 bridge.accountName='';assert.equal(state.navigate('uploads'),false);bridge.accountName='Test';
 bridge.ready=false;
 assert.equal(state.navigate('search'),false);
@@ -195,7 +196,7 @@ assert.equal(calls.length,0);
     def test_all_catalog_routes_and_playlists_are_direct_and_bounded(self):
         self.check_js("""
 for (let pass=0;pass<3;pass++) {
-    for (const destination of ['playlists','songs','albums','artists','mixes','history','search','queue','liked','uploads']) {
+    for (const destination of ['playlists','songs','albums','artists','mixes','history','search','queue','liked','uploads','profiles','podcasts']) {
         pages.push({objectName:'detail'});
         state.navigate('navigation');
         assert.equal(state.navigate(destination),true);
@@ -211,25 +212,25 @@ assert.equal(bridge.queue.count,5);
         self.check_js("""
 assert.equal(state.navigate('uploads'),true);
 assert.equal(pages.at(-1).objectName,'felismusic-uploads');
-assert.equal(pages.at(-1).category,'upload_songs');
-const uploads=pages.at(-1);uploads.category='upload_albums';
+assert.equal(pages.at(-1).category,'upload_albums');
+const uploads=pages.at(-1);uploads.category='upload_artists';
 pages.push({objectName:'detail'});
 assert.equal(state.navigate('uploads'),true);assert.equal(pages.at(-1),uploads);
-assert.equal(uploads.category,'upload_albums');
+assert.equal(uploads.category,'upload_artists');
 bridge.accountName='';assert.equal(state.navigate('uploads'),false);
 """)
 
-    def test_hub_order_and_disabled_future_sections(self):
+    def test_hub_order_and_personal_sections_require_account(self):
         self.check_js("""
 assert.deepEqual(Array.from(state.entries(),x=>x.destination),
  ['queue','liked','playlists','songs','albums','artists','mixes','profiles','podcasts','uploads','history','search']);
 for (const destination of ['profiles','podcasts'])
- assert.equal(state.available(destination,bridge),false);
+ assert.equal(state.available(destination,bridge),true);
 bridge.queue.count=0;
 assert.equal(state.navigate('queue'),true);
 assert.equal(pageStack.currentPage.objectName,'felismusic-queue');
 bridge.accountName='';
-for (const destination of ['playlists','songs','albums','artists'])
+for (const destination of ['playlists','songs','albums','artists','profiles','podcasts','uploads'])
  assert.equal(state.navigate(destination),false);
 assert.equal(state.navigate('about'),true);
 """)

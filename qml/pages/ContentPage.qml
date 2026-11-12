@@ -17,6 +17,7 @@ Page {
     property bool loaded: false
     property bool hasMore: false
     property bool manualMore: false
+    property var profileSections: ({})
     property string errorText: ""
     property string displayTitle: title
     property string subtitle: ""
@@ -62,7 +63,8 @@ Page {
     readonly property bool songsReady: songList && loaded && !busy
         && !errorText.length && backend.ready && !backend.mixBusy
         && selection.some(function(song) { return song.playable })
-    readonly property bool collectionReady: ["album", "upload_album", "upload_artist", "podcast"].indexOf(kind) >= 0 && songsReady
+    readonly property bool collectionReady: (["album", "upload_album", "upload_artist", "podcast"].indexOf(kind) >= 0
+        || (kind === "profile" && section === "videos")) && songsReady
     readonly property real cutoutDepth: Screen.hasCutouts ? Math.max(0, Screen.topCutout.y + Screen.topCutout.height) : 0
     readonly property real safeTopInset: orientation === Orientation.Portrait ? cutoutDepth : 0
     readonly property real safeLeftInset: orientation === Orientation.Landscape ? cutoutDepth : 0
@@ -72,6 +74,47 @@ Page {
     readonly property bool releases: section === "albums" || section === "singles"
     readonly property var sectionKeys: kind === "profile" ? ["videos", "playlists"] : browseId.indexOf("MPLAUC") === 0 ? ["library", "songs", "albums", "singles"] : ["songs", "albums", "singles"]
     allowedOrientations: Orientation.All
+
+    function rememberProfileSection() {
+        if (kind !== "profile" || sectionKeys.indexOf(section) < 0 || request < 0 || (!loaded && !manualMore))
+            return
+        profileSections[section] = {request: request, items: selection.slice(), loaded: loaded,
+                                    hasMore: hasMore, manualMore: manualMore, errorText: errorText}
+    }
+
+    function clearProfileSections() {
+        Object.keys(profileSections).forEach(function(key) {
+            if (profileSections[key].request !== request)
+                backend.cancelPage("content", profileSections[key].request)
+        })
+        profileSections = ({})
+    }
+
+    function selectProfileSection(key) {
+        if (kind !== "profile" || busy || !backend.ready || key === section || sectionKeys.indexOf(key) < 0)
+            return false
+        rememberProfileSection()
+        clearSongSelection()
+        var cached = profileSections[key]
+        request = -1
+        manualMore = false
+        section = key
+        if (cached) {
+            request = cached.request
+            selection = cached.items.slice()
+            rows.clear()
+            for (var i = 0; i < selection.length; ++i) rows.append(selection[i])
+            loaded = cached.loaded
+            hasMore = cached.hasMore
+            manualMore = cached.manualMore
+            errorText = cached.errorText
+            busy = false
+        } else {
+            reload(true)
+        }
+        list.positionViewAtBeginning()
+        return true
+    }
 
     function cancelSourcePlayback() {
         if (sourcePlaybackRequest >= 0 && sourcePlaybackRequest === backend._mixRequest && backend.mixBusy)
@@ -176,8 +219,9 @@ Page {
         if (key === "singles") return qsTr("Singles")
         return qsTr("Songs")
     }
-    function reload() {
+    function reload(keepProfiles) {
         cancelSourcePlayback()
+        if (kind === "profile" && !keepProfiles) clearProfileSections()
         if (manualMore && request >= 0) backend.cancelPage("content", request)
         busy = true
         loaded = false
@@ -266,7 +310,8 @@ Page {
             onSourcePlaybackRequested: page.startSourcePlayback(action)
             showCollectionActions: ["album", "upload_album", "upload_artist", "podcast"].indexOf(page.kind) >= 0 && !page.selectingSongs
             collectionReady: page.collectionReady
-            showSaveCollection: ["album", "upload_album", "upload_artist", "podcast"].indexOf(page.kind) >= 0 && backend.canRateSongs && !page.selectingSongs
+            showSaveCollection: (["album", "upload_album", "upload_artist", "podcast"].indexOf(page.kind) >= 0
+                || (page.kind === "profile" && page.section === "videos")) && backend.canRateSongs && !page.selectingSongs
             saveCollectionEnabled: page.collectionReady && page.selection.every(function(song) { return song.kind !== "episode" }) && !backend.playlistSave.pending
             showSelectSongs: page.songList && backend.canRateSongs && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
@@ -355,7 +400,7 @@ Page {
             InlineChoice {
                 width: parent.width
                 visible: page.kind === "artist" || page.kind === "profile"
-                enabled: backend.ready
+                enabled: backend.ready && !(page.kind === "profile" && page.busy)
                 label: qsTr("Section")
                 selectedKey: page.section
                 options: page.sectionKeys.map(function(key) {
@@ -363,7 +408,9 @@ Page {
                 })
                 onOpening: { page.forceActiveFocus(); list.positionViewAtBeginning() }
                 onChosen: {
-                    if (key !== page.section && page.sectionKeys.indexOf(key) >= 0) {
+                    if (page.kind === "profile") {
+                        page.selectProfileSection(key)
+                    } else if (key !== page.section && page.sectionKeys.indexOf(key) >= 0) {
                         page.section = key
                         page.reload()
                     }
@@ -577,6 +624,7 @@ Page {
         onContentFailed: {
             if (result.request !== page.request) return
             page.busy = false
+            if (page.kind === "profile" && result.section) page.section = result.section
             page.manualMore = result.manual === true
             page.hasMore = page.manualMore && result.more === true
             page.errorText = rows.count > 0 ? qsTr("Only part of the list was loaded. Use Refresh to try again.")
@@ -589,6 +637,7 @@ Page {
     }
     Component.onDestruction: {
         cancelSourcePlayback()
+        clearProfileSections()
         if (manualMore) backend.cancelPage("content", request)
         else cancelPending()
     }

@@ -860,6 +860,22 @@
         <source>No uploads in this section.</source>
         <translation>V této sekci nejsou žádné nahrané položky.</translation>
     </message>
+    <message>
+        <source>Profiles</source>
+        <translation>Profily</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>Podcasty</translation>
+    </message>
+    <message>
+        <source>No profiles in your library.</source>
+        <translation>V knihovně nemáš žádné profily.</translation>
+    </message>
+    <message>
+        <source>No podcasts in your library.</source>
+        <translation>V knihovně nemáš žádné podcasty.</translation>
+    </message>
 </context>
   <context>
     <name>ContentPage</name>

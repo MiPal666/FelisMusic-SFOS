@@ -71,7 +71,7 @@ def _token(block):
     return token
 
 
-def load_library_profiles(api):
+def library_profile_pages(api):
     api._check_auth()
     landing = api._send_request('browse', {'browseId': 'FEmusic_library_landing'})
     endpoints = []
@@ -85,13 +85,14 @@ def load_library_profiles(api):
         raise ValueError('Missing or ambiguous Profiles filter')
     browse_id, params = unique.pop()
     response = api._send_request('browse', {'browseId': browse_id, 'params': params})
-    result, seen, ids = [], set(), set()
+    seen, ids = set(), set()
     continuation = False
     while True:
         block = _block(response, 'musicShelfRenderer', continuation)
         rows = block.get('contents')
         if not isinstance(rows, list):
             raise ValueError('Invalid Profiles contents')
+        fresh = []
         for row in rows:
             if 'musicResponsiveListItemRenderer' not in row:
                 if any(key in row for key in ('continuationItemRenderer', 'messageRenderer')):
@@ -102,15 +103,22 @@ def load_library_profiles(api):
                 raise ValueError('Non-profile in Profiles filter')
             if parsed['browseId'] not in ids:
                 ids.add(parsed['browseId'])
-                result.append(parsed)
+                fresh.append(parsed)
         token = _token(block)
-        if not token:
-            return result
-        if token in seen:
+        if token and token in seen:
             raise ValueError('Repeated Profiles continuation')
-        seen.add(token)
+        if token:
+            seen.add(token)
+        yield fresh, bool(token)
+        if not token:
+            return
         response = api._send_request('browse', {'continuation': token})
         continuation = True
+
+
+def load_library_profiles(api):
+    """Desktop-compatible complete read, built from cancellable page boundaries."""
+    return [row for rows, _ in library_profile_pages(api) for row in rows]
 
 
 def load_profile(api, browse_id):

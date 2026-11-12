@@ -17,7 +17,7 @@ ApplicationWindow {
                       queue: "QueuePage.qml", account: "AccountPage.qml", navigation: "NavigationPage.qml",
                       about: "AboutPage.qml", uploads: "CatalogPage.qml", playlists: "LibraryPage.qml",
                       songs: "CatalogPage.qml", albums: "CatalogPage.qml", artists: "CatalogPage.qml",
-                      liked: "CatalogPage.qml", history: "CatalogPage.qml", mixes: "CatalogPage.qml"}
+                      profiles: "CatalogPage.qml", podcasts: "CatalogPage.qml", liked: "CatalogPage.qml", history: "CatalogPage.qml", mixes: "CatalogPage.qml"}
         if (!routes.hasOwnProperty(destination))
             return false
         if (!Navigation.available(destination, bridge))
@@ -31,9 +31,9 @@ ApplicationWindow {
             return true
         }
         var properties = {backend: bridge}
-        if (["songs", "albums", "artists", "liked", "history", "mixes"].indexOf(destination) >= 0)
+        if (["songs", "albums", "artists", "liked", "history", "mixes", "profiles", "podcasts"].indexOf(destination) >= 0)
             properties.category = destination
-        if (destination === "uploads") properties.category = "upload_songs"
+        if (destination === "uploads") properties.category = "upload_albums"
         if (destination === "navigation") {
             var current = pageStack.currentPage ? pageStack.currentPage.objectName : ""
             properties.currentDestination = current.indexOf("felismusic-") === 0 ? current.slice(11) : ""

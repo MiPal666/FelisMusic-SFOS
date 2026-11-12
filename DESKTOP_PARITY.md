@@ -1,9 +1,8 @@
 # Funkční srovnání SFOS a desktopu
 
-Stav 2026-11-12: SFOS **0.1.0-69 celé ověřeno na Jolle**, **70: zkoušené funkce potvrzeny na Jolle**, **71: Nahrané přijato jako funkční na Jolle**;
-desktopový checkout **1.0.1**.
-Bloky 68–69 dokončují hledání a jeho návazné detaily; 344 automatických testů.
-Technická mapa desktopových funkcí a testů je v
+Stav 2026-11-12: SFOS **72 Profily/Podcasty potvrzeno jako funkční na Jolle**;
+**73 pořadí Nahraných a výchozí Alba potvrzeno jako funkční na Jolle**. Desktopový checkout **1.0.1**.
+391 automatických testů. Technická mapa desktopových funkcí a testů je v
 [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
 
 Dohodnutý plán zahrnuje zbývající desktopové funkce uvedené níže, přizpůsobené
@@ -50,8 +49,8 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Řazení knihovny / oblíbených / interpreta | Částečně | Knihovní Skladby/Alba/Interpreti ověřeny v 59, seznam playlistů v 60, Oblíbená hudba v 61. Řazení sekcí detailu interpreta ověřeno v 63. |
 | Historie poslechu | Implementováno v 25 | Osobní seznam, přehrání, TrackActions, Obnovit; Michal potvrdil ve 25. |
 | Mixy pro vás | Implementováno v 25 | Domovská stránka a ID filtr jako Desktop loadMixes; obaly, obsah a přehrání, Michal potvrdil ve 25. |
-| Profily uživatelů a jejich obsah | Částečně v 68 | Hledání a detail videí/playlistů s ručním stránkováním. Samostatná knihovní sekce zbývá. |
-| Podcasty a epizody | Částečně v 68 | Typové hledání, detail a přehrávání epizod. Knihovní sekce, uložené epizody v navigaci a správa odběrů zbývají. |
+| Profily uživatelů a jejich obsah | Implementováno v 72 | Vlastní knihovní filtr, řazení a postupné načítání, Videa/Playlisty s cache a ručním pokračováním, výběr a podporované akce. Michal ověřil v 72 na Jolle. |
+| Podcasty a epizody | Implementováno v 72 | Knihovní seznam, řazení, správná navigace SE/RDPN/běžný podcast a akce podle typu epizod. Samostatná editace odběrů/uložení epizod nebyla nalezena zapojená ani v desktopovém GUI. Michal ověřil v 72 na Jolle. |
 | Nahrané skladby/alba/interpreti | Implementováno v 71 | Knihovní sekce s řazením a postupným načítáním; privátní detaily, výběr, fronta/playlisty, náhodné spuštění a mix interpreta. Michal přijal 71 jako funkční včetně hledání; dostupnost volitelných akcí závisí na YTM. |
 | Hledat skladby v katalogu | Hotovo | Limit 20; v 68 společný model smíšených výsledků a fronta všech přehratelných výsledků od vybraného výskytu. |
 | Hledat playlisty v katalogu | Implementováno v 32 | Samostatný filtr a otevření konečných playlistů. |
@@ -203,3 +202,11 @@ mix nahraného interpreta). 378 testů prošlo; Michal přijal 71 jako funkční
 na Jolle včetně hledání v Nahraných. Rozsah ověření omezuje specifické chování
 YTM a dostupnost volitelných akcí. Profily a Podcasty
 na hlavním rozcestníku zatím zůstávají neaktivní.
+
+Sestavení 72 zapojuje knihovní Profily a Podcasty do hlavní navigace.
+Profily zachovávají cache načtených sekcí a cursory při přepnutí Videa/Playlisty,
+Podcasty používají vlastní seznam a endpointy SE/RDPN/běžného podcastu.
+Řazení nových sekcí je nativní a respektuje výřez. 391 testů prošlo;
+Michal potvrdil 72 jako funkční na Jolle. Celý hlavní rozcestník má nyní funkční destinace.
+
+Sestavení 73 mění pořadí Nahraných na Alba/Interpreti/Skladby a výchozí otevření na Alba. Michal opravu ověřil na Jolle; prošlo 14 navigačních testů.

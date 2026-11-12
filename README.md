@@ -7,7 +7,29 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-71** adds the Uploads library section to the home hub and
+Current build **0.1.0-73** orders Uploads sections as Albums / Artists / Songs
+and opens Albums by default. Michal confirmed both build 72 and this navigation
+adjustment working on the Jolla. The adjustment passes 14 navigation tests and
+QML syntax checks; the Profiles/Podcasts block passes 391 automated tests.
+
+Build **0.1.0-72** enables Library Profiles and Podcasts in the home hub
+and Go to menu, with progressive lists, native cutout-safe sorting, Open and
+Information menus. Profiles use the server-issued Library Profiles filter,
+not the artist or podcast-channel API. Their Videos/Playlists tabs retain loaded
+rows, cursors and retry state across switches and nested navigation. Refresh or
+page destruction releases parked readers. Video selection and saving the loaded
+video section to a playlist are supported.
+
+Podcasts retain the server-provided Saved Episodes (SE), New Episodes (RDPN) and
+ordinary podcast collections, each using its own detail endpoint. Personal
+collections require authentication. Existing playback, queue, selection and Info
+actions apply according to the actual row type. This follows the Desktop GUI's
+read/navigation scope; public-link sharing remains a separate block.
+
+Build 72 passes 391 automated tests, QML/Python syntax and Czech translation
+compilation. Michal confirmed build 72 working on the Jolla.
+
+Build **0.1.0-71** adds the Uploads library section to the home hub and
 Go to menu. Its native cutout-safe pickers switch Songs/Albums/Artists and server
 sorting. Private lists load progressively; loaded songs can already play while
 complete-list actions wait for the remaining pages. Uploaded rows retain private
@@ -56,8 +78,8 @@ in the queue and expose supported track actions; collections offer Open and
 Information. Selection skips collection rows and preserves repeated songs.
 Tapping audio starts the playable search results from that occurrence.
 Profiles load additional pages manually, retaining their cursor and rows on retry.
-The standalone Library sections for Profiles and Podcasts remain pending,
-as does public-link sharing. The Uploads section is added in build 71. These are not implicitly completed by Search.
+The standalone Library sections for Profiles/Podcasts are added in build 72
+and Uploads in build 71. Public-link sharing remains pending. These are not implicitly completed by Search.
 
 Build 69 passes 344 automated tests, QML syntax checks and Czech translation
 compilation. Michal built the RPM and confirmed the entire build working on the

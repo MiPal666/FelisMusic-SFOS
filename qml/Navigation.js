@@ -18,14 +18,12 @@ function entries() {
 }
 
 function available(destination, backend) {
-    if (["profiles", "podcasts"].indexOf(destination) >= 0)
-        return false
     if (["library", "navigation", "account", "about", "queue"].indexOf(destination) >= 0)
         return true
     if (!backend.ready || backend.accountBusy)
         return false
     if (destination === "search")
         return true
-    return ["liked", "playlists", "songs", "albums", "artists", "mixes", "history", "uploads"].indexOf(destination) >= 0
+    return ["liked", "playlists", "songs", "albums", "artists", "mixes", "history", "uploads", "profiles", "podcasts"].indexOf(destination) >= 0
         && backend.accountName.length > 0
 }
