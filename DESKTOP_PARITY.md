@@ -78,7 +78,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Vytvořit prázdný playlist / playlist se skladbami | Hotovo pro současné online zdroje | Prázdný playlist, jedna skladba, celé album/konečný playlist i ruční výběr, včetně názvu a viditelnosti. Popis lze následně změnit úpravou playlistu. |
 | Upravit název/popisek/viditelnost vlastního playlistu | Implementováno v 40 | Formulář vychází z načteného detailu. Před zápisem se ověří vlastnictví. |
 | Přesunout/odebrat výskyty ve vlastním playlistu | Částečně | Od 41 odebrání jednoho výskytu, od 42 přesun o jednu pozici, od 48 také hromadné odebrání. SFOS uchovává rozehranou frontu jako samostatnou kopii. |
-| Zachování výběru při neúspěšném odebrání | Odlišné | SFOS výběr zruší už při zahájení požadavku na odebrání. Desktop jej při selhání uchová. Zrušení odpočtu na SFOS před zápisem výběr zachová. |
+| Zachování výběru při neúspěšném odebrání | Implementováno v 78, automaticky ověřeno | Pending blokuje akce, ne výběr. Read error zachová výběr i retry; uncertain zachová výběr, další zápis blokuje do Obnovit. Úspěch/změna modelu jej zruší. 422 testů včetně reálného Qt 5; na Michalovu žádost bez telefonní simulace chyby. |
 | Smazat vlastní playlist | Implementováno v 43 | Samostatné potvrzení a možnost ověřit nejednoznačnou odpověď bez dalšího zápisu. |
 | Souhrnná hlavička kolekce | Částečně | Základní titul, obal a část metadat existují; chybí úplný desktopový souhrn autor/rok/celkový počet/délka podle stavu načtení a jednotné akce celé kolekce. |
 
@@ -119,8 +119,9 @@ zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
 1. Fronta a doplňování zdrojů: po ručním vložení/přesunu zachovat čtečku,
    původ výskytů a ochrany před opožděnými dávkami; implementováno v 74,
    398 testů prošlo, Michal potvrdil 74 na Jolle; připraveno ke commitu.
-2. Hodnocení a Oblíbené: implementováno v 76, oprava Nahraných v 77; obě verze potvrzeny na Jolle, připraveno ke společnému commitu.
-   Zachování výběru při neúspěšném odebrání z playlistu zůstává další úkol.
+2. Hodnocení a Oblíbené: 76–77 potvrzeny na Jolle a uloženy v `64831b4`.
+   Zachování výběru při neúspěšném odebrání z playlistu: hotovo v 78,
+   automaticky ověřeno 422 testy; čeká na sestavení RPM/commit, ne na simulaci Wi-Fi.
    Selhání/nejednoznačný zápis ověřovat automaticky, telefonní vypínání Wi-Fi
    nemusí chybu spolehlivě vyvolat a timeout nepotvrzuje neprovedení zápisu.
 3. Sdílení veřejných odkazů (kopírovat/otevřít): na Michalovu žádost přesunuto

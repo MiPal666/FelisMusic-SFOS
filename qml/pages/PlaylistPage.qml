@@ -26,13 +26,14 @@ Page {
         && backend.ready && backend.playlistLoaded && !backend.playlistBusy && !backend.playlistHasMore
         && !backend.playlistError.length && !backend.mixBusy
         && backend.playlistSnapshot().some(function(song) { return song.playable })
+    // A pending removal locks actions, not the occurrence selection itself.
     readonly property bool selectionReady: request === backend._playlistRequest && backend.canRateSongs
         && backend.playlistLoaded && !backend.mixBusy
         && (finitePlaylist ? !backend.playlistBusy && !backend.playlistHasMore && !backend.playlistError.length
                            : backend.playlistDynamic)
         && backend.playlistSnapshot().some(function(song) { return song.playable })
-        && !moveState.pending && !removal.pending && !backend.playlistDelete.pending
-    readonly property bool selectionActionsReady: selectionReady && !removeRemorse.active
+        && !moveState.pending && !backend.playlistDelete.pending
+    readonly property bool selectionActionsReady: selectionReady && !removal.pending && !removeRemorse.active
     readonly property var selectedRemovalItems: canEdit && selectedSongIndices.length > 1
         ? selectedSongs().map(function(song) { return {videoId: song.playlistVideoId, setVideoId: song.setVideoId} })
         : []

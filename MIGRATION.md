@@ -1,5 +1,38 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-78 – výběr po neúspěšném odebrání z playlistu
+
+Michal potvrdil 76–77, commit `64831b4`, a výslovně zadal testování tohoto
+chybového scénáře pouze automaticky. Žádná další telefonní simulace Wi-Fi
+nebo skutečné mazání jeho playlistů nejsou k ověření požadované.
+
+Porovnáno desktopové _remove_detail_playlist_items a zpracování výsledku
+playlist_remove_item: výběr se ruší až po úspěchu, při chybě zůstává. Příčina
+v SFOS byla v selectionReady: zahrnovala removal.pending a při jeho nastavení
+okamžitě volala clearSongSelection. Stav platnosti výběru nyní nezávisí na
+čekajícím odebrání; čekání blokuje pouze selectionActionsReady. Zásah je malý,
+bez změny API zápisu, menu nebo jejich mezer.
+
+Čtecí chyba zachová řádky, označené výskyty a možnost zkusit odebrání znovu.
+Nejasný výsledek zápisu také zachová řádky a výběr, ale další odebrání/přesun
+blokují dosavadní ochrany až do Obnovit. Neprobíhá automatické opakování zápisu;
+timeout totiž neříká, zda server změnu provedl. Obnovit může změnit pořadí,
+proto zneplatní staré indexy výběru. Úspěšné odebrání nebo potvrzené chybění
+položek výběr vymaže strukturální změnou modelu, jako dosud.
+
+Zrušení výběru uživatelem se při pozdější chybě nevrací. Obnovení, jiný request,
+změna účtu či struktury modelu nadále ruší neplatný výběr. Opožděný výsledek
+jiného požadavku/playlistu jej nezmění. Rozehrané audio zůstává nedotčené.
+
+Ověření: test_playlist_removal_failure.py simuluje čtecí timeout bez zápisu,
+serverový STATUS_FAILED a timeout před i po provedení změny; kontroluje jeden
+zápis a sanitizovaný výsledek. Skutečný Qt 5 s ListModel a produkčními funkcemi,
+vazbami a signály ověřuje pending/read_error/uncertain/úspěch, stale výsledek,
+Obnovit, zrušení výběru a odhlášení. Nejde jen o model napsaný podle implementace.
+Celkem 422 testů; syntaxe PlaylistPage.qml a git diff --check v pořádku.
+Sestavení RPM 78 zde nebylo provedeno; chybové scénáře jsou automaticky ověřené,
+nikoli vydávané za Michalův telefonní test.
+
 ## Sestavení 0.1.0-77 – oprava hodnocení Nahraných
 
 Michal při testu 76 upozornil, že desktop dovoluje hodnocení Nahraných.

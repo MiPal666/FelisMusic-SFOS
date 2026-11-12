@@ -415,3 +415,22 @@ rateTrackFrom. SFOS od 77 povoluje ratingFor/loadRating/rateSong a tlačítka
 Info i pro upload_song. ratingSupported je oddělené od librarySupported;
 privátní knihovna a veřejné odkazy mají jiná pravidla. Přidána regrese čtení
 a všech tří zápisů hodnocení Nahraných. Michal potvrdil opravu 77 na Jolle.
+
+## SFOS výběr při chybě odebrání – blok 78
+
+Ověřeny _remove_detail_playlist_items a obsluha playlist_remove_item v
+backendu: failure výběr nevymaže, úspěch zruší platnou selectionRevision.
+Testy desktop/test_playlist_remove.py a test_multiselect.py dokládají
+nezměněný obsah při selhání a ochranu duplicit/rozpracovaných výběrů.
+
+SFOS odděluje platnost výběru (selectionReady) od povolení akcí
+(selectionActionsReady). removal.pending je jen v druhé podmínce.
+Dosavadní read_error/uncertain/removed/missing kontrakt zůstává; uncertain
+před novým zápisem vyžaduje Obnovit. Chyba neobnovuje výběr, který uživatel
+sám zrušil. Strukturní signály modelu po úspěchu nebo reloadu jej zneplatní.
+
+test_playlist_removal_failure.py používá skutečný Controller s fake API
+a produkční QML funkce/vazby nad reálným Qt 5 ListModel. Včetně timeoutu
+po skutečném aplikování změny na fake serveru, bez automatického opakování.
+Všech 422 testů prošlo; Michal výslovně delegoval chybové testy na Kláru.
+Telefonní simulace nebyla vyžadována ani tvrzena.

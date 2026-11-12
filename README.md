@@ -7,7 +7,18 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-77** fixes rating actions for uploaded songs, matching
+Current build **0.1.0-78** preserves selected playlist occurrences while a
+removal is pending and after a read error or ambiguous write outcome. Actions
+remain locked during the request; an uncertain write cannot be retried until
+Refresh. Successful removal clears selection through the model's row changes.
+Explicit cancellation, refresh and account changes still invalidate selection.
+
+Failure testing is automated as requested: read/status errors, timeouts both
+before and after server-side application, stale results, cancellation and real
+Qt 5 selection bindings. All 422 tests pass. RPM/device execution is separate
+from these simulated failures; no manual network-failure test is required.
+
+Build **0.1.0-77** fixes rating actions for uploaded songs, matching
 Desktop's explicit upload_song support. Like, Dislike, Clear rating and unknown
 rating lookups are independent of private-library/public-link restrictions.
 This corrects the accidental exclusion in build 76. All 417 tests and changed
