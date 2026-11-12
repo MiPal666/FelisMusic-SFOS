@@ -20,6 +20,8 @@ Page {
         delegate: BackgroundItem {
             id: row
             width: list.width
+            enabled: modelData.enabled !== false
+            opacity: enabled ? 1 : Theme.opacityLow
             highlighted: down || modelData.key === page.currentSection
             onClicked: {
                 page.sectionChosen(modelData.key)

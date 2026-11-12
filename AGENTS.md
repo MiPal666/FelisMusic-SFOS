@@ -16,3 +16,10 @@ automatické ověření a Michalův skutečný test na telefonu.
 
 Při změně nabídky zkontroluj mezery mezi sousedními skupinami akcí ve všech
 dotčených stavech. Mezeru zobrazuj jen tehdy, když jsou viditelné obě skupiny.
+
+Pro rozbalovací volby respektuj výřez JP2026. Ověřené řešení z buildu 66
+je v SearchPage.qml: ValueButton + ContextMenu v hostiteli, který se zvětší
+o výšku nabídky, a viewport s bezpečnými okraji ze Screen.topCutout podle
+orientace. Nabídka se rozbaluje pod ovládacím prvkem bez nové stránky.
+Sjednocení starších výběrových stránek (např. řazení/sekce interpreta)
+Michal odložil až na závěrečnou kontrolu UI; nemigrovat je nyní hromadně.

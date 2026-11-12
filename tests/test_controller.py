@@ -730,6 +730,27 @@ class ControllerTests(unittest.TestCase):
             ("album_library_error", {"request": 2, "browseId": "MPREalbum", "refresh": True}),
         ])
 
+    def test_album_artist_search_filters_ids_and_returns_openable_collections(self):
+        from felismusic import library
+        for request, kind in enumerate(('albums', 'artists'), 30):
+            api = Mock()
+            raw = ([{'browseId':'MPREalbum','title':'Album','artists':[{'name':'Artist'}],'year':'2026'},
+                    {'browseId':'UCwrong','title':'Wrong kind'}, {'browseId':'MPREalbum','title':'Duplicate'}]
+                   if kind == 'albums' else
+                   [{'browseId':'UCartist','artist':'Artist'}, {'browseId':'MPREwrong','title':'Wrong kind'},
+                    {'browseId':'UCartist','artist':'Duplicate'}])
+            api.search.return_value = raw
+            @contextmanager
+            def client():
+                yield api
+            self.controller._api = client
+            self.controller.search('  query  ', request, kind)
+            self.join()
+            api.search.assert_called_once_with('query', filter=kind, limit=20)
+            expected = library.collections(raw, 'album' if kind == 'albums' else 'artist')
+            self.assertEqual(len(expected), 1)
+            self.assertEqual(self.messages[-1], ('search_ready', {'request':request,'collections':expected}))
+
     def test_playlist_search_uses_browse_ids_and_keeps_only_openable_finite_playlists(self):
         api = Mock()
         api.search.return_value = [

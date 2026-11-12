@@ -7,7 +7,19 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current planned work: **0.1.0-64** adds catalog search for Albums and
+Current build **0.1.0-66** restores an in-page native search-type menu,
+using Silica ValueButton/ContextMenu expanding below the control. Search
+viewport insets reserve the display cutout area by orientation. The query
+is retained. Targeted Qt geometry tests cover expanded/closed host sizes
+and safe viewport bounds; actual JP2026 rendering still needs verification.
+
+Build **0.1.0-65** replaces the search-type popup with a button
+opening a separate scrollable choice page. Michal confirmed search functionality
+in 64, but the first popup item was obscured by the JP2026 cutout. The fix
+preserves the query and keeps Playlists disabled when signed out. Device layout
+validation is pending.
+
+Build **0.1.0-64** adds catalog search for Albums and
 Artists alongside Songs and Playlists. Collection results open their existing
 native detail pages; song selection remains limited to song results. Stale
 responses cannot replace a newer search, and account changes clear all result
@@ -528,7 +540,7 @@ fallback inside Sailjail must be checked on the phone.
 
 SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
 `FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
-`RPMS/harbour-felismusic-0.1.0-64.aarch64.rpm`.
+`RPMS/harbour-felismusic-0.1.0-66.aarch64.rpm`.
 
 ## Device check
 

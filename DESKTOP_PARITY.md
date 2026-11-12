@@ -55,7 +55,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Nahrané skladby/alba/interpreti | Chybí | Potřebují vlastní API větve, typy a navigaci. |
 | Hledat skladby v katalogu | Hotovo | SFOS nyní požaduje prvních 20 výsledků s filtrem songs. |
 | Hledat playlisty v katalogu | Implementováno v 32 | Samostatný filtr a otevření konečných playlistů. |
-| Hledat alba/interprety/videa/profily/podcasty/epizody | Částečně | Alba a interpreti implementovány v 64 s otevřením detailu, čekají na Jollu. Videa, profily, podcasty a epizody zbývají. |
+| Hledat alba/interprety/videa/profily/podcasty/epizody | Částečně | Alba a interpreti funkčně ověřeny v 64 s otevřením detailu. Výběr typu v 65 ověřen, v 66 vrácen na nativní nabídku s bezpečnými okraji; nové rozložení 66 Michal ověřil. Videa, profily, podcasty a epizody zbývají. |
 | Hledat v knihovně / nahraných | Chybí | Desktop má oddělené scopes a adaptér vybrané záložky knihovny. |
 | Obnovit, prázdný výsledek a chyba seznamu | Hotovo | Neúplně načtený seznam má zvláštní upozornění. |
 | Postupné načítání a okamžité přehrání prefixu | Hotovo | Michalem potvrzeno ve 24; zbytek se doplňuje i do rozehrané fronty. |
@@ -167,3 +167,13 @@ po úplném načtení a je místní. Michal ověřil řazení 63 i MPRIS z 62 na
 Sestavení 64 přidává katalogové hledání alb a interpretů, samostatný
 model kolekcí a přímé otevření detailu. Telefonní ověření čeká. Další
 typy hledání a scopes zůstávají v původním plánu.
+
+Oprava 65 mění pouze výběr typu hledání na samostatnou stránku, aby
+položka Skladby nezůstávala pod výřezem JP2026. Funkce 64 Michal ověřil.
+
+Sestavení 66 vrací typ hledání do nativního menu přímo pod ovládacím
+prvkem. Bezpečné okraje viewportu respektují výřez podle orientace.
+Samostatný výběr z 65 Michal ověřil, změnu 66 musí ověřit na telefonu.
+
+Michal ověřil nabídku 66. Při závěrečné kontrole UI sjednotit starší
+výběry na samostatných stránkách s tímto nativním vzorem, kde je vhodný.

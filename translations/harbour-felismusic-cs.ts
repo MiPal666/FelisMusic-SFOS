@@ -444,6 +444,7 @@
   </context>
   <context>
     <name>SearchPage</name>
+    <message><source>Search for: %1</source><translation>Hledat: %1</translation></message>
     <message><source>Albums</source><translation>Alba</translation></message>
     <message><source>Artists</source><translation>Interpreti</translation></message>
     <message><source>Search albums</source><translation>Hledat alba</translation></message>

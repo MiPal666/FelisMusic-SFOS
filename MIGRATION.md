@@ -1,5 +1,35 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-66 – nativní rozbalení typu hledání mimo výřez
+
+Michal ověřil 65, ale požádal o nativní nabídku bez přechodu na jinou stránku.
+Hledání proto používá ValueButton a ContextMenu, které se rozbalí pod
+ovládacím prvkem. Hostitel roste o výšku nabídky, takže se menu nekotví
+nad volbu jako původní ComboBox. Zůstáváme u veřejných prvků Silicy,
+bez úprav jejich soukromého controlleru. Text dotazu i logika filtrů zůstávají.
+
+Viewport výsledků má bezpečné okraje z Screen.topCutout podle orientace;
+clip omezuje kreslení na bezpečnou oblast. Otevření zavře klávesnici a vrátí
+hlavičku na začátek seznamu. Při menší ploše lze nabídku posouvat spolu
+s obsahem. Podobný výpočet horního odstupu je v FelisTTRSS/WebBrowser.qml.
+
+Cílený Qt test ověřuje skutečné vazby okrajů a výšky hostitele pro všechny
+čtyři orientace. Test nenahrazuje vykreslení nativní Silicy na JP2026.
+Michal potvrdil sestavení 66 jako funkční a přehlednější na JP2026.
+Ověřený vzor je zaznamenán také v AGENTS.md; starší výběrové stránky
+se budou sjednocovat až při závěrečné kontrole UI.
+
+## Sestavení 0.1.0-65 – volba typu hledání mimo výřez displeje
+
+Michal ověřil funkce hledání 64, ale první položka Skladby v rozbalovacím
+ComboBoxu zasahovala pod výřez JP2026. Typ se nyní vybírá přes tlačítko
+Hledat: … ▾ na samostatné stránce SectionChoicePage, stejně jako sekce
+interpreta. Stránka má běžnou hlavičku a posuvný seznam čtyř voleb.
+Playlisty zůstávají bez přihlášení neaktivní, ostatní výběry sekcí a řazení
+se nemění. Změna typu nezahajuje nový dotaz a zachovává text hledání.
+Původní výsledky zůstávají označeny svým skutečným typem až do dalšího hledání.
+Rozložení opravy 65 čeká na ověření na Jolle.
+
 ## Sestavení 0.1.0-64 – hledání alb a interpretů
 
 Pokračuje původní plán po ověřených blocích 62 a 63. Hledání má nyní

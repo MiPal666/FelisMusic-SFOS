@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 import unittest
+from test_replay import qml_function
 
 
 @unittest.skipUnless(importlib.util.find_spec("PyQt5"), "Qt 5 Python bindings are needed")
@@ -18,7 +19,7 @@ class SearchScopeTests(unittest.TestCase):
             source, re.DOTALL,
         ).group()
         menu_binding = re.search(r"            showSelectSongs: .*?(?=\n            selectSongsEnabled)", source, re.DOTALL).group()
-        filter_binding = re.search(r"                currentIndex: .*", source).group()
+        filter_binding = re.search(r'                    value: page.searchTypeLabel\(\).*', source).group()
         qml = """
 import QtQuick 2.6
 Item {
@@ -28,6 +29,7 @@ Item {
     property QtObject backend: QtObject {
         property bool ready: true
         property bool canRateSongs: true
+        property string searchResultType: "songs"
         property bool searchShowsPlaylists: false
         property bool searchBusy: false
         property bool hasSearched: true
@@ -37,7 +39,7 @@ Item {
     }
     property bool selectingSongs: false
     property alias selectionMenuShown: selectionMenu.showSelectSongs
-""" + filter_property + "\n" + ready_property + """
+""" + filter_property + "\n" + ready_property + "\n" + qml_function('searchTypeLabel', 'qml/pages/SearchPage.qml') + """
     ListView {
         anchors.fill: parent
         Item {
@@ -46,9 +48,8 @@ Item {
 """ + menu_binding + """
         }
         header: Item {
-            id: searchType
             height: 10
-            property int currentIndex
+            property string value
 """ + filter_binding + """
         }
     }
@@ -67,11 +68,16 @@ component = QQmlComponent(engine)
 component.setData(sys.stdin.read().encode(), QUrl('file:///tmp/search-scope-test.qml'))
 page = component.create()
 assert page is not None, [error.toString() for error in component.errors()]
-for index, shown in ((0, True), (1, False), (0, True)):
+for index, shown in ((0, True), (1, False), (2, False), (3, False), (0, True)):
     page.setProperty('searchTypeIndex', index)
     app.processEvents()
     assert page.property('selectionMenuShown') is shown
     assert page.property('selectionActionsReady') is shown
+backend = page.property('backend')
+backend.setProperty('searchResultType', 'albums')
+app.processEvents()
+assert page.property('selectionMenuShown') is False
+assert page.property('selectionActionsReady') is False
 assert not warnings, warnings
 """
         result = subprocess.run(

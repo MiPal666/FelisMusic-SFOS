@@ -121,12 +121,15 @@ class Controller:
         query = str(query).strip()
         def work(token):
             try:
-                if search_filter not in ("songs", "playlists"):
+                if search_filter not in ("songs", "playlists", "albums", "artists"):
                     raise ValueError("Invalid search filter")
                 with self._api() as api:
                     items = api.search(query, filter=search_filter, limit=20)
-                result = ({"playlists": browsing.playlist_search_results(items)} if search_filter == "playlists"
-                          else {"songs": normalize_songs(items)})
+                if search_filter in ("albums", "artists"):
+                    result = {"collections": library_models.collections(items, "album" if search_filter == "albums" else "artist")}
+                else:
+                    result = ({"playlists": browsing.playlist_search_results(items)} if search_filter == "playlists"
+                              else {"songs": normalize_songs(items)})
                 self._emit("search", token, "search_ready", dict(result, request=request_id))
             except Exception:
                 self._emit("search", token, "search_error", {"request": request_id})
