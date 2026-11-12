@@ -5,6 +5,8 @@ ContextMenu {
     id: actions
     property var backend
     property var song
+    property string publicLink: ""
+    onActiveChanged: { if (active) publicLink = backend.publicLink(actions.song) }
     property int sourceIndex: -1
     property bool fromQueue: false
     property bool canRemoveFromPlaylist: false
@@ -181,5 +183,27 @@ ContextMenu {
             if (backend.startMix(actions.song) && !actions.fromQueue)
                 pageStack.push(Qt.resolvedUrl("pages/QueuePage.qml"), {backend: actions.backend})
         }
+    }
+    Item {
+        width: parent.width
+        visible: actions.publicLink.length > 0
+        height: visible ? Theme.paddingLarge : 0
+    }
+    MenuItem {
+        text: qsTr("Copy link")
+        visible: actions.publicLink.length > 0
+        height: visible ? implicitHeight : 0
+        onClicked: backend.copyPublicLink(actions.publicLink)
+    }
+    Item {
+        width: parent.width
+        visible: actions.publicLink.length > 0
+        height: visible ? Theme.paddingLarge : 0
+    }
+    MenuItem {
+        text: qsTr("Open link in browser")
+        visible: actions.publicLink.length > 0
+        height: visible ? implicitHeight : 0
+        onClicked: backend.openPublicLink(actions.publicLink)
     }
 }

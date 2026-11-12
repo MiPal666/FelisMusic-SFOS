@@ -297,6 +297,7 @@ Page {
         model: rows
         clip: true
         BrowseMenu {
+            publicLink: page.selectingSongs ? "" : backend.publicLink({kind: page.kind, browseId: page.browseId})
             backend: page.backend
             showSort: (page.kind === "artist" || page.kind === "upload_artist") && !page.selectingSongs
             sortEnabled: page.sortReady

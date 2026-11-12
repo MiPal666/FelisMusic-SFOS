@@ -7,7 +7,17 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-74** preserves progressive source readers when songs are
+Current build **0.1.0-75** adds Copy link / Open link in browser to track and
+collection menus, their Information pages and supported collection details.
+Canonical public song/video, album, artist and regular playlist links follow
+Desktop rules. Uploads, personal mixes and unsupported entity types have no
+sharing actions. Copying works offline and never changes playlist visibility,
+the playback queue or the account. A brief message confirms clipboard copying.
+
+Build 75 passes 404 tests, all 32 QML syntax checks and Czech translation
+compilation (408 finished). Michal confirmed build 75 working on the Jolla.
+
+Build **0.1.0-74** preserves progressive source readers when songs are
 inserted into the playback queue. Dynamic mixes retain the same cursor and
 source occurrences; ordinary radio recommendations still deduplicate. Queue
 moves/removals reject pending radio replies and allow a fresh refill. Closing

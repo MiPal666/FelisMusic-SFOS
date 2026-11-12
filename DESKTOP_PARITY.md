@@ -73,7 +73,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Uložit/odebrat album nebo cizí playlist v knihovně | Implementováno | Alba od 31, cizí playlisty od 32. Stav vychází z explicitního ovládání hlavičky. |
 | Odebírat/přestat odebírat interpreta | Implementováno v 33 | Ověření podle kanálu z hlavičky interpreta a opakované čtení při zpožděné odezvě. |
 | Přidat skladbu/výběr/celou kolekci do playlistu | Implementováno pro online i nahrané zdroje | Jedna skladba, celé album nebo konečný playlist, výběr ze všech podporovaných seznamů včetně mixu a fronty. Nahrané mají od 71 samostatné sekce a stejné podporované akce; Michal sestavení přijal jako funkční. |
-| Veřejný odkaz: kopírovat / otevřít v prohlížeči | Chybí | Desktop má validovaný generátor podle druhu a ID entity. |
+| Veřejný odkaz: kopírovat / otevřít v prohlížeči | Implementováno v 75, ověřeno na Jolle | Desktopová pravidla známých veřejných entit, offline Clipboard/prohlížeč, potvrzení kopie; nabídky řádků, detailů a Info. Bez Nahraných/osobních mixů a změny viditelnosti playlistu. 404 testů. |
 | Multivýběr a hromadné akce | Částečně | Výběr z konečného playlistu, alba, skladeb interpreta, knihovních Skladeb, Oblíbené hudby, Historie, hledání a od 55 z mixů a fronty. Uložení do playlistu a vložení do fronty. Vlastní playlist podporuje hromadné odebrání. Vybrat vše je od 57 přímo v nabídce seznamu, Michal ověřil na Jolle. Podrobné srovnání je v DESKTOP_REFERENCE.md. |
 | Vytvořit prázdný playlist / playlist se skladbami | Hotovo pro současné online zdroje | Prázdný playlist, jedna skladba, celé album/konečný playlist i ruční výběr, včetně názvu a viditelnosti. Popis lze následně změnit úpravou playlistu. |
 | Upravit název/popisek/viditelnost vlastního playlistu | Implementováno v 40 | Formulář vychází z načteného detailu. Před zápisem se ověří vlastnictví. |
@@ -122,7 +122,8 @@ zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
 2. Hodnocení a Oblíbené; zachování výběru při neúspěšném odebrání z playlistu.
    Selhání/nejednoznačný zápis ověřovat automaticky, telefonní vypínání Wi-Fi
    nemusí chybu spolehlivě vyvolat a timeout nepotvrzuje neprovedení zápisu.
-3. Sdílení veřejných odkazů (kopírovat/otevřít).
+3. Sdílení veřejných odkazů (kopírovat/otevřít): na Michalovu žádost přesunuto
+   před blok 2; Michal potvrdil 75 na Jolle, připraveno ke commitu.
 4. Cast a výstupy společně s hlasitostí/mute zvoleného výstupu. Fyzická tlačítka
    Jolly pro Cast vyžadují vlastní integraci a ověření, nepředpokládat ji automaticky.
 5. Souhrny kolekcí.

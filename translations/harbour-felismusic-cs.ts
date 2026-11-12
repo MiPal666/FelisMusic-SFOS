@@ -83,6 +83,18 @@
         <source>Could not load uploaded artist mix. Check the connection and try again.</source>
         <translation>Mix nahraného interpreta se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.</translation>
     </message>
+    <message>
+        <source>Link copied</source>
+        <translation>Odkaz zkopírován</translation>
+    </message>
+    <message>
+        <source>Could not copy the link.</source>
+        <translation>Odkaz se nepodařilo zkopírovat.</translation>
+    </message>
+    <message>
+        <source>Could not open the link.</source>
+        <translation>Odkaz se nepodařilo otevřít.</translation>
+    </message>
 </context>
   <context>
     <name>PlaybackBar</name>
@@ -588,6 +600,14 @@
     <message>
       <source>Open artist</source>
       <translation>Otevřít interpreta</translation>
+    </message>
+    <message>
+      <source>Copy link</source>
+      <translation>Kopírovat odkaz</translation>
+    </message>
+    <message>
+      <source>Open link in browser</source>
+      <translation>Otevřít odkaz v prohlížeči</translation>
     </message>
   </context>
   <context>
@@ -1132,6 +1152,14 @@
         <source>Start mix</source>
         <translation>Spustit mix</translation>
     </message>
+    <message>
+        <source>Copy link</source>
+        <translation>Kopírovat odkaz</translation>
+    </message>
+    <message>
+        <source>Open link in browser</source>
+        <translation>Otevřít odkaz v prohlížeči</translation>
+    </message>
 </context>
   <context>
     <name>NavigationPage</name>
@@ -1492,6 +1520,14 @@
     <message>
         <source>Information</source>
         <translation>Informace</translation>
+    </message>
+    <message>
+        <source>Copy link</source>
+        <translation>Kopírovat odkaz</translation>
+    </message>
+    <message>
+        <source>Open link in browser</source>
+        <translation>Otevřít odkaz v prohlížeči</translation>
     </message>
 </context>
 <context>

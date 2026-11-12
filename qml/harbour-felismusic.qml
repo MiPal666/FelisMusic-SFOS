@@ -9,6 +9,26 @@ ApplicationWindow {
     allowedOrientations: defaultAllowedOrientations
     Backend { id: bridge }
     SystemPlayer { backend: bridge }
+    Rectangle {
+        parent: app.contentItem
+        anchors.centerIn: parent
+        z: 1000
+        width: Math.min(parent.width - 2 * Theme.horizontalPageMargin, Theme.itemSizeHuge * 3)
+        height: linkNotice.height + 2 * Theme.paddingLarge
+        radius: Theme.paddingSmall
+        color: Theme.highlightDimmerColor
+        visible: bridge.linkMessage.length > 0
+        Label {
+            id: linkNotice
+            x: Theme.paddingLarge
+            width: parent.width - 2 * x
+            anchors.verticalCenter: parent.verticalCenter
+            text: bridge.linkMessage
+            wrapMode: Text.Wrap
+            horizontalAlignment: Text.AlignHCenter
+            color: Theme.primaryColor
+        }
+    }
     initialPage: Component { MainPage { backend: bridge } }
     cover: Component { CoverPage { backend: bridge } }
 

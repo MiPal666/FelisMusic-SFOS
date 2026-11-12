@@ -371,3 +371,19 @@ plný desktopový graf původu se za hotový nepovažuje.
 Ověření: test_progressive.py, test_dynamic_qml.py, test_refill.py,
 test_queue_origins.py a dosavadní regrese; celkem 398 testů. Michal potvrdil
 sestavení 74 jako funkční na Jolle.
+
+## SFOS jednoduché sdílení – blok 75
+
+Přečteny desktop/felismusic_gui/public_links.py, backend.publicLinkFrom /
+detailPublicLink / copyPublicLink / openPublicLink, příslušné nabídky Main.qml
+a tests/test_public_links.py. SFOS PublicLinks.js přenáší kanonické cesty
+a validaci, Backend používá Clipboard.text a Qt.openUrlExternally bez API.
+Navíc kontroluje privátní albumId normalizovaných SFOS řádků. Profily, podcasty
+a epizody nejsou nové podporované veřejné typy; desktop je negeneruje.
+Kontextová nabídka zachytí URL při otevření, akce jej znovu validuje.
+
+Společné TrackActions/CollectionActions a BrowseMenu detailů/Info nabízejí
+kopírování a prohlížeč, bez změny viditelnosti či přehrávání. Dočasná zpráva
+řeší potvrzení/selhání. Systémové share menu ani import odkazu nejsou součástí
+tohoto jednoduchého desktopového kontraktu. Ověřeno 404 testy; Michal potvrdil
+sestavení 75 jako funkční na Jolle.

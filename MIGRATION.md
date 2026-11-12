@@ -1,5 +1,38 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-75 – jednoduché sdílení veřejných odkazů
+
+Michal potvrdil 74 jako funkční a uložil commit `68f8e72`. Na jeho žádost
+nyní pokračujeme jednoduchým Sdílením před blokem hodnocení/Oblíbených.
+
+Z desktopového public_links.py a test_public_links.py přenesena pravidla
+kanonických odkazů: song/video → watch?v, album/single/ep → browse/MPRE,
+artist (včetně knihovního MPLAUC aliasu) → channel/UC, běžný playlist
+PL/OLAK5uy (včetně VL aliasu) → playlist?list. Neprovádí se žádné API čtení.
+Nahrané, privátní entity, osobní mixy, LM/LL/SE a nepodporované typy
+profil/podcast/episode nemají tyto akce, stejně jako desktop.
+Playlistový odkaz nemění jeho viditelnost ani přístupová práva.
+
+Kopírovat odkaz / Otevřít odkaz v prohlížeči jsou ve společných nabídkách
+skladeb/kolekcí, v pulldown detailu alba/interpreta/playlistu a v Informacích.
+Během výběru skladeb se odkaz celé kolekce nenabízí. Kontextová nabídka
+zachytí odkaz při otevření, aby pozdější změna modelu nezaměnila entitu.
+Sdílení funguje i bez připojení/načtených skladeb; přehrávání a účet nemění.
+Používá nativní Silica Clipboard.text a Qt.openUrlExternally. Kopírování
+potvrdí krátká zpráva, selhání prohlížeče/schránky se nehlásí jako úspěch.
+Zpráva je ve středu orientovaného contentItem, mimo výřez a bez trvalé lišty.
+
+Validace cíle i před skutečnou akcí povoluje pouze kanonické HTTPS URL
+music.youtube.com, známé cesty/ID a délku do 512 znaků. Další parametry,
+fragment, cizí host nebo koncový newline neprojdou. JS validace odpovídá
+Python fullmatch, ne volnějšímu JS dolaru před koncovým newline.
+
+Ověření: 404 testů, syntaxe všech 32 QML, české překlady (408 dokončených).
+SDK zdroje potvrzují Clipboard singleton, ContextMenu.active a orientovaný
+ApplicationWindow.contentItem. Michal sestavení 75 otestoval a potvrdil jako
+funkční na Jolle. Připraveno ke commitu v jeho terminálu. Žádné systémové sdílecí menu
+ani přijímání odkazů do aplikace se v tomto bloku nepřidává.
+
 ## Sestavení 0.1.0-74 – fronta a doplňování zdrojů
 
 Michal přijal 73; Git baseline `2a168d9`. Dohodnuté pořadí dalších bloků

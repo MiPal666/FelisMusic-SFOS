@@ -146,6 +146,7 @@ Page {
         clip: true
         model: backend.playlistSongs
         BrowseMenu {
+            publicLink: page.selectingSongs ? "" : backend.publicLink({kind: "playlist", playlistId: page.playlistId})
             backend: page.backend
             showCollectionActions: page.finitePlaylist && !page.selectingSongs
             collectionReady: page.collectionReady

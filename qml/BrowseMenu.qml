@@ -4,6 +4,7 @@ import Sailfish.Silica 1.0
 PullDownMenu {
     id: menu
     property var backend
+    property string publicLink: ""
     property string currentDestination: ""
     property bool showSort: false
     property bool sortEnabled: false
@@ -234,6 +235,34 @@ PullDownMenu {
         width: parent.width
         height: visible ? Theme.paddingLarge : 0
         visible: menu.showSelectAllSongs
+    }
+    Item {
+        width: parent.width
+        visible: menu.publicLink.length > 0 && !menu.showSelectAllSongs
+            && !(menu.showSaveCollection || menu.showSelectSongs || menu.showSelectionQueueActions)
+        height: visible ? Theme.paddingLarge : 0
+    }
+    MenuItem {
+        text: qsTr("Copy link")
+        visible: menu.publicLink.length > 0
+        height: visible ? implicitHeight : 0
+        onClicked: menu.backend.copyPublicLink(menu.publicLink)
+    }
+    Item {
+        width: parent.width
+        visible: menu.publicLink.length > 0
+        height: visible ? Theme.paddingLarge : 0
+    }
+    MenuItem {
+        text: qsTr("Open link in browser")
+        visible: menu.publicLink.length > 0
+        height: visible ? implicitHeight : 0
+        onClicked: menu.backend.openPublicLink(menu.publicLink)
+    }
+    Item {
+        width: parent.width
+        visible: menu.publicLink.length > 0
+        height: visible ? Theme.paddingLarge : 0
     }
     MenuItem {
         text: qsTr("Go to…")

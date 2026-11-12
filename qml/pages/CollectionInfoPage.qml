@@ -14,7 +14,10 @@ Page {
         anchors.right: parent.right
         anchors.bottom: player.top
         contentHeight: content.height
-        BrowseMenu { backend: page.backend }
+        BrowseMenu {
+            publicLink: backend.publicLink(page.information)
+            backend: page.backend
+        }
         Column {
             id: content
             width: parent.width

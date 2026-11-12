@@ -1,7 +1,9 @@
 import QtQuick 2.6
+import Sailfish.Silica 1.0
 import QtMultimedia 5.6
 import io.thp.pyotherside 1.5
 import "Queue.js" as Queue
+import "PublicLinks.js" as PublicLinks
 
 Item {
     id: backend
@@ -721,6 +723,35 @@ Item {
     function loadMoreContent(request) {
         if (ready && request >= 0)
             py.call("felismusic.controller.request_more", ["content", request])
+    }
+
+    property string linkMessage: ""
+    Timer { id: linkMessageTimer; interval: 3000; onTriggered: backend.linkMessage = "" }
+
+    function publicLink(item) {
+        return PublicLinks.link(item)
+    }
+
+    function copyPublicLink(url) {
+        if (!PublicLinks.valid(url)) return false
+        try {
+            Clipboard.text = url
+            linkMessage = qsTr("Link copied")
+            linkMessageTimer.restart()
+            return true
+        } catch (error) {
+            linkMessage = qsTr("Could not copy the link.")
+            linkMessageTimer.restart()
+            return false
+        }
+    }
+
+    function openPublicLink(url) {
+        if (!PublicLinks.valid(url)) return false
+        if (Qt.openUrlExternally(url)) return true
+        linkMessage = qsTr("Could not open the link.")
+        linkMessageTimer.restart()
+        return false
     }
 
     function sourceSong(song, context, index) {

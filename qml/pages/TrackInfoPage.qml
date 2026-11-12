@@ -42,6 +42,7 @@ Page {
         anchors.bottom: player.top
         contentHeight: content.height
         BrowseMenu {
+            publicLink: backend.publicLink(page.information)
             backend: page.backend
         }
         Column {

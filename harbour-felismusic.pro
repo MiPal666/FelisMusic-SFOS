@@ -71,3 +71,6 @@ qml_root.files += qml/InlineChoice.qml qml/CollectionActions.qml qml/SearchOptio
 qml_pages.files += qml/pages/CollectionInfoPage.qml
 python.files += python/felismusic/searching.py python/felismusic/search_details.py python/felismusic/search_adapter.py python/felismusic/profiles.py python/felismusic/uploads.py
 DISTFILES += qml/InlineChoice.qml qml/CollectionActions.qml qml/SearchOptions.js qml/pages/CollectionInfoPage.qml python/felismusic/searching.py python/felismusic/search_details.py python/felismusic/search_adapter.py python/felismusic/profiles.py python/felismusic/uploads.py
+
+qml_root.files += qml/PublicLinks.js
+DISTFILES += qml/PublicLinks.js
