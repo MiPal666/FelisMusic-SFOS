@@ -362,6 +362,26 @@ state.applyLibraryPage({request,playlists:[old],more:false});
 assert.deepEqual(rows.map(x=>x.playlistId),['PLold']);
 ''')
 
+    def test_sorted_playlist_replacements_keep_pending_and_hide_deleted(self):
+        self.check_js("""
+state._pendingCreatedPlaylists=[{playlistId:'PLpending',title:'Pending'}];
+state._deletedPlaylists=['PLgone'];
+let request=state.loadLibrary('a_to_z');
+assert.deepEqual(Array.from(calls[0][1]),[request,'a_to_z']);
+state.applyLibraryPage({request,replace:true,more:true,playlists:[{playlistId:'PLz',title:'Zulu'}]});
+assert.deepEqual(rows.map(x=>x.playlistId),['PLpending','PLz']);
+state.applyLibraryPage({request,replace:true,more:false,playlists:[
+ {playlistId:'PLa',title:'Alpha'}, {playlistId:'PLgone',title:'Gone'},
+ {playlistId:'PLpending',title:'Pending'}, {playlistId:'PLz',title:'Zulu'}]});
+assert.deepEqual(rows.map(x=>x.playlistId),['PLa','PLpending','PLz']);
+assert.equal(state._pendingCreatedPlaylists.length,0);
+state.applyLibraryPage({request:request-1,replace:true,more:false,playlists:[]});
+assert.equal(rows.length,3);
+request=state.loadLibrary('');
+state.applyLibraryPage({request,more:false,playlists:[{playlistId:'PLz'},{playlistId:'PLa'}]});
+assert.deepEqual(rows.map(x=>x.playlistId),['PLz','PLa']);
+""")
+
     def test_uncertain_creation_locks_submission_and_refreshes_library(self):
         self.check_js('''
 state.beginPlaylistCreation();

@@ -309,14 +309,24 @@ def content_pages(api, kind, browse_id, section, cancelled):
         yield dict(metadata, items=[library.song(x, artists=fallback) for x in tracks], more=more)
 
 
-def library_pages(api, cancelled):
+def library_pages(api, cancelled, order=None):
     from .paging import LibraryCollectionPages
+    if order not in (None, '', 'a_to_z', 'z_to_a'):
+        raise ValueError('Unsupported playlist order')
     seen = set()
+    accumulated = []
     for raw, more in read_pages(LibraryCollectionPages(api, 'playlists'), cancelled):
         items = library.playlists(raw)
         fresh = [item for item in items if item['playlistId'] not in seen]
         seen.update(item['playlistId'] for item in fresh)
-        yield {'playlists': fresh, 'more': more}
+        if order in ('a_to_z', 'z_to_a'):
+            accumulated.extend(fresh)
+            # Stable sorting preserves YTM order for identical names.
+            ordered = sorted(accumulated, key=lambda item: str(item.get('title') or '').casefold(),
+                             reverse=order == 'z_to_a')
+            yield {'playlists': ordered, 'more': more, 'replace': True}
+        else:
+            yield {'playlists': fresh, 'more': more}
 
 
 def is_dynamic_playlist(playlist_id):

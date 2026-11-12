@@ -144,8 +144,10 @@ class Controller:
                 self._emit("account", token, "account_error", {"code": "CHECK_FAILED"})
         self._start("account", work)
 
-    def load_library(self, request_id):
-        self._start_browse("library", request_id, browsing.library_pages)
+    def load_library(self, request_id, order=None):
+        reader = browsing.library_pages if not order else (
+            lambda api, cancelled: browsing.library_pages(api, cancelled, order=order))
+        self._start_browse("library", request_id, reader)
 
     def create_playlist(self, title, privacy, request_id, video_ids=None):
         title = title.strip() if isinstance(title, str) else ""
@@ -1036,8 +1038,8 @@ def search(query, request_id, search_filter="songs"):
     _controller.search(query, request_id, search_filter)
 
 
-def load_library(request_id):
-    _controller.load_library(request_id)
+def load_library(request_id, order=None):
+    _controller.load_library(request_id, order)
 
 
 def create_playlist(title, privacy, request_id, video_ids=None):

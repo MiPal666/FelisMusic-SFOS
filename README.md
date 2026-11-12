@@ -419,6 +419,13 @@ and search-type changes clear the selection.
 Build **0.1.0-54** fixes search selection menu visibility by keeping the
 search-type state on the page, accessible outside the list header.
 
+Build **0.1.0-60** adds playlist-list sorting: YTM default, A–Z and Z–A.
+Alphabetical order uses local Unicode case folding and retains progressive
+loading, sorting the loaded prefix after each batch. Equal names retain YTM
+order (Desktop also uses subtitles). Newly created cards stay visible until
+confirmed by the server. Playlist contents and playback order are unchanged.
+Phone validation is pending.
+
 Build **0.1.0-59** adds server-side sorting for library Songs, Albums and
 Artists: Recently added, A–Z and Z–A, matching Desktop library choices.
 The pull-down opens a sort chooser; the header shows the active order.
@@ -494,7 +501,7 @@ fallback inside Sailjail must be checked on the phone.
 
 SDK default target: `SailfishOS-5.1.0.11-aarch64.default`. Override with
 `FELISMUSIC_SDK_TARGET` or `FELISMUSIC_SFDK`. Output:
-`RPMS/harbour-felismusic-0.1.0-59.aarch64.rpm`.
+`RPMS/harbour-felismusic-0.1.0-60.aarch64.rpm`.
 
 ## Device check
 

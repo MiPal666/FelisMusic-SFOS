@@ -148,3 +148,8 @@ panelu. Profily, Podcasty a Nahrané zůstávají neaktivními položkami.
 Sestavení 59 implementuje serverové řazení knihovních Skladeb, Alb
 a Interpretů (recently_added/a_to_z/z_to_a) s pokračováním načítání.
 Michal ověřil na Jolle; ostatní řazení zůstává rozpracovanou paritou.
+
+Sestavení 60 přidává řazení seznamu playlistů (Výchozí YTM, A–Z, Z–A).
+Lokální casefold odpovídá desktopu; shodné názvy zachovají pořadí YTM
+namísto desktopového podtitulu jako druhého klíče. Průběžně načtené
+položky se řadí po každé dávce. Michal ověřil sestavení 60 na Jolle.

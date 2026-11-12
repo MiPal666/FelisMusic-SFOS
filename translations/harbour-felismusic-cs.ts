@@ -119,6 +119,10 @@
   </context>
   <context>
     <name>LibraryPage</name>
+    <message><source>YTM default</source><translation>Výchozí YTM</translation></message>
+    <message><source>A–Z</source><translation>A–Z</translation></message>
+    <message><source>Z–A</source><translation>Z–A</translation></message>
+    <message><source>Sort by</source><translation>Řadit podle</translation></message>
     <message>
       <source>New playlist…</source>
       <translation>Nový playlist…</translation>

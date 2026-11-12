@@ -1,5 +1,19 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-60 – řazení seznamu playlistů
+
+Playlisty mají volby Výchozí YTM, A–Z a Z–A v nabídce Řadit podle.
+Výchozí pořadí zůstává serverové; abecední řazení je lokální s Unicode
+casefold stejně jako desktop. Při shodných názvech SFOS ponechá pořadí
+YTM, zatímco desktop používá ještě podtitulek. Změna řazení obnoví seznam.
+
+Na rozdíl od desktopového dokončeného seznamu zachovává SFOS postupné
+načítání: každá dávka přeskupí dosavadní položky, již načtené lze otevřít.
+Nově vytvořené playlisty dosud nepotvrzené seznamem serveru zůstávají
+nahoře, aby nezmizely při zpoždění YTM. Potvrzené smazané položky se
+nevracejí. Obsah playlistů ani přehrávaná fronta se nemění.
+Michal potvrdil sestavení 60 jako funkční na Jolle.
+
 ## Sestavení 0.1.0-59 – řazení knihovních skladeb, alb a interpretů
 
 Michal ověřil rozcestník 58 na Jolle, včetně rezervy místa; grafika

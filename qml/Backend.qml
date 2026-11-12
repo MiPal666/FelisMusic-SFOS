@@ -132,7 +132,7 @@ Item {
     ListModel { id: playlistResults }
     ListModel { id: queueResults }
 
-    function loadLibrary() {
+    function loadLibrary(order) {
         if (!ready || !accountName.length)
             return
         _libraryRequest += 1
@@ -142,7 +142,10 @@ Item {
             libraryResults.append(_pendingCreatedPlaylists[i])
         libraryLoaded = false
         libraryBusy = true
-        py.call("felismusic.controller.load_library", [_libraryRequest])
+        var args = [_libraryRequest]
+        if (order !== undefined)
+            args.push(order)
+        py.call("felismusic.controller.load_library", args)
         return _libraryRequest
     }
 
@@ -162,6 +165,11 @@ Item {
     function applyLibraryPage(result) {
         if (result.request !== _libraryRequest)
             return
+        if (result.replace === true) {
+            libraryResults.clear()
+            for (var pendingIndex = 0; pendingIndex < _pendingCreatedPlaylists.length; ++pendingIndex)
+                libraryResults.append(_pendingCreatedPlaylists[pendingIndex])
+        }
         for (var i = 0; i < result.playlists.length; ++i) {
             var playlist = result.playlists[i]
             if (isPlaylistDeleted(playlist.playlistId))

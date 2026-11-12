@@ -14,6 +14,32 @@ A,B='ojvldIzbaMo','abcdefghijk'
 
 
 class BrowsingTests(unittest.TestCase):
+    def test_playlist_sort_stream_preserves_ids_and_stable_unicode_names(self):
+        raw = [({'playlistId': 'PLz', 'title': 'Zulu'}),
+               ({'playlistId': 'PLa', 'title': 'Alpha'}),
+               ({'playlistId': 'PLs', 'title': 'Straße'}),
+               ({'playlistId': 'PLss', 'title': 'STRASSE'})]
+        for order, expected in [('', ['PLz', 'PLa', 'PLs', 'PLss']),
+                                ('a_to_z', ['PLa', 'PLs', 'PLss', 'PLz']),
+                                ('z_to_a', ['PLz', 'PLs', 'PLss', 'PLa'])]:
+            with self.subTest(order=order), patch('felismusic.paging.LibraryCollectionPages') as factory:
+                factory.return_value.next_page.side_effect = [(raw[:1], True), (raw[1:] + raw[:1], False)]
+                pages = browsing.library_pages(Mock(), lambda: False, order=order)
+                first = next(pages)
+                self.assertEqual([x['playlistId'] for x in first['playlists']], ['PLz'])
+                self.assertTrue(first['more'])
+                last = next(pages)
+                rows = last['playlists'] if order else first['playlists'] + last['playlists']
+                self.assertEqual([x['playlistId'] for x in rows], expected)
+                self.assertEqual(last.get('replace', False), bool(order))
+                self.assertFalse(last['more'])
+
+    def test_invalid_playlist_sort_makes_no_request(self):
+        with patch('felismusic.paging.LibraryCollectionPages') as factory:
+            with self.assertRaises(ValueError):
+                list(browsing.library_pages(Mock(), lambda: False, order='recently_added'))
+            factory.assert_not_called()
+
     def test_album_tracks_inherit_cover_album_id_and_artists_keep_unavailable_rows(self):
         api=Mock()
         api.get_album.return_value={'title':'Album','artists':[{'name':'Main','id':'UCmain'}],

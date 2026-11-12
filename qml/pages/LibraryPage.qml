@@ -8,11 +8,26 @@ Page {
     property int request: -1
     property int libraryRevision: -1
     property var backend
+    property string sortOrder: ""
+    readonly property var sortOptions: [
+        {key: "", title: qsTr("YTM default")},
+        {key: "a_to_z", title: qsTr("A–Z")},
+        {key: "z_to_a", title: qsTr("Z–A")}
+    ]
     allowedOrientations: Orientation.All
 
     function reload() {
         libraryRevision = backend.playlistLibraryRevision
-        request = backend.loadLibrary()
+        request = backend.loadLibrary(sortOrder)
+    }
+
+    function changeSort(order) {
+        if (backend.libraryBusy || sortOrder === order
+                || sortOptions.every(function(option) { return option.key !== order }))
+            return
+        sortOrder = order
+        reload()
+        list.positionViewAtBeginning()
     }
 
     SilicaListView {
@@ -25,6 +40,15 @@ Page {
         model: backend.playlists
         BrowseMenu {
             backend: page.backend
+            showSort: true
+            sortEnabled: backend.canRateSongs && !backend.libraryBusy
+            onSortRequested: {
+                var chooser = pageStack.push(Qt.resolvedUrl("SectionChoicePage.qml"), {
+                    backend: page.backend, title: qsTr("Sort by"),
+                    sections: page.sortOptions, currentSection: page.sortOrder
+                })
+                chooser.sectionChosen.connect(function(key) { page.changeSort(key) })
+            }
             showRefresh: true
             refreshEnabled: !backend.libraryBusy
             onRefreshRequested: page.reload()
@@ -37,7 +61,10 @@ Page {
         }
         header: Column {
             width: list.width
-            PageHeader { title: qsTr("Playlists") }
+            PageHeader {
+                title: qsTr("Playlists")
+                description: page.sortOptions.filter(function(option) { return option.key === page.sortOrder })[0].title
+            }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
