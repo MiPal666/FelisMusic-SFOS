@@ -455,3 +455,18 @@ Ověření: test_collection_summary.py, regresní empty/model/profile-cache test
 433 testů celkem. Skutečný Qt 5 testuje produkční vazby s Qt Text místo Silica
 Label; fyzický telefonní vzhled se za automaticky ověřený nevydává.
 Michal následně potvrdil sestavení 79 jako funkční na Jolle.
+
+## SFOS Lipstick cover – blok 80
+
+Desktop Main.qml přehrávač: backend.playerThumbnail, Image.Ready a
+PreserveAspectCrop; backend._set_player_from_queue bere uchovaný _guiThumbnail.
+SFOS nemá desktopový cover protějšek. Používá currentSong.thumbnail a vlastní
+layout nad coverActionArea. Backend.stop ponechává vybranou skladbu; clearQueue
+ji vyprázdní. Obal se proto neváže jen na backend.playing.
+
+Dva obrázky rozlišují obal Ready od lokálního loga při Null/Loading/Error.
+Fallback je stávající PNG instalovaná vedle CoverPage.qml; název do dvou řádků,
+interpret do jednoho, Play/Pause a Stop zachovány.
+test_cover_artwork.py ověřuje Qt Image stavy a produkční vazby nad hostovými
+Item/Text obálkami, nikoli celý Lipstick. Všech 435 testů prošlo; Michal
+následně potvrdil sestavení 80 jako funkční na Jolle.

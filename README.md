@@ -7,7 +7,18 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-79** adds collection summaries to album/playlist details
+Current build **0.1.0-80** adds current-song artwork to the Lipstick cover,
+retained during playback, pause and Stop. The bundled FelisMusic logo appears
+before a song is selected, while artwork loads, when no cover URL is returned
+and after an image error. A later valid cover replaces the fallback normally.
+Title/artist remain readable above the existing Play/Pause and Stop actions.
+
+The fallback reuses the existing application PNG, installed alongside the cover.
+Build 80 passes 435 tests, including real Qt image loading/error recovery and
+layout bindings at several sizes, plus QML syntax checks. Michal confirmed
+build 80 working on the Jolla.
+
+Build **0.1.0-79** adds collection summaries to album/playlist details
 and Information: creator, valid year, loaded/total or available track counts,
 known duration, collection artwork and description. Partial lists and dynamic
 mixes do not claim a complete duration. Completed lists sum known playable

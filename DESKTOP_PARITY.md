@@ -103,7 +103,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Dlouhodobější desktopová audio cache | Částečně / jinak | SFOS vlastní aktuální a jednu přednačítanou přípravu, nepotřebné soubory uklízí; neprohlašovat stejný cache kontrakt jako desktop. |
 | Přihlášení, ověření účtu, zachování přihlášení a odhlášení | Hotovo jinou platformní cestou | SFOS má vlastní WebView a SessionStore. Způsob zobrazení přihlašovací stránky zůstává odložený. |
 | Nativní mobilní navigace a kompaktní přehrávač | Hotovo | Přejít na…, Účet, verze včetně RPM release, page stack, spodní přehrávač. |
-| Ovládání z minimalizované aplikace | Hotovo v rozsahu SFOS coveru | Cover nabízí Play/Pause a Stop; nejde o plné systémové MPRIS. |
+| Ovládání z minimalizované aplikace | Hotovo, obal v 80 ověřen na Jolle | Play/Pause a Stop; obal zachovaný při pauze/Stop. Při spuštění bez skladby, chybějícím/načítaném/chybném obalu lokální logo. 435 testů. MPRIS je samostatná integrace. |
 | Systémové MPRIS / ovládání z Bluetooth | Ověřeno v 63 | Amber.Mpris předává metadata a ovládání přehrávání, další/předchozí a seek. Michal potvrdil funkčnost bloku 62 na Jolle. |
 | Chromecast a skupiny, přepínání výstupů | Chybí | Desktop má samostatnou discovery, ovladače a ochrany ztráty spojení. |
 | Hlasitost/mute z aplikace | Chybí | SFOS dosud spoléhá na systémovou hlasitost; není to desktopový ovladač hlasitosti výstupu. |
@@ -128,7 +128,7 @@ zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
    před blok 2; Michal potvrdil 75 na Jolle, připraveno ke commitu.
 4. Souhrny kolekcí: na Michalovu žádost nyní před Castem; implementováno v 79,
    433 testů, Michal potvrdil 79 na Jolle; připraveno ke commitu.
-5. Cover v Lipsticku.
+5. Cover v Lipsticku: obal/logo v 80, 435 testů; Michal potvrdil na Jolle, připraveno ke commitu.
 6. Cast a výstupy společně s hlasitostí/mute až jako poslední funkční blok,
    podle Michalova pokynu z 12. 11. Fyzická tlačítka Jolly pro Cast vyžadují
    vlastní integraci a ověření, nepředpokládat ji automaticky.

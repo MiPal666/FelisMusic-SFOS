@@ -1,5 +1,35 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-80 – obal skladby v Lipstick coveru
+
+Michal potvrdil 79, commit `97ebe78`. Na jeho žádost cover používá obal vybrané
+skladby při přehrávání, pauze i po Stop; při spuštění bez skladby a jako fallback
+naše stávající logo. Desktopový přehrávač používá playerThumbnail se zobrazením
+jen při Image.Ready; Lipstick layout je vlastní mobilní provedení. Ověřeno také,
+že Backend.stop běžně zachovává currentSong, zatímco clearQueue jej vyprázdní.
+
+CoverPage má čtvercový obal, kompaktní název aplikace, nejvýše dva řádky názvu
+skladby a jednořádkového interpreta. Logo vyplní plochu při prázdné URL, během
+asynchronního načítání a při Image.Error. Samostatný obrázek alba se ukazuje jen
+ve stavu Ready; původní obal nezůstává jako zástupce nové skladby. Přepnutí na
+další platný obal obnoví jeho zobrazení. Logo používá PreserveAspectFit, alba
+PreserveAspectCrop. Rozměry respektují prostor nad systémovým coverActionArea;
+Play/Pause a Stop zůstávají beze změny.
+
+Používá se existující icons/172x172/harbour-felismusic.png, nově instalovaná i
+vedle CoverPage.qml, bez duplikování zdrojového PNG nebo závislosti na internetu.
+UI nevyžaduje nové překlady. MPRIS/zamykací obrazovka a Cast se tím nemění.
+
+Ověření: 435 automatických testů a syntaxe CoverPage.qml. Nový Qt 5 test drží
+produkční image/layout bindings, nativní obálky CoverBackground/Label/akce pro
+host nahrazuje Item/Text. Skutečné Qt Image zkouší idle/logo, platný obal,
+metadata zachovaná v nehracím stavu, chybějící URL, neexistující soubor/Error,
+obnovení platného obrázku a vyprázdnění výběru. U tří rozměrů ověřuje čtverec,
+text na nejvýše dvou řádcích a prostor obsahu nad ovládáním. Nejde o skutečný
+test Lipstick compositoru nebo gest na Jolle. Kontrola instalace ověřuje lokální
+logo ve správné qmake skupině. Michal potvrdil sestavení 80 jako funkční
+na Jolle; připraveno ke commitu.
+
 ## Sestavení 0.1.0-79 – souhrny kolekcí
 
 Po automaticky ověřené 78 Michal požádal o Souhrny kolekcí; Cast a hlasitost

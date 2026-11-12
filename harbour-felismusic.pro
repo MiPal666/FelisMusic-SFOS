@@ -77,3 +77,6 @@ DISTFILES += qml/PublicLinks.js
 
 qml_root.files += qml/CollectionSummary.qml qml/Summary.js
 DISTFILES += qml/CollectionSummary.qml qml/Summary.js
+
+# Reuse the existing application icon as the cover fallback, also offline.
+qml_cover.files += icons/172x172/harbour-felismusic.png
