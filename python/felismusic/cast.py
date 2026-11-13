@@ -10,7 +10,7 @@ import math
 from .audio import PreparationCancelled
 from .cast_discovery import CastDiscovery
 from .cast_transport import CastOutput
-from .cast_diagnostics import record
+from .cast_diagnostics import record, record_failure
 
 
 class CastManager:
@@ -99,7 +99,7 @@ class CastManager:
                 self._emit('cast_candidate',dict(request=request))
             except PreparationCancelled:pass
             except Exception as error:
-                record('select.failed', error_type=type(error).__name__)
+                record_failure('select.failed', error)
                 if self._current(revision,cancel):
                     with self.lock:self.switch_request=None
                     self._emit('output_error',dict(request=request,recovered=True))
@@ -144,7 +144,7 @@ class CastManager:
                 self._emit('output_selected',dict(request=request,deviceId=self.device_id,name=self.name,active=active,
                     playRequest=play_request,position=position,paused=paused))
             except Exception as error:
-                record('handoff.failed', error_type=type(error).__name__, cancelled=not current())
+                record_failure('handoff.failed', error, cancelled=not current())
                 target_stopped=self._dispose(target,touched)
                 target=None
                 recovered=not old_stopped and target_stopped and not self.lost
@@ -177,11 +177,11 @@ class CastManager:
                         with self.lock:self.song=dict(song);self.url,self.mime=loaded;self.finished=False
                         self._emit('cast_play_ready',dict(request=request))
                     except Exception as error:
-                        record('play.failed', error_type=type(error).__name__, cancelled=not self._current(revision,cancel))
+                        record_failure('play.failed', error, cancelled=not self._current(revision,cancel))
                         if self._current(revision,cancel):self._emit('cast_play_error',dict(request=request))
                 self.io.submit(load)
             except Exception as error:
-                record('stream.failed', error_type=type(error).__name__, cancelled=not self._current(revision,cancel))
+                record_failure('stream.failed', error, cancelled=not self._current(revision,cancel))
                 if self._current(revision,cancel):self._emit('cast_play_error',dict(request=request))
         self._thread(prepare)
 

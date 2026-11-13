@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    PageWatermark { }
     DelayedAction { id: destructiveAction; owner: page }
     property var backend
     property var information: ({})

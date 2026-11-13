@@ -6,7 +6,7 @@ from types import SimpleNamespace as NS
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'python'))
 from felismusic.cast import CastManager
 from felismusic.cast_transport import CastController
@@ -309,6 +309,55 @@ class CastTests(unittest.TestCase):
         self.assertFalse(self.manager.lost)
         self.assertFalse(self.received("cast_lost"))
 
+    def test_direct_failure_can_handoff_using_ytdlp_on_another_https_cdn(self):
+        from felismusic.audio import resolve_stream
+        from felismusic.direct_audio import DirectAudioError
+        url='https://media.example.invalid/audio?token=PRIVATE_TOKEN'
+        class Downloader:
+            def __init__(self,options):pass
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def extract_info(self,*args,**kwargs):return {'url':url,'ext':'m4a'}
+        self.manager.resolve=lambda vid,cancelled:resolve_stream(vid,cancelled=cancelled)
+        import types
+        with patch('felismusic.direct_audio.resolve_cast_url',side_effect=DirectAudioError('No plain audio URLs')), \
+             patch.dict(sys.modules,{'yt_dlp':types.SimpleNamespace(YoutubeDL=Downloader)}):
+            self.manager.select('a',SONG,1)
+            self.until(lambda:self.received('cast_candidate',1) or self.received('output_error',1))
+            self.assertTrue(self.received('cast_candidate',1),'Fallback URL must not be rejected solely by its CDN hostname')
+            self.manager.commit(1,42000,True,True,7)
+            self.until(lambda:self.received('output_selected',1) or self.received('output_error',1))
+        self.assertTrue(self.received('output_selected',1))
+        self.assertEqual(self.manager.url,url)
+        self.assertEqual(self.manager.snapshot()['state'],'PAUSED')
+        self.assertEqual(self.manager.snapshot()['position'],42000)
+
+    def test_idle_selected_cast_can_start_new_playlist_with_fallback_cdn(self):
+        from felismusic.audio import resolve_stream
+        from felismusic.direct_audio import DirectAudioError
+        import types
+        self.select()
+        selected=self.manager.output
+        self.manager.stop();self.flush()  # End-of-queue Stop retains receiver.
+        self.assertTrue(self.manager.active)
+        url='https://media.example.invalid/next?signature=PRIVATE_TOKEN'
+        class Downloader:
+            def __init__(self,options):pass
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def extract_info(self,*args,**kwargs):return {'url':url,'ext':'m4a'}
+        self.manager.resolve=lambda vid,cancelled:resolve_stream(vid,cancelled=cancelled)
+        with patch('felismusic.direct_audio.resolve_cast_url',side_effect=DirectAudioError('No plain audio URLs')), \
+             patch.dict(sys.modules,{'yt_dlp':types.SimpleNamespace(YoutubeDL=Downloader)}):
+            self.manager.play(dict(SONG,videoId='bbbbbbbbbbb'),8)
+            self.until(lambda:self.received('cast_play_ready',8) or self.received('cast_play_error',8))
+        self.assertTrue(self.received('cast_play_ready',8))
+        self.assertIs(self.manager.output,selected)
+        self.assertEqual(self.manager.url,url)
+        self.assertEqual(self.manager.snapshot()['state'],'PLAYING')
+        self.assertEqual(self.manager.snapshot()['position'],0)
+        self.assertFalse(self.a.closed)
+
 
 class TransportTests(unittest.TestCase):
     def test_rejected_direct_url_uses_fallback_and_exposes_actual_url(self):
@@ -354,3 +403,18 @@ class TransportTests(unittest.TestCase):
         self.assertNotIn('secret.invalid',log)
         self.assertNotIn('token',log)
         self.assertNotIn('Private',log)
+
+    def test_diagnostic_value_error_reports_source_not_secret_message(self):
+        import io
+        from contextlib import redirect_stderr
+        from felismusic.cast_diagnostics import record_failure
+        def rejected():raise ValueError('https://private.invalid/?token=PRIVATE_TOKEN')
+        captured=io.StringIO()
+        with redirect_stderr(captured):
+            try:rejected()
+            except ValueError as error:record_failure('stream.failed',error)
+        log=captured.getvalue()
+        self.assertIn('"error_type": "ValueError"',log)
+        self.assertIn('test_cast.rejected:',log)
+        self.assertNotIn('PRIVATE_TOKEN',log)
+        self.assertNotIn('private.invalid',log)

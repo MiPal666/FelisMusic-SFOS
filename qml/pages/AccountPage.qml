@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    PageWatermark { }
     objectName: "felismusic-account"
     DelayedAction { id: destructiveAction; owner: page }
     property var backend

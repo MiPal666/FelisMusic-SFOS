@@ -108,7 +108,9 @@ assert.equal(timers.length,2);
             self.assertIn('qsTr("Open link in browser")', source)
             self.assertIn('copyPublicLink(', source)
             self.assertIn('openPublicLink(', source)
-            self.assertIn('height: visible ? Theme.paddingLarge : 0', source)
+            if file != 'BrowseMenu.qml':
+                self.assertIn('height: visible ? Theme.paddingLarge : 0', source)
+            # BrowseMenu uses the shared, Qt-tested visibility-aware gap rule.
         for file in ('ContentPage.qml', 'PlaylistPage.qml', 'TrackInfoPage.qml', 'CollectionInfoPage.qml'):
             self.assertIn('publicLink:', (ROOT / 'qml/pages' / file).read_text())
         self.assertIn('qml_root.files += qml/PublicLinks.js', (ROOT / 'harbour-felismusic.pro').read_text())

@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    PageWatermark { }
     objectName: isUploads ? "felismusic-uploads" : "felismusic-" + category
     property var originTarget: null
     property var backend
@@ -229,6 +230,7 @@ Page {
         clip: true
         model: rows
         BrowseMenu {
+            likedMusicLayout: page.category === "liked"
             backend: page.backend
             showSort: page.sortable && !page.isUploads && page.category !== "profiles" && page.category !== "podcasts" && !page.selectingSongs
             sortEnabled: backend.ready && backend.canRateSongs && !page.busy
@@ -284,7 +286,8 @@ Page {
             refreshEnabled: !page.busy
             onRefreshRequested: page.reload()
         }
-        header: Column {
+        header: StableListHeader {
+            view: list
             width: list.width
             PageHeader {
                 title: page.isUploads ? qsTr("Uploads") : page.pageTitle

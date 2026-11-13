@@ -953,11 +953,14 @@ class Controller:
 
     def _resolve_stream(self, video_id, cancelled, direct=True):
         from .audio import resolve_stream
+        from .cast_diagnostics import record
+        record('stream.credentials_begin')
         with ExitStack() as resources:
             credentials = {}
             if self.store.path.exists():
                 try:credentials = resources.enter_context(self.store.playback_credentials())
                 except SessionError:pass
+            record('stream.credentials_ready')
             return resolve_stream(video_id,cancelled=cancelled,deno_path=self.runtime/"bin/deno",direct=direct,**credentials)
 
     def outputs(self):

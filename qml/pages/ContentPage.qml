@@ -5,6 +5,7 @@ import "../SearchOptions.js" as SearchOptions
 
 Page {
     id: page
+    PageWatermark { }
     DelayedAction { id: destructiveAction; owner: page }
     property var originTarget: null
     property var backend
@@ -408,7 +409,8 @@ Page {
             refreshEnabled: !page.busy && !page.collectionActionPending
             onRefreshRequested: page.reload()
         }
-        header: Column {
+        header: StableListHeader {
+            view: list
             width: list.width
             spacing: Theme.paddingSmall
             PageHeader {

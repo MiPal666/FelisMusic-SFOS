@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    PageWatermark { }
     property var backend
     property string selectedId: ""
     readonly property var saveState: backend.playlistSave

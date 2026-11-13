@@ -4,7 +4,7 @@ from time import monotonic
 from contextlib import nullcontext
 from .audio import PreparationCancelled
 from .direct_audio import DirectCastURL
-from .cast_diagnostics import record
+from .cast_diagnostics import record, record_failure
 
 class CastController:
     is_local = False
@@ -45,7 +45,7 @@ class CastController:
             self.controller.play_media(url, content_type, current_time=position, autoplay=not paused,
                                        callback_function=accepted, **kwargs)
         except Exception as error:
-            record('load.send_failed', error_type=type(error).__name__)
+            record_failure('load.send_failed', error)
             if not isinstance(url, DirectCastURL):
                 raise
             # Resolve a fallback in block_until_active, outside the GUI's load lock.
@@ -61,7 +61,7 @@ class CastController:
         except PreparationCancelled:
             raise
         except Exception as error:
-            record('load.failed', error_type=type(error).__name__, direct=isinstance(url, DirectCastURL))
+            record_failure('load.failed', error, direct=isinstance(url, DirectCastURL))
             if not isinstance(url, DirectCastURL):
                 raise
             self.check_connection()

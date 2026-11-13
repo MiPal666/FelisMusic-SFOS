@@ -131,22 +131,32 @@ def prepare_audio(video_id, directory, *, cancelled=None, log=None,
         raise
 
 
+class StreamResolutionError(ValueError):
+    """A fixed diagnostic reason; no URL or credentials in the error."""
+    def __init__(self, reason):
+        super().__init__(reason)
+        self.reason = reason
+
+
 def resolve_stream(video_id, *, cancelled=None, deno_path=None, cookie_file=None,
                    auth_headers=None, direct=True):
     """Desktop Cast stream path: URL only, never proxy a local cache file."""
     from .direct_audio import resolve_cast_url
+    from .cast_diagnostics import record, record_failure
     from urllib.parse import urlsplit
     def check():
         if cancelled and cancelled(): raise PreparationCancelled()
     if not isinstance(video_id,str) or not re.fullmatch(r"[A-Za-z0-9_-]{11}",video_id):
-        raise ValueError("Invalid video ID")
+        raise StreamResolutionError("invalid_video_id")
     check()
     if direct:
         try:
             url=resolve_cast_url(video_id);check()
             return url,"audio/mp4"
         except PreparationCancelled: raise
-        except Exception: check()
+        except Exception as error:
+            check()
+            record_failure('stream.direct_failed', error)
     from yt_dlp import YoutubeDL
     options={"format":"140/bestaudio[ext=m4a]/bestaudio","quiet":True,"no_warnings":True,
              "noplaylist":True,"skip_download":True,"socket_timeout":10,"retries":1,
@@ -154,13 +164,32 @@ def resolve_stream(video_id, *, cancelled=None, deno_path=None, cookie_file=None
     if deno_path is not None: options["js_runtimes"]={"deno":{"path":str(deno_path)}}
     if cookie_file is not None: options["cookiefile"]=str(cookie_file)
     if auth_headers is not None: options["http_headers"]=dict(auth_headers)
+    record('stream.ytdlp_begin')
     with YoutubeDL(options) as ydl:
         info=ydl.extract_info("https://music.youtube.com/watch?v="+video_id,download=False)
         check()
+        record('stream.ytdlp_extracted')
         url=info.get("url") or ""
-        parsed=urlsplit(url)
-        if parsed.scheme!="https" or not (parsed.hostname or "").endswith(".googlevideo.com"):
-            raise ValueError("Unexpected stream URL")
+        if not url:
+            raise StreamResolutionError("missing_stream_url")
+        if not isinstance(url,str):
+            raise StreamResolutionError("invalid_stream_url")
+        try:
+            parsed=urlsplit(url)
+            host=parsed.hostname or ""
+            port=parsed.port
+        except ValueError:
+            raise StreamResolutionError("invalid_stream_url") from None
+        if parsed.scheme!="https":
+            raise StreamResolutionError("unsupported_stream_scheme")
+        if (not host or parsed.username is not None or parsed.password is not None
+                or any(ord(character) <= 32 or ord(character) == 127 for character in url)
+                or (port is not None and not 1 <= port <= 65535)):
+            raise StreamResolutionError("invalid_stream_url")
+        # This URL comes from the trusted YouTube extractor for our validated
+        # video ID, not from user input. Like Desktop, accept the returned media
+        # CDN instead of assuming all fallback formats use googlevideo.com.
+        # Keep the signed URL unchanged; the receiver still confirms the LOAD.
         mime={"mp3":"audio/mpeg","webm":"audio/webm","opus":"audio/ogg","ogg":"audio/ogg"}.get(info.get("ext"),"audio/mp4")
     check()
     return url,mime

@@ -6,6 +6,7 @@ import ".."
 
 WebViewPage {
     id: page
+    PageWatermark { }
     property var backend
     property bool initialLoadStarted: false
     property bool completed: false

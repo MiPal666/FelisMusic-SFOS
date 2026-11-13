@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    PageWatermark { }
     property bool originReuse: false
     property int request: -1
     DelayedAction { id: destructiveAction; owner: page }
@@ -244,7 +245,8 @@ Page {
             refreshEnabled: !backend.playlistBusy && !page.moveState.pending && !page.removal.pending && !removeRemorse.active
             onRefreshRequested: page.request = backend.loadPlaylist(page.playlistId, page.title)
         }
-        header: Column {
+        header: StableListHeader {
+            view: list
             width: list.width
             PageHeader { title: backend.playlistTitle || page.title || qsTr("Playlist") }
             CollectionSummary {

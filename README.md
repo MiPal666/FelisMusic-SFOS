@@ -7,7 +7,63 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-86** opens Google sign-in directly instead of first
+Current build **0.1.0-91** keeps list titles visible when progressive-loading
+notices change the header height, while preserving the position of readers who
+have scrolled down. Liked Music now orders its menu as output, refresh, select
+all, select songs, sort, start mix, shuffle, navigation. Other menu layouts retain
+their order. Validation: 495 tests and QML syntax checks; phone layout test pending.
+Michal's 90 Cast test successfully continued with another playlist after idle;
+console diagnostics remain enabled for intermittent failures.
+
+Build **0.1.0-90** fixes the captured Cast failure after a direct-resolver
+failure: authenticated yt-dlp returned a stream URL, but SFOS rejected it solely
+because its host did not end in googlevideo.com. Like Desktop, the fallback now
+uses the extractor-returned HTTPS media URL without assuming one CDN. URL shape,
+nonempty host, port, no embedded credentials/control characters and receiver
+load confirmation remain checked; signed URLs are preserved and not logged.
+
+A cross-layer regression fails before the fix and passes afterwards. It also
+covers starting a new playlist on an idle retained Cast connection, plus pause/
+position transfer and privacy. Validation: 493 tests. Michal’s retained-receiver/new-playlist test of 90 passed. This explains the recorded unexpected_stream_host failure;
+it does not establish that inactivity caused it or rule out other Cast errors.
+Liked Music design changes follow in 91.
+
+Build **0.1.0-89** shares the approved faint logo watermark across
+native pages and simplifies the common pull-down: no version heading or Account
+entry; version stays in About and Account on the Library hub. Sound output now
+has the correct Czech translation in BrowseMenu. Menu gaps follow visible action
+groups consistently, without empty or doubled separators.
+
+Go to… opens a two-column overlay with all thirteen destinations, white icons,
+current-section highlighting and existing availability rules. Opening/dismissing
+it leaves the underlying page and stack intact. The scrollable panel is capped
+at 80% of the cutout-safe viewport and closes on selection, outside tap or Close.
+Quick sound and navigation overlays are mutually exclusive. Validation: 490 tests,
+41 QML syntax checks and 466 translations; real Jolla layout/gesture review pending.
+The unresolved Cast issue and its diagnostics remain recorded separately.
+
+Build **0.1.0-88** distinguishes Cast stream-resolution ValueErrors by
+fixed reason codes and the final source module/function/line. Stage markers
+separate credential setup, direct resolution and yt-dlp extraction. No exception
+messages, URLs, cookies or frame locals are logged. The reported error occurs
+after connecting to the receiver but before loading media; its underlying cause
+is still open. This build refines diagnostics rather than claiming a repair.
+Capture another failure on the phone with:
+`sailjail /usr/bin/harbour-felismusic 2>&1 | grep 'FelisMusic Cast'`.
+Validation: 489 tests. Michal accepted the Library design in 87; it is unchanged.
+
+Build **0.1.0-87** applies the agreed first Library hub design:
+20% larger menu text, larger rows, twelve consistent white navigation icons and
+a faint 7% opacity application-logo watermark. Existing destination order and
+availability are preserved. The Library pull-down is About / Help / Account /
+Sound output; Help currently contains a placeholder page.
+
+Validation: 16 navigation tests, affected QML syntax, QtSvg rendering of all
+12 icons and 462 finished translations. Phone review of text size, icon spacing
+and watermark readability is pending. Other pages and sign-in page ordering are
+left for separately approved design steps.
+
+Build **0.1.0-86** opens Google sign-in directly instead of first
 loading the full YouTube Music application. On returning to the exact YTM origin,
 the web view is hidden/stopped and native account verification takes over.
 Google forms and second-factor steps remain in the web view. The redirect alone

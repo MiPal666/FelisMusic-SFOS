@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    PageWatermark { }
     property var backend
     property var sourcePage
     readonly property bool editing: backend.canRateSongs

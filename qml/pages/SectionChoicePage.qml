@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    PageWatermark { }
     property var backend
     property string title: qsTr("Choose section")
     property var sections: []

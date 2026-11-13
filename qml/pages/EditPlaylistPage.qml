@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    PageWatermark { }
     property var backend
     readonly property var editState: backend.playlistEdit
     readonly property var privacyValues: ["PRIVATE", "UNLISTED", "PUBLIC"]

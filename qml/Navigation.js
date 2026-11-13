@@ -18,7 +18,7 @@ function entries() {
 }
 
 function available(destination, backend) {
-    if (["library", "navigation", "account", "about", "queue"].indexOf(destination) >= 0)
+    if (["library", "navigation", "account", "about", "help", "queue"].indexOf(destination) >= 0)
         return true
     if (!backend.ready || backend.accountBusy)
         return false

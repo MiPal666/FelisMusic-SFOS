@@ -6,6 +6,7 @@ import "../Summary.js" as Summary
 
 Page {
     id: page
+    PageWatermark { }
     property var backend
     property var information: ({})
     allowedOrientations: Orientation.All

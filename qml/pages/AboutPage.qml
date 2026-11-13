@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    PageWatermark { }
     objectName: "felismusic-about"
     property var backend
     allowedOrientations: Orientation.All

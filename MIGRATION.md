@@ -1,5 +1,169 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-91 – záhlaví seznamů a menu Oblíbené hudby
+
+Michal schválil domluvené změny s mixem před náhodným spuštěním. Menu pouze
+v Oblíbené hudbě má pořadí Zvukový výstup / Obnovit / Vybrat vše / Vybrat skladby /
+Řadit podle… / Spustit mix Oblíbené hudby / Přehrát Oblíbené náhodně / Přejít na… .
+Skryté akce nevytvářejí mezery; rozestupy dále odpovídají společnému pravidlu
+pro sousední viditelné skupiny. Režim výběru zachovává dávkové akce a dostupnost.
+Ostatním kolekcím se pořadí menu nemění.
+
+ListView při změně výšky záhlaví ukotvuje řádky, takže rostoucí hláška načítání
+může vytlačit titul nad horní okraj. Společný StableListHeader po změně výšky
+srovná začátek pouze tehdy, pokud uživatel byl nahoře a právě neposouvá seznam.
+Při čtení níže ponechá standardní ukotvení řádků. Použito v katalogu (včetně
+Oblíbených), playlistech, detailech kolekcí, knihovních playlistech, hledání
+a frontě. Zachováno postupné načítání i přehrávání již dostupných skladeb.
+
+Ověření: 495 testů; skutečné Qt5 ListView ověřuje růst/zmenšení záhlaví nahoře
+i zachování posunuté pozice. Test menu ověřuje pořadí, mix/shuffle signály a
+mezery také v režimu výběru; osm dotčených QML souborů prošlo qmllint.
+Nativní vykreslení a gesta na Jolle čekají na Michalův test sestavení 91.
+
+Test 90 na telefonu: Michal zopakoval dohrání playlistu, čekání a spuštění
+dalšího na zachovaném Castu. Přehrávání pokračovalo; log obsahuje úspěšné LOAD
+potvrzení, také přímé selhání a záložní extrakci bez unexpected_stream_host.
+Jeden průchod nevylučuje další občasné chyby. Konzolová diagnostika zůstává.
+Cast se v 91 nemění.
+
+## Sestavení 0.1.0-90 – oprava odmítnutého Cast fallback streamu
+
+Michal zachytil během běžící 89 po dohrání playlistu a delší nečinnosti:
+stream.credentials_ready → stream.direct_failed DirectAudioError →
+stream.ytdlp_extracted → StreamResolutionError unexpected_stream_host.
+Nový playlist se na stále zvoleném Castu nespustil. Tento výpis prokazuje, že
+záložní extrakce proběhla, ale SFOS adresu odmítl vlastní podmínkou domény.
+Neprokazuje expiraci cookies/URL ani nečinnost jako příčinu. Přesný hostname
+nebyl vypsán a pro odstranění nesprávného předpokladu není potřebný.
+
+Znovu porovnán aktuální desktop get_audio_stream/get_yt_dlp_audio_stream:
+po důvěryhodné YouTube extrakci nevyžaduje googlevideo suffix. SFOS nyní stejně
+akceptuje výslednou adresu z yt-dlp pro předem validované videoId, bez předpokladu
+jedné CDN. Nejde o povolení adres z formuláře/uživatelského vstupu. Zachovány
+HTTPS, neprázdný hostname, platná syntaxe/port, odmítnutí userinfo a řídicích
+znaků/mezer. Podepsané URL se nepřepisuje a neposílají se s ním přihlašovací
+hlavičky. Cast nadále musí potvrdit přesný obsah, ACK, session a stav. Anonymní
+přímá cesta a její užší host pravidla se nemění.
+
+Před opravou selhal nový integrační test skutečného resolve_stream přes
+CastManager až k testovacímu receiveru s unexpected_stream_host; po opravě
+projde a zachová pozici/pauzu. Další test simuluje konec fronty/Stop, zachovaný
+přijímač a nový playlist s přímým selháním a URL z jiné HTTPS CDN. Dále ověřeny
+credentials do yt-dlp, download=False, beze změny podepsané URL a bez úniku
+soukromého tokenu v logu. Negativní testy nadále odmítají vadná URL.
+
+Ověření: 493 testů. Jde o konkrétní opravu příčiny zachycené diagnostikou,
+ne důkaz odstranění všech historických timeoutů. Skutečné odeslání této nové
+fallback adresy přijímači musí potvrdit test 90 na Jolle; diagnostika zůstává.
+Výpis z dosud běžící aplikace je zachovaný; před instalací 90 lze aplikaci zavřít.
+
+Nedokončený design Oblíbené hudby se v 90 nemění. Domluvené pořadí menu čekající
+na schválení: Zvukový výstup / Obnovit / Vybrat vše / Vybrat skladby / Řadit podle… /
+Přehrát Oblíbené náhodně / Spustit mix Oblíbené hudby / Přejít na… . Prověřit také
+nadpis posouvaný hláškou postupného načítání na všech dotčených stránkách.
+
+## Sestavení 0.1.0-89 – společný vzhled a navigační panel
+
+Michal přijal vodoznak 87 a výslovně schválil rozšíření na všechny stránky,
+vyčištění společných pulldown menu a nahrazení Přejít na… panelem. Potvrdil také,
+že při nereprodukovatelné Cast chybě pokračujeme v designu a diagnostiku sbírá
+běžným spouštěním z konzole. Cast zůstává nevyřešený; jeho cesta se zde nemění.
+
+PageWatermark sdílí stejné logo, umístění a krytí 7 % na všech 21 nativních
+stránkách, včetně nativního dokončení přihlášení. Na Knihovně zachová původní
+výpočet s výškou spodní lišty. Formulář Google je dál vlastní obsah WebView,
+žádné logo se nevkládá do jeho stránky. Cover si zachovává obal/logo podle skladby.
+
+BrowseMenu již neobsahuje verzi ani Účet. Verze zůstává v O aplikaci, přístup
+k Účtu na hlavní stránce. Outputs byl v jiném překladovém kontextu, chybějící
+BrowseMenu překlad je doplněn a skutečný QTranslator vrací Zvukový výstup.
+Všechny existující akce a jejich enabled/visible podmínky zůstávají zachované.
+Původní jednotlivé výrazy pro mezery nahradilo pravidlo podle předchozí viditelné
+akce: uvnitř skupiny paddingMedium, mezi skupinami paddingLarge, před první
+ani skrytou položkou žádná mezera. Hlavní menu má stejné běžné rozestupy.
+
+navigate("navigation") otevírá jeden společný NavigationPanel nad aktuální
+stránkou. Nepřidává stránku do pageStack, neobnovuje/neresetuje její seznam ani
+neruší výběr pouhým otevřením/zavřením. Zachovává 12 cílů plus Knihovnu, dva
+sloupce, bílé SVG a zvýraznění aktuální hlavní sekce. Posuvný grid omezuje panel
+na 80 % bezpečné plochy a respektuje výřez ve všech orientacích. Volba dostupného
+cíle zavře panel a použije stávající navigaci. Nedostupné osobní cíle zůstávají
+neaktivní. Zavřít lze také tlačítkem či klepnutím mimo panel. Navigace/panel zvuku
+se vzájemně zavírají; při otevření se skryje klávesnice. Starší NavigationPage
+zůstává ve zdrojích, ale běžný Přejít na… k němu už nevede.
+
+Ověření: 490 testů; Qt5 spouští skutečný BrowseMenu/NavigationPanel s tenkými
+náhradami ovládacích prvků Silica. Ověřeny dynamické mezery pro různé kombinace
+viditelnosti, nedostupné cíle, zavření a opakované otevření; původní navigační
+testy nově ověřují nezměněný zásobník při otevření panelu a zachované přímé cesty.
+Starý test konkrétního zdrojového výrazu pro mezeru nahrazen tímto Qt ověřením.
+41 QML syntakticky prošlo, 466 překladů zkompilováno, BrowseMenu/NavigationPanel
+překlady ověřeny skutečným QTranslator. Posouzení vzhledu, dotykových gest,
+scrollování a výřezu na Jolle je další Michalův test 89.
+
+## Sestavení 0.1.0-88 – určení původu Cast ValueError
+
+Michal po přijetí designu 87 znovu zachytil nefunkční Cast všech výstupů kromě
+telefonu. Výpis obsahuje select.connected a stream.failed/select.failed s
+ValueError, cancelled=false. Zařízení tedy naváže spojení, chyba vzniká před
+LOAD při získání streamu. Michal výslovně schválil přerušit design a řešit Cast.
+
+Přečteny aktuální desktop get_audio_stream/get_yt_dlp_audio_stream, direct resolver
+a test_direct_cast.py. Desktop fallback pouze vyžaduje vrácené URL; SFOS navíc
+vyžaduje HTTPS a googlevideo host. Rozdíl je kandidát na vysvětlení, nikoli
+potvrzená příčina. ValueError může vzniknout také v yt-dlp či při přípravě cookies;
+bez přesnějšího údaje nelze poctivě rozhodnout ani povolit libovolné adresy.
+
+resolve_stream nyní rozlišuje pevné důvody invalid_video_id, missing_stream_url,
+invalid_stream_url, unsupported_stream_scheme, unexpected_stream_host. Stejné
+platné URL nadále prochází stejnými pravidly. Nové milníky vyznačí přípravu
+credentials, pád anonymní cesty a začátek/dokončení yt-dlp extrakce.
+record_failure přidá poslední modul/funkci/řádek zdrojového kódu. Nezapisuje text
+výjimky, traceback s lokálními proměnnými, URL, cookies ani jména skladeb. Důvod
+je omezený výčtem, origin musí mít tvar module.function:line bez cest či URL.
+
+Ověření: 489 testů; nové regrese ověřují jednotlivé důvody validace a bezpečný
+původ obecné ValueError při potlačení soukromé zprávy výjimky. Celé Cast/QML,
+audio, session a ostatní regrese prošly. 88 je zpřesnění diagnostiky, ne prokázaná
+oprava příčiny. Další nezbytný krok: na telefonu zachytit stejnou chybu při
+`sailjail /usr/bin/harbour-felismusic 2>&1 | grep 'FelisMusic Cast'` a podle reason/
+origin provést konkrétní opravu. Není správné označit chybu jako vyřešenou.
+
+Design hlavní stránky 87 Michal potvrdil jako hotový; při tomto kroku se nemění.
+
+## Sestavení 0.1.0-87 – první návrh vzhledu hlavní stránky
+
+Michal stanovil designový režim screenshot → společná dohoda → výslovné „můžeš“.
+Po schválení upravena jen hlavní Knihovna a její nová provizorní Nápověda.
+Pulldown je shora O aplikaci / Nápověda / Účet / Zvukový výstup. Duplicitní
+přístup k výstupu přes přehrávač je výslovně chtěný. Skupina těchto čtyř položek
+nemá skryté podmíněné oddělovače; ostatní pulldown nabídky se nepřestavují.
+
+Dvanáct odkazů hlavního rozcestníku má původní pořadí a dostupnost. Písmo je
+Theme.fontSizeMedium × 1.2, řádky nejméně Theme.itemSizeSmall × 1.2 a zároveň
+respektují výšku textu. Jednoduché bílé SVG mají společný rozměr a tloušťku čáry,
+text začíná ve stejném sloupci. Každá položka má vlastní ikonu (fronta, srdce,
+playlist, noty, disk, interpreti, mix, profil, podcast, nahrané, historie, lupa).
+Nezávisí na emoji ani dostupnosti konkrétní ikony systémového tématu.
+
+Za obsahem je statický, neklepatelný vodoznak stávajícího loga vpravo uprostřed,
+82 % šířky s omezením podle výšky, opacity 0.07. Tím zůstává vidět systémová
+Ambience. Je to pokus určený k posouzení na Jolle; pokud ruší, Michal ho může
+odmítnout a odstraníme jej. Jméno vlevo, titulek Knihovna vpravo a spodní přehrávač
+se nemění. Při menší výšce/větším systémovém písmu zůstává stránka posuvná.
+
+Nápověda má zatím jen text Tady připravujeme nápovědu. Je dostupná před
+přihlášením i inicializací a nevymaže předchozí stránku; má obvyklý návrat,
+společné menu a spodní lištu. Celá nápověda se doplní později.
+
+Ověření přiměřené změně: 16 navigačních testů, včetně nového testu dostupnosti
+Nápovědy před loginem, zachování zásobníku a opakovaného otevření bez duplicit.
+Qt5 syntaxe dotčených QML prošla, všech 12 SVG bylo vykresleno QtSvg,
+462 českých překladů zkompilováno. Žádný nový test jen na kopii pixelových
+konstant; celý přehrávací suite se pro tuto vzhledovou změnu neopakuje.
+Michalův telefonní test 87 a posouzení loga/velikosti textu zatím čekají.
+
 ## Sestavení 0.1.0-86 – samostatný přihlašovací tok
 
 Michal přijal odlišnosti shuffle/cache, nezávislé fronty po úpravě playlistu,

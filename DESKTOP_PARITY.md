@@ -250,3 +250,47 @@ normální rozdíl není a dál zůstává sledovaný. Přihlašování požaduj
 
 Michal přijal podobu přihlášení 86 na Jolle. Pořadí stránek před přihlášením
 a po něm odkládá k pozdějším úpravám; nyní je neměnit.
+
+## Design hlavní stránky – 87
+
+Po výslovném schválení: původní pořadí rozcestníku, větší písmo/řádky,
+jednoduché bílé ikony a zkušební vodoznak loga s krytím 7 %. Hlavní pulldown
+O aplikaci / Nápověda / Účet / Zvukový výstup. Nápověda zatím provizorní.
+16 navigačních testů, QML/SVG/překlady prošly; telefonní posouzení čeká.
+Každý další designový krok nejprve projednat a realizovat až po Michalově „můžeš“.
+
+## Znovu zachycený problém Castu po 87
+
+Hlavní design 87 Michal přijal jako hotový. Poté znovu zachytil ValueError při
+získání streamu po úspěšném připojení Castu; nyní tedy nejde jen o dřívější
+neopakovatelné pozorování. 88 přidává pevný důvod a bezpečný modul/funkci/řádek,
+aby další telefonní výpis určil příčinu. Desktop nemá přidanou SFOS validaci
+hostu streamu; tento rozdíl je zatím kandidát, ne prokázaná příčina.
+489 testů prošlo; chyba zůstává otevřená, design se do vyjasnění nepředělává.
+
+## Společný vzhled a Přejít na… – 89
+
+Po explicitním schválení rozšířen schválený vodoznak na nativní stránky.
+Společné pulldown menu neobsahuje verzi/Účet, Outputs má správný český kontext,
+mezery se řídí viditelnými skupinami. Přejít na… používá dvousloupcový panel
+nad zachovanou stránkou s ikonami a 13 cíli. Dostupnost a skutečné přechody se
+řídí dosavadní navigací, výřez chrání bezpečný viewport. 490 testů, 41 QML,
+466 překladů; telefonní test 89 čeká. Cast není tímto krokem označen za opravený.
+
+## Prokázaná příčina jednoho Cast selhání – 90
+
+Telefonní výpis zachytil selhání přímé cesty, dokončení záložní extrakce yt-dlp
+a SFOS odmítnutí unexpected_stream_host. Desktop tento předpoklad CDN nemá.
+90 jej z fallbacku odstraňuje, zachovává ověření HTTPS/struktury a ACK přijímače.
+493 testů včetně reprodukce před/po a nového playlistu po Stop na zachovaném
+Castu. Telefonní test 90 čeká. Nečinnost a ostatní historické timeouty nejsou
+vydávány za vysvětlené. Design Oblíbených zatím čeká na samostatné schválení.
+
+## Design Oblíbené hudby a stabilní záhlaví – 91
+
+Schváleno vlastní SFOS pořadí menu Oblíbených, mix před shuffle. Ostatní menu
+beze změny pořadí; mezery sledují pouze viditelné akce. Společná záhlaví seznamů
+při načítání udrží nahoře nadpis, ale nevracejí posunutý seznam na začátek.
+495 testů včetně skutečného Qt ListView a pořadí/signálů menu; Jolla test 91 čeká.
+Michalův test 90 s dohráním a dalším playlistem na Castu prošel; další občasné
+potíže se dál sledují konzolovou diagnostikou.

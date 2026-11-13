@@ -5,6 +5,7 @@ import "../Navigation.js" as Navigation
 
 Page {
     id: page
+    PageWatermark { }
     objectName: "felismusic-navigation"
     property var backend
     property string currentDestination: ""

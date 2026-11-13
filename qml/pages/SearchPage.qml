@@ -5,6 +5,7 @@ import "../SearchOptions.js" as SearchOptions
 
 Page {
     id: page
+    PageWatermark { }
     objectName: "felismusic-search"
     property var originTarget: null
     property var backend
@@ -170,7 +171,8 @@ Page {
                     pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
             }
         }
-        header: Column {
+        header: StableListHeader {
+            view: list
             width: list.width
             spacing: Theme.paddingSmall
             PageHeader { title: qsTr("Search") }

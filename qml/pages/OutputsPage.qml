@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    PageWatermark { }
     objectName: "felismusic-outputs"
     property var backend
     readonly property var outputs: backend.outputs

@@ -9,6 +9,8 @@ Page {
     property var backend
     allowedOrientations: Orientation.All
 
+    PageWatermark { bottomInset: player.height }
+
     SilicaFlickable {
         anchors.top: parent.top
         anchors.left: parent.left
@@ -20,14 +22,21 @@ Page {
                 text: qsTr("About")
                 onClicked: backend.navigateRequested("about")
             }
+            Item { width: parent.width; height: Theme.paddingMedium }
+            MenuItem {
+                text: qsTr("Help")
+                onClicked: backend.navigateRequested("help")
+            }
+            Item { width: parent.width; height: Theme.paddingMedium }
+            MenuItem {
+                text: qsTr("Account")
+                onClicked: backend.navigateRequested("account")
+            }
+            Item { width: parent.width; height: Theme.paddingMedium }
             MenuItem {
                 text: qsTr("Outputs")
                 enabled: backend.ready
                 onClicked: backend.navigateRequested("outputs")
-            }
-            MenuItem {
-                text: qsTr("Account")
-                onClicked: backend.navigateRequested("account")
             }
         }
         Column {
@@ -67,14 +76,27 @@ Page {
                 BackgroundItem {
                     id: destinationItem
                     width: parent.width
-                    height: Theme.itemSizeSmall
+                    height: Math.max(Theme.itemSizeSmall * 1.2, destinationLabel.implicitHeight + Theme.paddingLarge * 2)
                     enabled: Navigation.available(modelData.destination, page.backend)
                     opacity: enabled ? 1 : Theme.opacityLow
                     onClicked: backend.navigateRequested(modelData.destination)
-                    Label {
+                    Image {
+                        id: destinationIcon
                         x: Theme.horizontalPageMargin
-                        width: parent.width - 2 * x
+                        width: Theme.iconSizeMedium
+                        height: width
                         anchors.verticalCenter: parent.verticalCenter
+                        source: Qt.resolvedUrl("../images/" + modelData.destination + ".svg")
+                        sourceSize.width: Math.ceil(width)
+                        sourceSize.height: Math.ceil(height)
+                        fillMode: Image.PreserveAspectFit
+                    }
+                    Label {
+                        id: destinationLabel
+                        x: destinationIcon.x + destinationIcon.width + Theme.paddingLarge
+                        width: parent.width - x - Theme.horizontalPageMargin
+                        anchors.verticalCenter: parent.verticalCenter
+                        font.pixelSize: Math.round(Theme.fontSizeMedium * 1.2)
                         text: modelData.title
                         color: destinationItem.highlighted ? Theme.highlightColor : Theme.primaryColor
                         truncationMode: TruncationMode.Fade

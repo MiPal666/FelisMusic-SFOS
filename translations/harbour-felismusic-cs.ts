@@ -279,6 +279,10 @@
       <source>Outputs</source>
       <translation>Zvukový výstup</translation>
     </message>
+    <message>
+      <source>Help</source>
+      <translation>Nápověda</translation>
+    </message>
   </context>
   <context>
     <name>PlaylistPage</name>
@@ -1205,6 +1209,10 @@
         <translation>Otevřít odkaz v prohlížeči</translation>
     </message>
     <message><source>Information</source><translation>Informace</translation></message>
+    <message>
+      <source>Outputs</source>
+      <translation>Zvukový výstup</translation>
+    </message>
 </context>
   <context>
     <name>NavigationPage</name>
@@ -1767,6 +1775,32 @@
     <message>
       <source>Mute</source>
       <translation>Ztlumit</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Zavřít</translation>
+    </message>
+  </context>
+  <context>
+    <name>HelpPage</name>
+    <message>
+      <source>Help</source>
+      <translation>Nápověda</translation>
+    </message>
+    <message>
+      <source>Help is being prepared here.</source>
+      <translation>Tady připravujeme nápovědu.</translation>
+    </message>
+  </context>
+  <context>
+    <name>NavigationPanel</name>
+    <message>
+      <source>Library</source>
+      <translation>Knihovna</translation>
+    </message>
+    <message>
+      <source>Go to</source>
+      <translation>Přejít na</translation>
     </message>
     <message>
       <source>Close</source>

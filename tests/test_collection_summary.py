@@ -118,23 +118,8 @@ assert.equal(state.playlistHeader.total,2);assert.equal(state.playlistHeader.dur
 assert.equal(ctx.text(state.playlistHeader,records,true,true,false),'Artist · 2024 · Songs: 2 · Duration: 02:00');
 '''.replace('CODE',json.dumps(code)))
 
-    def test_information_menu_gap_does_not_duplicate_source_or_selection_spacing(self):
-        source=(ROOT/'qml/BrowseMenu.qml').read_text()
-        before=source[:source.index('        text: qsTr("Information")')]
-        block=before[before.rindex('    Item {'):]
-        expression=block.split('visible:',1)[1].split('height:',1)[0].strip()
-        self.check_js("""
-const gap=new Function('menu','return ('+EXPR+')');
-const menu={publicLink:'link',collectionInformation:{},showSelectAllSongs:false,
- showSaveCollection:false,showSelectSongs:false,showSelectionQueueActions:false,
- showSourcePlayback:false,showCollectionActions:false};
-assert.equal(gap(menu),true);
-assert.equal(gap({...menu,showSourcePlayback:true}),false);
-assert.equal(gap({...menu,showSelectAllSongs:true}),false);
-assert.equal(gap({...menu,showSaveCollection:true}),false);
-assert.equal(gap({...menu,showSourcePlayback:true,showCollectionActions:true}),true);
-assert.equal(gap({...menu,publicLink:'',collectionInformation:null}),false);
-""".replace('EXPR',json.dumps(expression)))
+    # Menu spacing now has real Qt binding coverage in test_navigation_panel;
+    # it no longer depends on a hard-coded Item.visible source expression.
 
 
 class SummaryQtTests(unittest.TestCase):

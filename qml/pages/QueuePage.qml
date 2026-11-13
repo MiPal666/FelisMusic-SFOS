@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    PageWatermark { }
     objectName: "felismusic-queue"
     DelayedAction { id: destructiveAction; owner: page }
     property var backend
@@ -125,7 +126,8 @@ Page {
                     pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
             }
         }
-        header: Column {
+        header: StableListHeader {
+            view: list
             width: list.width
             PageHeader {
                 title: qsTr("Queue")

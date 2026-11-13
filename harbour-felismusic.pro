@@ -96,3 +96,17 @@ DISTFILES += qml/SoundButton.qml qml/QuickSoundPanel.qml qml/cover/sound.svg qml
 
 python.files += python/felismusic/cast_diagnostics.py
 DISTFILES += python/felismusic/cast_diagnostics.py
+
+# Library hub artwork and placeholder help page.
+qml_pages.files += qml/pages/HelpPage.qml
+qml_navigation_icons.files = qml/images/queue.svg qml/images/liked.svg qml/images/playlists.svg qml/images/songs.svg qml/images/albums.svg qml/images/artists.svg qml/images/mixes.svg qml/images/profiles.svg qml/images/podcasts.svg qml/images/uploads.svg qml/images/history.svg qml/images/search.svg
+qml_navigation_icons.path = /usr/share/$${TARGET}/qml/images
+INSTALLS += qml_navigation_icons
+DISTFILES += qml/pages/HelpPage.qml $$qml_navigation_icons.files
+
+qml_root.files += qml/PageWatermark.qml qml/NavigationPanel.qml
+qml_navigation_icons.files += qml/images/library.svg
+DISTFILES += qml/PageWatermark.qml qml/NavigationPanel.qml qml/images/library.svg
+
+qml_root.files += qml/StableListHeader.qml
+DISTFILES += qml/StableListHeader.qml

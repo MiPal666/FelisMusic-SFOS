@@ -16,6 +16,12 @@ ApplicationWindow {
         backend: bridge
         orientation: pageStack.currentPage ? pageStack.currentPage.orientation : Orientation.Portrait
     }
+    NavigationPanel {
+        id: navigationPanel
+        parent: app.contentItem
+        backend: bridge
+        orientation: app.orientation
+    }
     Rectangle {
         parent: app.contentItem
         anchors.centerIn: parent
@@ -40,9 +46,17 @@ ApplicationWindow {
     cover: Component { CoverPage { backend: bridge } }
 
     function navigate(destination) {
+        if (destination === "navigation") {
+            quickSound.close()
+            var current = pageStack.currentPage ? pageStack.currentPage.objectName : ""
+            navigationPanel.show(current.indexOf("felismusic-") === 0 ? current.slice(11) : "")
+            Qt.inputMethod.hide()
+            return true
+        }
+        navigationPanel.close()
         var routes = {library: "MainPage.qml", search: "SearchPage.qml",
                       queue: "QueuePage.qml", account: "AccountPage.qml", navigation: "NavigationPage.qml",
-                      outputs: "OutputsPage.qml", about: "AboutPage.qml", uploads: "CatalogPage.qml", playlists: "LibraryPage.qml",
+                      help: "HelpPage.qml", outputs: "OutputsPage.qml", about: "AboutPage.qml", uploads: "CatalogPage.qml", playlists: "LibraryPage.qml",
                       songs: "CatalogPage.qml", albums: "CatalogPage.qml", artists: "CatalogPage.qml",
                       profiles: "CatalogPage.qml", podcasts: "CatalogPage.qml", liked: "CatalogPage.qml", history: "CatalogPage.qml", mixes: "CatalogPage.qml"}
         if (!routes.hasOwnProperty(destination))
@@ -73,7 +87,7 @@ ApplicationWindow {
         var root = pageStack.find(function(candidate) {
             return candidate.objectName === "felismusic-library"
         })
-        if (destination !== "navigation" && destination !== "account" && destination !== "about"
+        if (destination !== "navigation" && destination !== "account" && destination !== "about" && destination !== "help"
                 && root && pageStack.currentPage !== root)
             pageStack.replaceAbove(root, target, properties)
         else
@@ -139,6 +153,7 @@ ApplicationWindow {
     Connections {
         target: bridge
         onSoundControlsRequested: {
+            navigationPanel.close()
             quickSound.opened = !quickSound.opened
             if (quickSound.opened) Qt.inputMethod.hide()
         }

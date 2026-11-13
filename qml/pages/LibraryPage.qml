@@ -4,6 +4,7 @@ import ".."
 
 Page {
     id: page
+    PageWatermark { }
     objectName: "felismusic-playlists"
     property int request: -1
     property int libraryRevision: -1
@@ -59,7 +60,8 @@ Page {
                     pageStack.push(Qt.resolvedUrl("CreatePlaylistPage.qml"), {backend: page.backend})
             }
         }
-        header: Column {
+        header: StableListHeader {
+            view: list
             width: list.width
             PageHeader {
                 title: qsTr("Playlists")
