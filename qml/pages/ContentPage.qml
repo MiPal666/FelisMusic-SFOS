@@ -402,6 +402,8 @@ Page {
                 items: page.loaded ? page.selection : null
                 complete: page.loaded && !page.busy && !page.hasMore && !page.errorText.length
                 songs: page.songList && ["profile", "podcast"].indexOf(page.kind) < 0
+                itemKind: page.kind === "podcast" ? "episodes" : page.kind === "profile" ? page.section
+                    : page.releases ? page.section : "songs"
             }
             InlineChoice {
                 width: parent.width
@@ -426,7 +428,7 @@ Page {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 visible: page.busy && rows.count > 0
-                text: qsTr("%1 items loaded · Loading the rest… You can already play.").arg(rows.count)
+                text: page.songList ? qsTr("Loading the rest… You can already play.") : qsTr("Loading the rest…")
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor

@@ -135,7 +135,7 @@ Page {
                 description: backend.mixBusy ? qsTr("Creating mix…")
                            : backend.waitingForRadio ? qsTr("Waiting for recommendations…")
                            : backend.waitingForSource ? qsTr("Waiting for the rest of the list…")
-                           : backend.sourceLoading && (!backend.sourceDynamic || backend.sourceFetching) ? qsTr("%1 items loaded · Loading the rest…").arg(backend.queue.count)
+                           : backend.sourceLoading && (!backend.sourceDynamic || backend.sourceFetching) ? qsTr("Loading the rest…")
                            : backend.refillBusy ? qsTr("Loading more recommendations…") : backend.queueTitle
             }
             Label {
@@ -152,6 +152,11 @@ Page {
                 font.pixelSize: Theme.fontSizeSmall
                 truncationMode: TruncationMode.Fade
                 color: Theme.secondaryColor
+            }
+            ListCount {
+                kind: "songs"
+                sourceModel: backend.queue
+                partial: backend.sourceLoading && !backend.sourceDynamic
             }
             SectionHeader {
                 text: backend.queueViewIndex >= 0 ? qsTr("%1 / %2").arg(backend.queueViewIndex + 1).arg(backend.queue.count) : ""

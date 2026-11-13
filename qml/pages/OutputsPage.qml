@@ -33,6 +33,11 @@ Page {
             width: parent.width
             spacing: Theme.paddingMedium
             PageHeader { title: qsTr("Outputs") }
+            ListCount {
+                kind: "outputs"
+                count: outputs.devices.length + 1
+                partial: outputs.scanning || outputs.discoveryFailed
+            }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x

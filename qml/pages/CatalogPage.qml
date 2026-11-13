@@ -343,8 +343,7 @@ Page {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 visible: page.busy && rows.count > 0
-                text: (page.songList ? qsTr("%1 items loaded · Loading the rest… You can already play.")
-                      : qsTr("%1 items loaded · Loading the rest…")).arg(rows.count)
+                text: page.songList ? qsTr("Loading the rest… You can already play.") : qsTr("Loading the rest…")
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor
@@ -354,6 +353,12 @@ Page {
                 size: BusyIndicatorSize.Small
                 running: page.busy || (page.sourcePlaybackRequest === backend._mixRequest && backend.mixBusy)
                 visible: running
+            }
+            ListCount {
+                kind: page.category
+                count: rows.count
+                partial: page.busy || !!page.errorText.length
+                visible: page.loaded || rows.count > 0 || page.errorText.length > 0
             }
             Label {
                 x: Theme.horizontalPageMargin

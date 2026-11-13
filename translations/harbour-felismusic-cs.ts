@@ -175,7 +175,9 @@
       <source>%1 items loaded · Loading the rest…</source>
       <translation>Načteno %1 položek · Zbytek se načítá…</translation>
     </message>
-  </context>
+      <message><source>Loading the rest…</source><translation>Načítám zbytek…</translation></message>
+    <message><source>Loading the rest… You can already play.</source><translation>Načítám zbytek… Už můžeš přehrávat.</translation></message>
+</context>
   <context>
     <name>LoginPage</name>
     <message>
@@ -406,7 +408,9 @@
       <source>This mix continues automatically as you listen.</source>
       <translation>Mix automaticky pokračuje během poslechu.</translation>
     </message>
-  </context>
+      <message><source>Loading the rest…</source><translation>Načítám zbytek…</translation></message>
+    <message><source>Loading the rest… You can already play.</source><translation>Načítám zbytek… Už můžeš přehrávat.</translation></message>
+</context>
   <context>
     <name>QueuePage</name>
     <message>
@@ -485,7 +489,9 @@
       <source>Retry loading more songs</source>
       <translation>Zkusit načíst další skladby</translation>
     </message>
-  </context>
+      <message><source>Loading the rest…</source><translation>Načítám zbytek…</translation></message>
+    <message><source>Loading the rest… You can already play.</source><translation>Načítám zbytek… Už můžeš přehrávat.</translation></message>
+</context>
   <context>
     <name>SearchPage</name>
     <message><source>Videos</source><translation>Videa</translation></message>
@@ -783,6 +789,10 @@
   </context>
   <context>
     <name>CatalogPage</name>
+    <message>
+      <source>Loaded artists: %1</source>
+      <translation>Načteno interpretů: %1</translation>
+    </message>
     <message><source>YTM default</source><translation>Výchozí YTM</translation></message>
     <message><source>Sort by</source><translation>Řadit podle</translation></message>
     <message><source>Recently added</source><translation>Nedávno přidané</translation></message>
@@ -944,6 +954,8 @@
         <source>No podcasts in your library.</source>
         <translation>V knihovně nemáš žádné podcasty.</translation>
     </message>
+    <message><source>Loading the rest…</source><translation>Načítám zbytek…</translation></message>
+    <message><source>Loading the rest… You can already play.</source><translation>Načítám zbytek… Už můžeš přehrávat.</translation></message>
 </context>
   <context>
     <name>ContentPage</name>
@@ -1094,6 +1106,8 @@
         <source>Start uploaded artist mix</source>
         <translation>Spustit mix nahraného interpreta</translation>
     </message>
+    <message><source>Loading the rest…</source><translation>Načítám zbytek…</translation></message>
+    <message><source>Loading the rest… You can already play.</source><translation>Načítám zbytek… Už můžeš přehrávat.</translation></message>
 </context>
   <context>
     <name>ArtistChoicePage</name>
@@ -1990,4 +2004,33 @@
       <translation>Odběr se nepodařilo ověřit. Pro kontrolu otevři nabídku interpreta znovu.</translation>
     </message>
   </context>
+<context>
+    <name>ListCounts</name>
+    <message><source>Songs: %1</source><translation>Skladby: %1</translation></message>
+    <message><source>Loaded songs: %1</source><translation>Načteno skladeb: %1</translation></message>
+    <message><source>Albums: %1</source><translation>Alba: %1</translation></message>
+    <message><source>Loaded albums: %1</source><translation>Načteno alb: %1</translation></message>
+    <message><source>Singles: %1</source><translation>Singly: %1</translation></message>
+    <message><source>Loaded singles: %1</source><translation>Načteno singlů: %1</translation></message>
+    <message><source>Artists: %1</source><translation>Interpreti: %1</translation></message>
+    <message><source>Loaded artists: %1</source><translation>Načteno interpretů: %1</translation></message>
+    <message><source>Playlists: %1</source><translation>Playlisty: %1</translation></message>
+    <message><source>Loaded playlists: %1</source><translation>Načteno playlistů: %1</translation></message>
+    <message><source>Mixes: %1</source><translation>Mixy: %1</translation></message>
+    <message><source>Loaded mixes: %1</source><translation>Načteno mixů: %1</translation></message>
+    <message><source>Profiles: %1</source><translation>Profily: %1</translation></message>
+    <message><source>Loaded profiles: %1</source><translation>Načteno profilů: %1</translation></message>
+    <message><source>Podcasts: %1</source><translation>Podcasty: %1</translation></message>
+    <message><source>Loaded podcasts: %1</source><translation>Načteno podcastů: %1</translation></message>
+    <message><source>Episodes: %1</source><translation>Epizody: %1</translation></message>
+    <message><source>Loaded episodes: %1</source><translation>Načteno epizod: %1</translation></message>
+    <message><source>Videos: %1</source><translation>Videa: %1</translation></message>
+    <message><source>Loaded videos: %1</source><translation>Načteno videí: %1</translation></message>
+    <message><source>Audio outputs: %1</source><translation>Zvukové výstupy: %1</translation></message>
+    <message><source>Found audio outputs: %1</source><translation>Nalezeno zvukových výstupů: %1</translation></message>
+    <message><source>Other results: %1</source><translation>Ostatní výsledky: %1</translation></message>
+    <message><source>Loaded other results: %1</source><translation>Načteno ostatních výsledků: %1</translation></message>
+    <message><source>Results: %1</source><translation>Výsledky: %1</translation></message>
+    <message><source>Loaded results: %1</source><translation>Načteno výsledků: %1</translation></message>
+</context>
 </TS>

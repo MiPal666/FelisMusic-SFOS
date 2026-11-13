@@ -418,3 +418,26 @@ Telefonní potvrzení 105: Michal funkčnost ověřil a schválil společný com
 106: sjednoceny pouze mezery pulldownu seznamu Mixy pro vás a otevřených
 dynamických mixů (včetně výběru skladeb). Žádná změna přehrávání/doplňování.
 Michal 106 na telefonu ověřil a schválil.
+
+107: nahlášeno selhání detailu nahraného interpreta, Obnovit nepomáhá. Doplněna
+bezpečná diagnostika get_library_upload_artist/normalizace/volitelného mixu/řazení
+a přihlášené session. Příčina a oprava zatím nepotvrzené, čeká se na telefonní
+log. Běžný veřejný interpret používá jinou cestu.
+
+108 upřesnění: screenshot ukazuje selhání seznamu upload_artists, nikoli detailu
+interpreta; desktopových 225 jsou interpreti. Přidány počty dávky/součtu a bezpečné
+strukturní diagnostiky této kategorie i počet zobrazených interpretů v hlavičce.
+Chyba/neúplnost se nepotlačuje. Porovnání s desktopem a příčina čekají na Jollu.
+
+109: telefonní log 108 doložil 225 interpretů v pěti dávkách a KeyError contents
+v šestém existujícím shelfu. Doplněna upstream smlouva contents/items/prázdný
+konec pro upload_artists, bez pevného limitu nebo potlačení skutečných chyb.
+Regresní testy chrání alternativní obsah, serverové chyby i strict režim.
+Telefonní ověření 109 úspěšné: 225 interpretů, šestá prázdná dávka normálně končí.
+
+110: pojmenované počty ve všech načítaných seznamech SFOS, včetně skutečných
+typů smíšeného hledání/fronty, alb/singlů interpreta, videí profilu a epizod
+podcastu. Desktopové významy průběžného/dokončeného počtu zachovány; nativní
+SFOS stručné popisky se liší. Stávající dostupnost/délka se neztrácí.
+Michal ověřil počty v načítaných seznamech na telefonu a schválil 110.
+Všech 550 automatických testů, kontrola QML a překladů prošly.

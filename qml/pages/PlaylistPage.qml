@@ -218,6 +218,7 @@ Page {
                 complete: backend.playlistLoaded && !backend.playlistHasMore && !backend.playlistBusy
                     && !backend.playlistError.length && !backend.playlistDynamic
                 dynamic: backend.playlistDynamic
+                itemKind: "songs"
             }
             Label {
                 x: Theme.horizontalPageMargin
@@ -232,7 +233,7 @@ Page {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 visible: backend.playlistBusy && backend.playlistSongs.count > 0
-                text: qsTr("%1 items loaded · Loading the rest… You can already play.").arg(backend.playlistSongs.count)
+                text: qsTr("Loading the rest… You can already play.")
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor

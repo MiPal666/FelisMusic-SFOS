@@ -7,7 +7,39 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-106** gives Mixes for you and open dynamic mixes uniform
+Current build **0.1.0-110** adds named loaded-list counts throughout the native
+UI: playlists, all catalogue/upload sections, search, collection details, queue,
+save targets and audio outputs. Mixed search/queue totals distinguish songs,
+videos, albums, artists, profiles, playlists, podcasts and episodes. Incomplete
+loads show “Loaded …”; existing complete song/available-song/duration summaries
+are reused. Static navigation/action choices are not downloaded lists. Counts
+read model roles imperatively and retain only aggregate numbers. Michal checked the loaded-list counts throughout the app on the phone and
+approved build 110. All 550 automated tests, QML syntax and translations passed.
+
+Build **0.1.0-109** fixes uploaded artist pagination ending with a
+continuation shelf without `contents`. Phone diagnostics confirmed 225 rows
+before that failure. As in upstream/Desktop, this path accepts alternative
+`items` or an empty terminal shelf; it never infers completion from the count.
+Server errors, missing continuation blocks and malformed data still fail.
+Other categories and strict reads remain unchanged. Michal confirmed on the phone:
+225 artists loaded; the sixth empty page finishes normally without the warning.
+
+Build **0.1.0-108** targets the clarified issue: the uploaded Artists
+list, not one artist's tracks. Its header shows the loaded artist count after
+completion/failure. Safe `FelisMusic Artist` records show each collection page,
+parsed totals, deduplicated model totals and response-shape flags. Failures
+remain visible; no speculative completion fallback is added. Tests cover a real
+200+25 artist parser sequence and a third-page failure retaining the 225 total.
+Phone diagnosis is pending; compare this list's count with Desktop's 225 artists.
+
+Build **0.1.0-107** extends safe artist diagnostics to uploaded artist
+reads. Request/session, private artist fetch, normalization, optional radio
+metadata and sorting can now be distinguished in terminal output. Authentication
+remains mandatory and optional metadata failures still preserve song playback.
+This diagnoses the reported uploaded-artist failure; its cause is not yet known
+or fixed. Use the existing `FelisMusic Artist` terminal filter.
+
+Build **0.1.0-106** gives Mixes for you and open dynamic mixes uniform
 pull-down spacing, including song-selection actions. Ordering, mix playback and
 refilling are unchanged. Michal verified and approved build 106 on the phone.
 

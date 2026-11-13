@@ -116,3 +116,53 @@ class ArtistDiagnosticsTests(unittest.TestCase):
             diagnostics.record('probe',lookup_path=['contents','https://secret.invalid'],
                                missing_key='secret cookie',caller='bad location /secret')
         self.assertEqual(dict(self.records(stream))['probe'],{})
+
+    def test_upload_artist_api_failure_reports_exact_navigation_path(self):
+        from ytmusicapi.navigation import nav
+        from felismusic import search_details, library
+        artist=library.UPLOAD_ARTIST+'_test'
+        api=Mock()
+        def read_artist(*args,**kwargs):
+            return nav({'contents':{}},['contents','singleColumnBrowseResultsRenderer'])
+        api.get_library_upload_artist.side_effect=read_artist
+        stream=io.StringIO()
+        with contextlib.redirect_stderr(stream),self.assertRaises(KeyError):
+            list(search_details.pages(api,'upload_artist',artist,'songs',lambda:False))
+        failure=dict(self.records(stream))['upload.artist.failed']
+        self.assertEqual(failure['lookup_path'],['contents','singleColumnBrowseResultsRenderer'])
+        self.assertEqual(failure['missing_key'],'singleColumnBrowseResultsRenderer')
+        self.assertNotIn('upload.normalize.begin',dict(self.records(stream)))
+
+    def test_upload_optional_radio_failure_keeps_songs_and_normalization_is_distinct(self):
+        from felismusic import search_details, library
+        artist=library.UPLOAD_ARTIST+'_test'
+        api=Mock();api.get_library_upload_artist.return_value=[{'videoId':test_browsing.A,'title':'One'}]
+        api.get_library_upload_artists.side_effect=RuntimeError('SECRET_OPTIONAL_METADATA')
+        stream=io.StringIO()
+        with contextlib.redirect_stderr(stream):
+            result=list(search_details.pages(api,'upload_artist',artist,'songs',lambda:False))[0]
+        self.assertEqual(result['items'][0]['title'],'One')
+        self.assertEqual(result['items'][0]['kind'],'upload_song')
+        records=dict(self.records(stream))
+        self.assertIn('upload.radio.failed',records)
+        self.assertIn('upload.normalize.ready',records)
+        self.assertIn('upload.sort.ready',records)
+        self.assertEqual(records['upload.batch']['count'],1)
+        self.assertNotIn('SECRET_OPTIONAL_METADATA',stream.getvalue())
+        api.get_library_upload_artist.return_value=[None]
+        stream=io.StringIO()
+        with contextlib.redirect_stderr(stream),self.assertRaises(AttributeError):
+            list(search_details.pages(api,'upload_artist',artist,'songs',lambda:False))
+        records=dict(self.records(stream))
+        self.assertIn('upload.artist.ready',records)
+        self.assertIn('upload.normalize.failed',records)
+
+    def test_upload_controller_enables_request_diagnostics_and_keeps_private_session(self):
+        from felismusic.controller import Controller
+        controller=Controller.__new__(Controller)
+        controller._start_browse=Mock()
+        controller.load_content('upload_artist','FEmusic_library_privately_owned_artist_test','songs',12)
+        args,kwargs=controller._start_browse.call_args
+        self.assertTrue(kwargs['personal'])
+        self.assertEqual(kwargs['diagnostic']['kind'],'upload_artist')
+        self.assertEqual(args[:2],('content',12))

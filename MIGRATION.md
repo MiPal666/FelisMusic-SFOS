@@ -1,5 +1,107 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-110 – pojmenované počty načtených seznamů
+
+Společné ListCount/ListCounts přidává počty playlistů, skladeb, alb, interpretů,
+mixů, profilů, podcastů a nahraných sekcí; hledání i fronta rozlišují skutečné
+typy řádků. Detail alba/playlistu zachovává počet dostupných skladeb a délku;
+sekce interpreta pojmenovávají alba/singly, profil videa/playlisty a podcast epizody.
+Počet mají také cílové playlisty při ukládání a zvukové výstupy včetně telefonu.
+Statické navigační a akční nabídky se nepočítají. Průběžný/neúplný stav používá
+„Načteno…“, souhrn se nezdvojuje s průběžnou hláškou.
+
+Smíšené seznamy se agregují imperativně po změně počtu řádků; do bindingu jdou
+jen prostá čísla, žádné ListModel.get objekty. Změny nezasahují do stránkování
+ani do serverových celkových počtů. Testy na Qt5 ověřují překlady všech typů,
+průběžné/dokončené stavy, smíšený obsah, clear/replace/remove a dostupné skladby.
+Michal ověřil počty v načítaných seznamech na telefonu a schválil 110.
+Všech 550 automatických testů, kontrola QML a překladů prošly.
+
+## Sestavení 0.1.0-109 – správný konec seznamu nahraných interpretů
+
+Telefonní 108: dávky 25+50+50+50+50 daly 225 parsovaných i zobrazených
+interpretů. Šestá odpověď měla continuationContents.musicShelfContinuation,
+neobsahovala serverový error, ale _next_page:212 vyvolal KeyError při povinném
+čtení contents. Tedy žádný další interpret ještě nebyl z této dávky zpracován.
+Číslo 225 odpovídá desktopu; aplikace nemá pevný limit 225 interpretů.
+
+Upstream get_continuation_contents hledá contents, potom items, jinak vrací
+prázdnou dávku; get_continuations na ní ukončí načítání. 109 přebírá tuto smlouvu
+jen pro běžný seznam upload_artists: chybějící contents dovolí alternativní
+items, a pokud obsah chybí celý/je prázdný, skutečná prázdná dávka ukončí
+pokračování. Neodhaduje konec podle počtu. Původní povinný blok pokračování
+zůstává; error odpověď, chybějící blok, neplatný datový typ nebo strict režim
+nejsou vydávány za úspěch. Ostatní kategorie se nemění.
+
+Regresní test kopíruje posloupnost 25+4×50 a šestý prázdný shelf: zachová 225,
+vydá konečné more=false a nevypíše falešnou chybu. Další ověřuje alternativní
+items s opravdovým dalším interpretem, serverovou chybu/malformed/null, strict
+režim; dřívější test chybějícího celého continuation bloku dál musí selhat.
+Fixture přesné tělo telefonu nezachycuje; log dokládá chybějící contents,
+nikoli všechny další klíče. Oprava pokrývá obě upstream podporované možnosti.
+Všech 547 testů a git diff --check prošly. Telefonní potvrzení 109: Michal ověřil bez chyby; 225 interpretů a šestá
+prázdná dávka zakončená more=false, request.ready.
+Počet na stránce i diagnostiku z 108 ponecháváme.
+
+## Sestavení 0.1.0-108 – počet a stránkování seznamu nahraných interpretů
+
+Screenshot upřesnil původní hlášení: chyba nastává na Nahrané → sekce Interpreti,
+ne v detailu jednoho interpreta. Desktopových 225 jsou interpreti, nikoli skladby.
+Diagnostika 107 sledovala nesprávnou cestu detailu, proto na tomto seznamu mlčela.
+Její existující záznamy zůstávají, nová diagnostika cílí na category=upload_artists.
+
+Desktop backend používá get_library_upload_artists(limit=None). SFOS zachovává
+postupné načítání přes LibraryCollectionPages. Upstream při absenci
+continuationContents další čtení ukončí, SFOS tuto odpověď dosud odmítá. Bez
+telefonní odpovědi nepovažujeme tento rozdíl za prokázanou příčinu a neoznačujeme
+neúplný seznam za kompletní. Žádná výjimka ani hláška se v 108 nepotlačuje.
+
+108 přidává request diagnostiku a upload.artists.page/batch/response/items:
+číslo dávky, počet a součet parsovaných položek, počet skutečně předaných položek
+po odstranění opakování mezi dávkami, příznak pokračování a bezpečné booleany
+struktury odpovědi (error/context/continuation/expected shelf/actions). Nikdy
+neobsahují token pokračování, tělo odpovědi, názvy interpretů ani přihlášení.
+Při selhání další dávky se vypíše dosažený součet a původ chyby. Prefix zůstává
+FelisMusic Artist, tedy stejný grep z telefonu.
+
+CatalogPage navíc po načtení nebo chybě ukazuje v této sekci „Načteno interpretů:
+N“ přímo z rows.count. Během načítání zůstává dosavadní průběžný počet. Číslo
+neoznačuje úplnost — varování o neúplném seznamu při chybě zůstává viditelné.
+
+Regresní fixture se skutečným parserem ověřuje 200+25 interpretů, úspěšný konec
+se součtem 225, chybu třetí dávky s dosaženými 225 bez falešného úspěchu,
+počty po odstranění opakování mezi stránkami a omezení diagnostiky na správnou
+kategorii. Všech 543 testů, QML syntaxe a git diff --check prošly.
+Telefonní log/porovnání s 225 zatím čeká. Po instalaci 108 otevřít
+Nahrané → Interpreti, nikoli konkrétního interpreta.
+
+## Sestavení 0.1.0-107 – diagnostika nahraného interpreta
+
+Michal potvrdil stránky Mixy pro vás, Profily, Podcasty a Nahrané; v Nahraných
+ale detail interpreta končí chybou načtení seznamu, Obnovit nepomáhá. Dosavadní
+Artist diagnostika pokrývala jen veřejné interprety, proto nezanechávala záznam.
+Desktop i SFOS používají get_library_upload_artist; tato privátní cesta má
+jiný parser než get_artist a oprava bezejmenného karuselu se jí netýká.
+
+107 rozšíří request diagnostiku i na upload_artist, při zachování povinné
+přihlášené session. search_details vypíše fáze upload.artist (API a jeho vnitřní
+stránkování), upload.normalize (převod rolí), upload.radio (volitelná metadata),
+upload.sort a upload.batch. Stejný prefix FelisMusic Artist a stejné bezpečné
+omezení výpisu: typ chyby, modul/řádek, cesta očekávaných klíčů; žádný obsah
+odpovědi, názvy skladeb, výjimková zpráva ani přihlášení. Chyba volitelného rádia
+je dál nezávislá na úspěšném načtení skladeb. Před zpracováním a po něm se ověří
+zrušení operace. Žádná oprava parseru naslepo, příčina čeká na telefonní log.
+
+Spuštění na Jolle po instalaci 107:
+
+```bash
+sailjail /usr/bin/harbour-felismusic 2>&1 | grep 'FelisMusic Artist'
+```
+
+Otevřít Nahrané → Interpreti → selhávající interpret a poslat výstup. Testy
+ověřují oddělení API/normalizace, přesnou chybějící cestu, nezávislé volitelné
+metadata a autentizovanou cestu controlleru. Telefonní záznam 107 zatím čeká.
+
 ## Sestavení 0.1.0-106 – mezery v pulldownu mixů
 
 Michal schválil stránky Mixy pro vás a mixů, požádal pouze sjednocení mezer.

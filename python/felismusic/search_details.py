@@ -1,5 +1,5 @@
 """Details needed by typed search, using the Desktop endpoint distinctions."""
-from . import library, searching
+from . import library, searching, artist_diagnostics
 from .profiles import load_profile, load_profile_page
 from .uploads import load_upload_album
 
@@ -26,24 +26,32 @@ def pages(api, kind, browse_id, section, cancelled, *, radio_id=None):
                        year=str(data.get('year') or ''), items=items, more=False,
                        header=library.collection_header(data, album=True))
         else:
-            raw = api.get_library_upload_artist(browse_id, limit=None) or []
-            title = next((str(a.get('name') or '') for item in raw
-                          for a in library.artist_items(item.get('artists'))
-                          if a.get('id') == browse_id and a.get('name')), '')
-            fallback = [{'id': browse_id, 'name': title or 'Artist'}]
-            items = [track(x, kind='upload_song', artists=fallback) for x in raw]
+            with artist_diagnostics.stage('upload.artist', artist_id=browse_id):
+                raw = api.get_library_upload_artist(browse_id, limit=None) or []
+            check(cancelled)
+            with artist_diagnostics.stage('upload.normalize', artist_id=browse_id):
+                title = next((str(a.get('name') or '') for item in raw
+                              for a in library.artist_items(item.get('artists'))
+                              if a.get('id') == browse_id and a.get('name')), '')
+                fallback = [{'id': browse_id, 'name': title or 'Artist'}]
+                items = [track(x, kind='upload_song', artists=fallback) for x in raw]
             radio = radio_id if library.valid_playlist_id(radio_id) else ''
             if not radio:
                 try:
-                    for artist in api.get_library_upload_artists(limit=None) or []:
-                        if artist.get('browseId') == browse_id:
-                            candidate = artist.get('radioId') or ''
-                            radio = candidate if library.valid_playlist_id(candidate) else ''
-                            break
+                    with artist_diagnostics.stage('upload.radio', artist_id=browse_id):
+                        for artist in api.get_library_upload_artists(limit=None) or []:
+                            if artist.get('browseId') == browse_id:
+                                candidate = artist.get('radioId') or ''
+                                radio = candidate if library.valid_playlist_id(candidate) else ''
+                                break
                 except Exception:
                     pass  # Optional metadata must not prevent uploaded song playback.
+            check(cancelled)
+            with artist_diagnostics.stage('upload.sort', artist_id=browse_id):
+                orders = artist_sort_orders(items)
+            artist_diagnostics.record('upload.batch', artist_id=browse_id, count=len(items), more=False)
             yield dict(title=title, subtitle='', thumbnail='', items=items, more=False,
-                       audioPlaylistId=radio, sortOrders=artist_sort_orders(items))
+                       audioPlaylistId=radio, sortOrders=orders)
         return
     if kind == 'podcast':
         pid = searching.podcast_id({'browseId': browse_id})

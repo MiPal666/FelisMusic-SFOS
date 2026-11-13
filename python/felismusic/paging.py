@@ -157,8 +157,33 @@ class LibraryCollectionPages:
         self.order = order
         self.started, self.continuation, self.body = False, None, None
         self.seen = set()
+        self.page_number, self.total_count = 0, 0
 
     def next_page(self):
+        if self.category != 'upload_artists':
+            return self._next_page()
+        from . import artist_diagnostics
+        self.page_number += 1
+        with artist_diagnostics.stage('upload.artists.page', category=self.category,
+                                      page=self.page_number, total=self.total_count):
+            items, more = self._next_page()
+        self.total_count += len(items)
+        artist_diagnostics.record('upload.artists.batch', page=self.page_number,
+                                  count=len(items), total=self.total_count, more=more)
+        return items, more
+
+    def _trace_response(self, response):
+        if self.category != 'upload_artists':
+            return
+        from . import artist_diagnostics
+        continuation = response.get('continuationContents') or {}
+        artist_diagnostics.record('upload.artists.response', page=self.page_number,
+            has_error='error' in response, has_context='responseContext' in response,
+            has_continuation_contents='continuationContents' in response,
+            has_expected_shelf='musicShelfContinuation' in continuation,
+            has_actions=bool(response.get('onResponseReceivedActions')))
+
+    def _next_page(self):
         from ytmusicapi.parsers.library import get_library_contents, parse_albums, parse_artists
         from ytmusicapi.parsers.browsing import parse_content_list, parse_playlist, parse_podcast
         from ytmusicapi.continuations import get_continuation_params
@@ -168,6 +193,7 @@ class LibraryCollectionPages:
             requests = []
             def capture(endpoint, body, *args, **kwargs):
                 response = self.api._send_request(endpoint, body, *args, **kwargs)
+                self._trace_response(response)
                 requests.append((dict(body), response))
                 return response
             client._send_request = capture
@@ -181,8 +207,23 @@ class LibraryCollectionPages:
             if not self.continuation:
                 return [], False
             response = self.api._send_request('browse', dict(self.body), self.continuation)
+            self._trace_response(response)
             shelf = nav(response, ['continuationContents', 'gridContinuation' if grid else 'musicShelfContinuation'])
-            rows = shelf['items' if grid else 'contents']
+            if self.category == 'upload_artists' and not self.strict and 'error' in response:
+                raise ValueError('Upload artist continuation returned an error')
+            if (self.category == 'upload_artists' and not self.strict
+                    and isinstance(shelf, dict) and 'contents' not in shelf):
+                # Same contract as upstream parse_library_artists →
+                # get_continuation_contents: accept items, or an empty terminal
+                # shelf with neither field. Never infer completion from counts.
+                rows = shelf.get('items', [])
+                if not isinstance(rows, list):
+                    raise ValueError('Invalid uploaded artist continuation items')
+                if not rows:
+                    self.started, self.continuation = True, None
+                    return [], False
+            else:
+                rows = shelf['items' if grid else 'contents']
             items = (parse_albums(rows) if self.category in ('albums', 'upload_albums') else parse_artists(rows)
                      if self.category in ('artists', 'upload_artists') else parse_content_list(rows, parse_podcast if self.category == 'podcasts' else parse_playlist))
         if self.strict and (response.get("error") or not isinstance(shelf, dict)

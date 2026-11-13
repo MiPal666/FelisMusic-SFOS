@@ -84,11 +84,17 @@ Page {
                 onOpening: list.positionViewAtBeginning()
                 onChosen: page.changeSort(key)
             }
+            ListCount {
+                kind: "playlists"
+                count: backend.playlists.count
+                partial: backend.libraryBusy || !!backend.libraryError.length
+                visible: backend.libraryLoaded || backend.playlists.count > 0 || !!backend.libraryError.length
+            }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 visible: backend.libraryBusy && backend.playlists.count > 0
-                text: qsTr("%1 items loaded · Loading the rest…").arg(backend.playlists.count)
+                text: qsTr("Loading the rest…")
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor

@@ -15,7 +15,11 @@ Page {
         anchors.right: parent.right
         anchors.bottom: player.top
         model: page.artists
-        header: PageHeader { title: qsTr("Choose artist") }
+        header: Column {
+            width: list.width
+            PageHeader { title: qsTr("Choose artist") }
+            ListCount { kind: "artists"; count: page.artists.length }
+        }
         BrowseMenu {
             backend: page.backend
         }

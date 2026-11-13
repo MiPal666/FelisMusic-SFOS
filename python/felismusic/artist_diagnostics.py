@@ -7,7 +7,7 @@ import sys
 
 def record(phase, **fields):
     safe = {}
-    for key in ('artist_id', 'section', 'error_type', 'origin', 'caller', 'missing_key'):
+    for key in ('artist_id', 'kind', 'category', 'order', 'section', 'error_type', 'origin', 'caller', 'missing_key'):
         value = fields.get(key)
         if isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_.:-]{1,180}', value):
             safe[key] = value
@@ -16,12 +16,13 @@ def record(phase, **fields):
             (isinstance(item, str) and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,79}', item))
             or (type(item) is int and 0 <= item <= 10000) for item in path)):
         safe['lookup_path'] = path
-    for key in ('page', 'count'):
+    for key in ('page', 'count', 'total'):
         value = fields.get(key)
         if type(value) is int and value >= 0:
             safe[key] = value
-    if type(fields.get('more')) is bool:
-        safe['more'] = fields['more']
+    for key in ('more', 'has_error', 'has_context', 'has_continuation_contents', 'has_expected_shelf', 'has_actions'):
+        if type(fields.get(key)) is bool:
+            safe[key] = fields[key]
     print('FelisMusic Artist ' + phase + ' ' + json.dumps(safe, sort_keys=True),
           file=sys.stderr, flush=True)
 

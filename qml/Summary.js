@@ -21,13 +21,15 @@ function duration(value) {
     function pad(n) { return n < 10 ? "0" + n : String(n) }
     return (hours ? hours + ":" : "") + pad(hours ? minutes : Math.floor(value / 60)) + ":" + pad(rest)
 }
-function text(header, items, complete, songs, dynamic) {
+function text(header, items, complete, songs, dynamic, namedCount) {
     header = header || {}
     var parts = [header.creator || "", header.year || ""].filter(function(s) { return s.length > 0 })
     var total = songs && typeof header.total === "number" && header.total >= 0 ? header.total : null
     var available = items ? items.filter(function(row) { return row.playable !== false }) : []
     if (items) {
-        if (!complete || dynamic) {
+        if (namedCount && (!songs || !complete || dynamic)) {
+            parts.push(namedCount)
+        } else if (!complete || dynamic) {
             parts.push(total !== null && total >= items.length && !dynamic
                 ? tr("Loaded: %1 of %2").arg(items.length).arg(total) : tr("Loaded: %1").arg(items.length))
         } else if (songs && (available.length < items.length || (total !== null && total > items.length))) {

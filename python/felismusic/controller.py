@@ -613,14 +613,17 @@ class Controller:
     def load_catalog(self, category, request_id, order=None):
         options = {"order": order} if order is not None else {}
         self._start_browse("catalog", request_id,
-                           lambda api, cancelled: browsing.catalog_pages(api, category, cancelled, **options))
+                           lambda api, cancelled: browsing.catalog_pages(api, category, cancelled, **options),
+                           diagnostic={"category": category, "order": order}
+                           if category == "upload_artists" else None)
 
     def load_content(self, kind, browse_id, section, request_id, radio_id=None):
         self._start_browse("content", request_id,
                            lambda api, cancelled: browsing.content_pages(api, kind, browse_id, section, cancelled,
                                **({"radio_id": radio_id} if radio_id is not None and kind == "upload_artist" else {})),
                            personal=kind.startswith("upload_") or (kind == "podcast" and searching.podcast_id({"browseId": browse_id}) in ("SE", "RDPN")),
-                           diagnostic={"artist_id": browse_id, "section": section} if kind == "artist" else None)
+                           diagnostic={"artist_id": browse_id, "section": section, "kind": kind}
+                           if kind in ("artist", "upload_artist") else None)
 
     def load_mix(self, video_id, request_id):
         self._load_radio(video_id, request_id, "mix")

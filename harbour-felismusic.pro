@@ -129,3 +129,6 @@ DISTFILES += qml/AlbumCollectionMenu.qml
 
 qml_root.files += qml/ArtistCollectionMenu.qml
 DISTFILES += qml/ArtistCollectionMenu.qml
+
+qml_root.files += qml/ListCounts.js qml/ListCount.qml
+DISTFILES += qml/ListCounts.js qml/ListCount.qml

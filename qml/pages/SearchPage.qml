@@ -240,6 +240,12 @@ Page {
                 font.pixelSize: Theme.fontSizeSmall
                 wrapMode: Text.Wrap
             }
+            ListCount {
+                kind: backend.searchResultType
+                sourceModel: backend.searchResults
+                partial: backend.searchBusy || !!backend.errorMessage.length
+                visible: backend.hasSearched && (!backend.searchBusy || list.count > 0)
+            }
             SectionHeader {
                 text: SearchOptions.typeTitle(backend.searchResultType) + " · " + SearchOptions.scopeTitle(backend.searchResultScope)
             }

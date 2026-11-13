@@ -322,6 +322,8 @@ def catalog_pages(api, category, cancelled, order=None):
                 items = library.collections(raw, 'album' if category == 'albums' else 'artist')
             fresh = [item for item in items if (item.get('playlistId') or item['browseId']) not in seen]
             seen.update(item.get('playlistId') or item['browseId'] for item in fresh)
+            if category == 'upload_artists':
+                artist_diagnostics.record('upload.artists.items', count=len(fresh), total=len(seen), more=more)
             yield {'items': fresh, 'more': more}
 
 

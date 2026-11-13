@@ -60,6 +60,12 @@ Page {
                     }
                 }
             }
+            ListCount {
+                kind: "playlists"
+                count: list.count
+                partial: page.saveState.pending || page.saveState.outcome === "targets_error"
+                visible: list.count > 0 || page.saveState.outcome === "targets"
+            }
             Item { width: parent.width; height: Theme.paddingSmall }
         }
         delegate: BackgroundItem {
