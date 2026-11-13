@@ -1,5 +1,30 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-112 – přihlášení při startu a návrat do Knihovny
+
+Po dokončení úvodní kontroly uložené session se při nepřihlášeném stavu
+automaticky otevře Účet. Platná session ponechá Knihovnu bez návštěvy Účtu.
+Úspěch přihlášení plánuje návrat ke stávajícímu kořeni Knihovna; čeká na
+ready bridge, konec accountBusy a dokončení přechodů pageStack. LoginPage
+zastaví/vyprázdní WebView a označí dokončení, ale sama již neprovádí pop,
+aby nevznikl souběh dvou změn zásobníku ani mezikrok na Účtu.
+
+Startovní přesměrování je jednorázové, takže nepřihlášený uživatel může dál
+přejít do Hledání. Zrušení Google přihlášení vrací na Účet obvyklým krokem zpět.
+Průběžná chyba ověřování nemění stránku a zachovává stávající opakované pokusy
+a ovládání přihlášení; jen ověřený loginSucceeded spouští návrat do Knihovny.
+Desktop po úspěchu také zavírá login a volí hlavní knihovnu (Main.qml).
+Telefonní test startu/přihlášení/zrušení/restartu 112 čeká.
+
+## Sestavení 0.1.0-111 – horní okraj a menu Výstupů
+
+OutputsPage má nyní clip:true stejně jako stránky seznamů, se zachováním
+bezpečných okrajů výřezu ve všech orientacích. Pulldown se tak nemá vykreslovat
+do horního odsazení. BrowseMenu skrývá vlastní cíl Zvukový výstup na stránce
+outputs; zůstává Obnovit a Přejít na… s jednotnou mezerou, bez úvodní mezery.
+Jinde položka Zvukový výstup zůstává. Michal potvrdil vizuální kontrolu i pulldown na telefonu v 111.
+Všech 551 testů a kontrola QML prošly.
+
 ## Sestavení 0.1.0-110 – pojmenované počty načtených seznamů
 
 Společné ListCount/ListCounts přidává počty playlistů, skladeb, alb, interpretů,

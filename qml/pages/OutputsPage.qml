@@ -20,10 +20,12 @@ Page {
         anchors.leftMargin: page.orientation === Orientation.Landscape ? page.cutoutDepth : 0
         anchors.rightMargin: page.orientation === Orientation.LandscapeInverted ? page.cutoutDepth : 0
         anchors.bottomMargin: page.orientation === Orientation.PortraitInverted ? page.cutoutDepth : 0
+        clip: true
         contentHeight: content.height
         BrowseMenu {
             backend: page.backend
             currentDestination: "outputs"
+            uniformSpacing: true
             showRefresh: true
             refreshEnabled: !outputs.busy
             onRefreshRequested: outputs.refresh()

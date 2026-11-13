@@ -7,7 +7,22 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-110** adds named loaded-list counts throughout the native
+Current build **0.1.0-112** opens Account after the initial saved-session check
+when signed out. A verified saved account stays on Library. Successful Google
+sign-in returns directly to the existing Library root after the native page
+stack settles; Login clears/stops its WebView without a competing pop to Account.
+Cancel and verification failures do not trigger the success route; existing
+verification retry controls are retained. Search remains accessible without an
+account. Phone validation of fresh launch, cancel, sign-in and restart is pending.
+
+Build **0.1.0-111** clips the Outputs viewport to its safe cutout bounds,
+matching the list pages and preventing the pull-down background from filling
+the top inset. The Outputs pull-down contains Refresh and Go to…, with uniform
+spacing; its redundant Outputs action is hidden only on that destination.
+Michal confirmed the top edge and pull-down on the phone in build 111.
+All 551 tests and QML syntax checks passed.
+
+Build **0.1.0-110** adds named loaded-list counts throughout the native
 UI: playlists, all catalogue/upload sections, search, collection details, queue,
 save targets and audio outputs. Mixed search/queue totals distinguish songs,
 videos, albums, artists, profiles, playlists, podcasts and episodes. Incomplete

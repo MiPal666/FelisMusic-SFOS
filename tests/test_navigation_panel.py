@@ -111,6 +111,24 @@ assert not warnings,warnings
             result=subprocess.run([sys.executable,'-B','-c',script,str(root)]+translation_args,env=dict(os.environ,QT_QPA_PLATFORM='offscreen',QT_QUICK_BACKEND='software'),text=True,capture_output=True,timeout=15)
             self.assertEqual(result.returncode,0,result.stderr)
 
+    def test_outputs_page_hides_self_navigation_and_has_no_leading_gap(self):
+        self.run_qml('''
+ BrowseMenu {
+  id:menu; backend:bridge; currentDestination:"outputs"
+  showRefresh:true; uniformSpacing:true
+ }
+ Component.onCompleted: {
+  var visible=menuItems(menu).filter(function(item){return item.visible})
+  check(visible.length===2,"only refresh and navigation")
+  check(visible[0].text==="Refresh" && visible[1].text==="Go to…","output menu order")
+  check(menu.gapBefore(3)===0,"refresh has no leading gap")
+  check(menu.gapBefore(menu.actionLayout.length-1)===Theme.paddingLarge,"uniform navigation gap")
+  menu.currentDestination="songs"
+  check(menuItems(menu)[0].visible,"outputs action remains on other pages")
+  passed=true
+ }
+''')
+
     def test_spacing_reacts_to_visible_groups_without_empty_or_duplicate_gaps(self):
         self.run_qml('''
  BrowseMenu { id: menu; backend:bridge }

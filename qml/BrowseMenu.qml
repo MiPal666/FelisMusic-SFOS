@@ -62,7 +62,7 @@ PullDownMenu {
     // sibling MenuItem.visible here couples bindings to objects being deleted
     // by the native pulley. Effective visibility also changes when it closes.
     readonly property var actionLayout: [
-        {shown: true, group: "system"},
+        {shown: menu.currentDestination !== "outputs", group: "system"},
         {shown: menu.showClearQueue, group: "destructive"},
         {shown: !menu.selectionFirstLayout && !menu.refreshBeforeSort && menu.showSort, group: "browse"},
         {shown: menu.showRefresh, group: "browse"},

@@ -441,3 +441,14 @@ podcastu. Desktopové významy průběžného/dokončeného počtu zachovány; n
 SFOS stručné popisky se liší. Stávající dostupnost/délka se neztrácí.
 Michal ověřil počty v načítaných seznamech na telefonu a schválil 110.
 Všech 550 automatických testů, kontrola QML a překladů prošly.
+
+111: úprava SFOS Výstupů – ořez viewportu při zachování výřezu, skrytí
+vlastního cíle v pulldownu, jednotné mezery Obnovit/Přejít na. Michal potvrdil
+telefonní kontrolu 111; všech 551 testů a kontrola QML prošly. Řízení zvuku
+a Cast se nemění.
+
+112: start bez ověřeného účtu přejde na Účet až po kontrole uložené session;
+platná session ponechá Knihovnu. Ověřený login se vrací přímo do Knihovny
+(podle desktopového úspěšného přihlášení), bez mezikroku na Účtu a s čekáním
+na dokončení nativních přechodů. Ověřování/retry/volné Hledání zachováno.
+Telefonní test 112 čeká.
