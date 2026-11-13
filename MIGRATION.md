@@ -1,5 +1,59 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-103 – sjednocení pulldownu alb
+
+Michal potvrdil funkčnost 102 včetně nabídek v seznamu alb, commit zatím odložil.
+Nově upřesnil zásadu: shora vždy nejprve Zvukový výstup, potom Obnovit (pokud
+existuje) a až poté ostatní volby. V knihovních Albech je tedy Výstup/Obnovit/
+Řadit/Přejít. Dočasný refreshBeforeOutputs a horní duplicitní položka Obnovit
+z 102 jsou odstraněny; seznam Alb používá existující refreshBeforeSort.
+
+Otevřené album i nahrané album nyní nastavují uniformSpacing: všechny mezery
+mezi viditelnými položkami jsou Theme.paddingLarge, také Vybrat skladby/Vybrat
+vše a akce během výběru. Mezery dál počítají pouze prosté logické příznaky,
+skryté položky a první položka nemají prázdnou mezeru. Ostatní funkce alba se
+nemění. Pravidlo pro další designové revize je zapsáno v AGENTS.md.
+
+Aktualizovaný Qt test kontroluje pořadí Alb i stejné mezery v detailu s běžnými
+a výběrovými akcemi. Michal 103 na Jolle ověřil a schválil společný commit
+102–103. Prošlo 22 cílených Qt testů a QML syntaxe (102 měla celou sadu
+530 testů). Diagnostické logy zatím zůstávají pro provozní testy; před RC
+zkontrolovat omezení průběžných zpráv při zachování stručné diagnostiky chyb.
+
+## Sestavení 0.1.0-102 – nabídky přímo v seznamu Alb
+
+101 Michal ověřil a schválil. dist/verified-library-song-menus.patch obsahuje
+pouze tuto schválenou verzi pro oddělený commit, včetně nového CollectionLabels.js;
+nezahrnuje rozpracovanou 102. Git zůstává v prostředí asistenta jen pro čtení.
+
+Pulldown knihovních Alb: Obnovit, Zvukový výstup, Řadit podle…, Přejít na….
+Mezery mezi všemi viditelnými položkami jsou stejné. Společné BrowseMenu má
+volitelný refreshBeforeOutputs/uniformSpacing; jiné stránky si drží své pořadí.
+
+V řádcích alb (také nahraných alb v témže CatalogPage) jsou nyní ⋯ úplně vpravo.
+Klepnutí otevře AlbumCollectionMenu přímo nad seznamem, dlouhé podržení totéž.
+Běžné klepnutí na řádek dál otevře obsah alba. Tlačítko u názvu uvnitř detailu
+alba je odstraněno, stejně jako dříve u playlistů. Titulek využije uvolněné místo.
+
+Nabídka vytvoří prostou kopii vybraného řádku, načte existující obsah alba přes
+loadContent a drží samostatné prosté pole skladeb. Nepoužívá skrytou Page ani
+živé objekty ListModel.get. Načítání/failure jsou viditelné; akce vyžadující
+skladby jsou do úplného načtení vypnuté. Staré odpovědi jsou odmítnuty podle
+requestu i aktuálního backend requestu. Nové otevření uzavře předchozí čtečku.
+Při zavření stránky se panel zavře, při destrukci closeBrowseView uvolní zdroj.
+
+Mix, shuffle, přehrát jako další, přidat na konec, uložit do playlistu, informace,
+odkazy a knihovna používají stávající význam a backend jako ContentPage/desktopový
+collectionMenu. Návrat ke zdroji uchová konkrétní album a jeho typ. Odebrání z
+knihovny dál používá DelayedAction s vlastníkem stránky a stejným odpočtem;
+neověřená změna se zobrazí v panelu, neoznačí se falešně za úspěch. Nahraná
+alba nenabízejí katalogové přidání/odebrání knihovny.
+
+Qt testy produkční nabídky ověřují pořadí a mezery, kopii cíle a requesty,
+odmítnutí staré odpovědi, akční parametry/původ, ověřené změny knihovny, chyby,
+nahraná alba a zavření při odchodu. Všech 530 testů, QML syntaxe a
+git diff --check prošly. Nativní vzhled/gesta 102 čekají na Jollu.
+
 ## Sestavení 0.1.0-101 – menu knihovních Skladeb a konkrétní názvy akcí
 
 Telefonní potvrzení: Michal ověřil 101 a schválil ji.

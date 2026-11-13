@@ -9,6 +9,7 @@ PullDownMenu {
     property var collectionInformation: null
     property string currentDestination: ""
     property bool refreshBeforeSort: false
+    property bool uniformSpacing: songLibraryLayout
     property bool songLibraryLayout: false
     readonly property bool selectionFirstLayout: likedMusicLayout || songLibraryLayout
     property string collectionKind: "songs"
@@ -96,7 +97,7 @@ PullDownMenu {
         for (var i = index - 1; i >= 0; --i) {
             var previous = actionLayout[i]
             if (previous.shown)
-                return menu.songLibraryLayout ? Theme.paddingLarge
+                return menu.uniformSpacing ? Theme.paddingLarge
                     : previous.group === current.group ? Theme.paddingMedium : Theme.paddingLarge
         }
         return 0

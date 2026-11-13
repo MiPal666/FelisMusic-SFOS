@@ -385,3 +385,19 @@ Pulldown Skladeb má odsouhlasené pořadí Výstup/Obnovit/Vybrat vše/Vybrat s
 nyní jmenují playlist, album, mix či konkrétní obsah, včetně správně skloňovaných
 českých vět. Jde pouze o SFOS uspořádání/texty, ne změnu funkční parity.
 Qt testy ověřují pořadí, mezery a překlady; Michal 101 na Jolle ověřil a schválil.
+
+## Nabídka alba ze seznamu – 102
+
+Knihovní Alba: pulldown Obnovit/Výstup/Řadit/Přejít se stejnými mezerami.
+Pravé ⋯ na řádku alba otevírá úplnou nabídku bez vstupu do detailu; stejné
+pro nahraná alba, se zachováním jejich odlišných možností. Titulkové ⋯ detailu
+alba odstraněno podle vzoru playlistů. Backendové akce, návrat ke zdroji a
+odpočet odebrání zachované; cílené Qt testy pokrývají požadavky a signály.
+Telefonní potvrzení 102 zatím čeká.
+
+103: 102 na Jolle funkční, commit odložen do kontroly 103. Upřesněné pořadí
+Alb je Výstup/Obnovit/Řadit/Přejít. Detail alba/nahraného alba má stejné mezery
+i při výběrových akcích. Jde o vzhled a pořadí, funkce z 102 zachovány.
+
+103 Michal na Jolle ověřil a schválil společné uložení 102–103. Diagnostiku
+zachovat během provozních testů a zkontrolovat její rozsah při závěrečné RC revizi.

@@ -1960,4 +1960,19 @@
       <translation>Uložit skladby do playlistu…</translation>
     </message>
   </context>
+  <context>
+    <name>AlbumCollectionMenu</name>
+    <message>
+      <source>Could not verify the album in your library. Open its menu again to check its status.</source>
+      <translation>Stav alba v knihovně se nepodařilo ověřit. Pro kontrolu otevři nabídku alba znovu.</translation>
+    </message>
+    <message>
+      <source>Loading album actions…</source>
+      <translation>Načítají se akce alba…</translation>
+    </message>
+    <message>
+      <source>Could not load album actions. Try opening the album again.</source>
+      <translation>Akce alba se nepodařilo načíst. Zkus nabídku alba otevřít znovu.</translation>
+    </message>
+  </context>
 </TS>

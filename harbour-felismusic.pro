@@ -123,3 +123,6 @@ DISTFILES += qml/PlaylistCollectionMenu.qml
 
 qml_root.files += qml/CollectionLabels.js
 DISTFILES += qml/CollectionLabels.js
+
+qml_root.files += qml/AlbumCollectionMenu.qml
+DISTFILES += qml/AlbumCollectionMenu.qml

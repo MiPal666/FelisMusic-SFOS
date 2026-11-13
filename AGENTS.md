@@ -51,3 +51,8 @@ ListModel.get(). get() čte pouze imperativní refresh po změně modelu. Při n
 způsobu mutace playlistResults vždy obnov cache; při clear ji vyprázdni.
 Do zobrazení ani do funkcí volaných z QML bindingů nevracej živé get() objekty.
 Zachovej playlistVideoId/setVideoId, duplicity se rozlišují podle výskytu.
+
+Při kontrole designu 103 Michal upřesnil společné pravidlo pulldownu:
+shora nejprve Zvukový výstup, pak Obnovit (pokud existuje), pak ostatní akce.
+V seznamu Alb a detailu alba jsou mezery mezi viditelnými položkami stejné,
+také při výběru skladeb. Další stránky sjednocovat při jejich domluvené revizi.

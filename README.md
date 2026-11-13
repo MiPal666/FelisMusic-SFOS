@@ -7,7 +7,21 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-101** orders the library Songs pull-down as Outputs,
+Current build **0.1.0-103** puts Outputs first, Refresh second, then Sort
+and Go to in the Albums list. Open album pull-downs now use uniform gaps,
+including selection actions. Build 102's temporary refresh-before-output option
+is removed. Michal confirmed the album action menus work in 102; 103 visual
+validation was completed and approved by Michal for the combined 102–103 commit.
+
+Build **0.1.0-102** orders the library Albums pull-down as Refresh,
+Outputs, Sort and Go to, with equal spacing. Album rows now have right-aligned
+⋯ actions directly in the list, including uploaded albums. The detail header
+button is removed. A request-guarded reader loads existing album actions without
+opening a detail page, retains source navigation and library-removal countdowns,
+and reports loading/verification failures. Qt coverage checks stale responses,
+action payloads, permissions and menu order; phone validation is pending.
+
+Build **0.1.0-101** orders the library Songs pull-down as Outputs,
 Refresh, Select all, Select songs, Sort, Shuffle and Go to, with uniform gaps
 between visible entries. Collection action labels now name playlists, albums,
 mixes or the actual song/video/episode content. Complete translated phrases

@@ -232,6 +232,8 @@ Page {
         BrowseMenu {
             likedMusicLayout: page.category === "liked"
             songLibraryLayout: page.category === "songs"
+            refreshBeforeSort: page.category === "albums"
+            uniformSpacing: page.category === "songs" || page.category === "albums"
             backend: page.backend
             showSort: page.sortable && !page.isUploads && page.category !== "profiles" && page.category !== "podcasts" && !page.selectingSongs
             sortEnabled: backend.ready && backend.canRateSongs && !page.busy
@@ -384,12 +386,14 @@ Page {
                                      likeStatus: model.likeStatus, playable: model.playable})
             enabled: !page.songList || model.playable
             opacity: enabled ? 1 : Theme.opacityLow
+            readonly property bool albumRow: !page.songList && ["album", "upload_album"].indexOf(model.kind) >= 0
             readonly property bool selectedSong: page.selectingSongs && page.selectedSongIndices.indexOf(index) >= 0
             highlighted: sourceFocus.highlightedIndex === index || down || menuOpen || (page.selectingSongs ? selectedSong
                 : page.songList && !!model.videoId && backend.currentSong.videoId === model.videoId)
-            menu: page.selectingSongs ? null : page.songList ? songMenu : (page.isUploads || page.category === "profiles" || page.category === "podcasts") ? collectionMenu : null
+            menu: page.selectingSongs || row.albumRow ? null : page.songList ? songMenu : (page.isUploads || page.category === "profiles" || page.category === "podcasts") ? collectionMenu : null
             Component { id: songMenu; TrackActions { backend: page.backend; song: backend.sourceSong(row.songData, page.originContext(), index) } }
             Component { id: collectionMenu; CollectionActions { backend: page.backend; item: rows.get(index) } }
+            onPressAndHold: { if (row.albumRow && !page.selectingSongs) albumActions.show(model) }
             onClicked: {
                 if (page.selectingSongs) {
                     page.toggleSongSelection(index)
@@ -415,8 +419,11 @@ Page {
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.horizontalPageMargin
                 anchors.verticalCenter: parent.verticalCenter
-                visible: !page.selectingSongs && !!row.menu
-                onClicked: row.openMenu()
+                visible: !page.selectingSongs && (row.albumRow || !!row.menu)
+                onClicked: {
+                    if (row.albumRow) albumActions.show(model)
+                    else row.openMenu()
+                }
             }
             Label {
                 id: selectionMark
@@ -481,6 +488,7 @@ Page {
             onClicked: page.clearSongSelection()
         }
     }
+    AlbumCollectionMenu { id: albumActions; backend: page.backend; owner: page }
     PlaybackBar { id: player; width: parent.width; anchors.bottom: parent.bottom; backend: page.backend }
     Connections {
         target: backend
