@@ -1,5 +1,42 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-86 – samostatný přihlašovací tok
+
+Michal přijal odlišnosti shuffle/cache, nezávislé fronty po úpravě playlistu,
+živého návratu ke zdroji a ručního retry dynamického mixu jako přijatelné.
+Před designem výslovně požaduje upravit matoucí přihlašování s celým YTM webem.
+Přečten aktuální desktop LoginCandidate, backend open/start/finish/cancelLogin,
+_launch_command, YTM_LOGIN_URL a test_login.py. Desktop aktuálně otevírá /library
+v izolovaném browser profilu; netvrdíme, že sám používá Google-only stránku.
+Přebíráme staged verify/publish a izolaci, mobilní navigaci přizpůsobujeme.
+
+LoginPage začíná přímo na Google ServiceLogin pro službu YouTube s návratem
+na kořen music.youtube.com. Při návratu schová WebView a zavolá jeho stop(),
+aby uživatel nepřecházel do webové aplikace a nečekal na její úplné načtení.
+Google formuláře ani druhý faktor se nečtou a nevkládá se do nich JavaScript.
+Návratový URL je pouze podnět k ověření, nikdy důkaz přihlášení. HTTPS/host se
+kontroluje přesně; podvržené subdomény, userinfo, query URL ani HTTP nestačí.
+
+Nativní obrazovka ověřuje po dvou sekundách nejvýše 12 pokusů (busy nepočítá
+za nový pokus), umožňuje nové ověření a návrat na Google. Return to Google zruší
+původní backend request před novou navigací. Po login_ready dojde stejně jako
+dřív k vyčištění WebView a návratu do aplikace. SessionStore/backend nejsou
+měněné: pouze vlastní profil, ověřený účet a knihovna přes API, atomické uložení,
+zrušení a ignorování pozdního výsledku. Přihlášení se nepublikuje podle adresy.
+
+Ověření: 485 testů; šest nových testů spouští produkční QML funkce (první start,
+odklad do inicializace enginu, return/hide/stop, nepřátelské URL, busy/completed,
+retry bez načtení YTM a cancel před návratem na Google). QML syntaxe a 459
+hotových českých překladů prošly. Skutečné Google přesměrování, zapsání cookies
+Geckem po zastavení a přetrvání účtu vyžadují Michalův test 86 na Jolle;
+automatické testy je nepředstírají. Pro test odhlásit účet, znovu se přihlásit,
+pak restartovat a ověřit zachování účtu i přístup do knihovny.
+
+Michal 86 otestoval a přijal podobu nového přihlášení jako velmi pěknou.
+Podrobný rozsah testu restartu/perzistence samostatně neuvedl. Pořadí stránek
+před přihlášením a po něm chce doladit později; nyní výslovně žádá žádné další
+změny chování a uložení tohoto stavu do Gitu.
+
 ## Sestavení 0.1.0-85 – diagnostika neúspěšného Cast LOAD
 
 Michal hlásí, že v 84 nejde přejít z hrajícího telefonu na reproduktor ani skupinu:

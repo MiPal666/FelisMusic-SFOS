@@ -9,6 +9,9 @@ WebViewPage {
     property var backend
     property bool initialLoadStarted: false
     property bool completed: false
+    property bool handoff: false
+    readonly property string loginUrl: "https://accounts.google.com/ServiceLogin?service=youtube&continue="
+        + encodeURIComponent("https://music.youtube.com/")
     property int attempts: 0
     property real webScale: 1.5
     property string statusText: qsTr("Sign in with Google. FelisMusic will return when your account is verified.")
@@ -19,7 +22,7 @@ WebViewPage {
             return
         applyWebScale()
         initialLoadStarted = true
-        browser.url = "https://music.youtube.com/"
+        browser.url = loginUrl
     }
 
     function applyWebScale() {
@@ -41,15 +44,36 @@ WebViewPage {
         }
     }
 
-    // URL is a hint to check, never proof of a signed-in account.
+    function returnedFromGoogle(url) {
+        // The return URL only starts the existing cookie/API verification. Never
+        // read the Google form or treat the redirect as an authenticated account.
+        if (completed || handoff || !initialLoadStarted
+                || !/^https:\/\/music\.youtube\.com(?:\/|$)/.test(String(url))) return
+        handoff = true
+        attempts = 0
+        statusText = qsTr("Verifying account…")
+        browser.stop()
+    }
+
+    function retryVerification() {
+        attempts = 0
+        verify()
+    }
+
+    function returnToGoogle() {
+        if (completed) return
+        backend.cancelLogin()
+        handoff = false
+        attempts = 0
+        statusText = qsTr("Sign in with Google. FelisMusic will return when your account is verified.")
+        browser.url = loginUrl
+    }
+
     Timer {
-        interval: 5000
+        interval: 2000
         repeat: true
-        running: page.status === PageStatus.Active && !page.completed && page.attempts < 12
-        onTriggered: {
-            if (!browser.loading && /^https:\/\/music\.youtube\.com(?:\/|$)/.test(String(browser.url)))
-                page.verify()
-        }
+        running: page.status === PageStatus.Active && page.handoff && !page.completed && page.attempts < 12
+        onTriggered: page.verify()
     }
     SilicaFlickable {
         id: loginControls
@@ -71,6 +95,7 @@ WebViewPage {
                 color: Theme.secondaryColor
             }
             ComboBox {
+                visible: !page.handoff
                 width: parent.width
                 label: qsTr("Web size")
                 currentIndex: 2
@@ -87,8 +112,9 @@ WebViewPage {
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: backend.loginBusy ? qsTr("Verifying account…") : qsTr("Check sign-in")
+                visible: page.handoff
                 enabled: !backend.loginBusy
-                onClicked: page.verify()
+                onClicked: page.retryVerification()
             }
         }
     }
@@ -99,10 +125,37 @@ WebViewPage {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
+        visible: !page.handoff && !page.completed
+        onUrlChanged: page.returnedFromGoogle(url)
         privateMode: false
         desktopMode: false
         downloadsEnabled: false
         Component.onCompleted: page.startInitialLoad()
+    }
+    Column {
+        anchors.top: loginControls.bottom
+        anchors.topMargin: Theme.paddingLarge
+        width: parent.width
+        visible: page.handoff && !page.completed
+        spacing: Theme.paddingLarge
+        BusyIndicator {
+            anchors.horizontalCenter: parent.horizontalCenter
+            size: BusyIndicatorSize.Large
+            running: backend.loginBusy || page.attempts < 12
+        }
+        Label {
+            x: Theme.horizontalPageMargin
+            width: parent.width - 2 * x
+            text: qsTr("Finishing sign-in. Your Google account is checked before it is saved.")
+            wrapMode: Text.Wrap
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.secondaryColor
+        }
+        Button {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: qsTr("Return to Google sign-in")
+            onClicked: page.returnToGoogle()
+        }
     }
     Connections {
         target: WebEngine
@@ -111,12 +164,15 @@ WebViewPage {
     Connections {
         target: backend
         onLoginSucceeded: {
+            if (page.completed) return
             page.completed = true
             browser.url = "about:blank"
             pageStack.pop()
         }
         onLoginFailed: {
-            page.statusText = qsTr("Account not verified yet. Finish sign-in or tap Check sign-in to retry.")
+            page.statusText = page.handoff && page.attempts < 12
+                ? qsTr("Finishing sign-in…")
+                : qsTr("Account not verified yet. Try checking again or return to Google sign-in.")
         }
     }
     onStatusChanged: {

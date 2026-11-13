@@ -7,7 +7,20 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-85** completes Cast outputs, application/receiver volume
+Current build **0.1.0-86** opens Google sign-in directly instead of first
+loading the full YouTube Music application. On returning to the exact YTM origin,
+the web view is hidden/stopped and native account verification takes over.
+Google forms and second-factor steps remain in the web view. The redirect alone
+never counts as success: the existing own-profile import, live account/library
+verification and atomic session save remain unchanged. Native retry and return
+to Google are available if verification does not finish.
+
+Automated checks: 485 tests, QML syntax and 459 finished translations. Michal
+tested and accepted the new sign-in presentation on the Jolla. He deferred the
+page order before/after sign-in for later UI changes. Detailed restart/session
+persistence validation remains part of the final RC checks.
+
+Build **0.1.0-85** completes Cast outputs, application/receiver volume
 and mute, quick sound controls, and filtered Cast diagnostics (builds 82–85).
 Michal confirmed all attempted output switches in 85 on the Jolla with no displayed
 error. The earlier timeout could not be reproduced; its cause remains unconfirmed.

@@ -4,7 +4,7 @@ Stav 2026-11-13: **85 na Jolle: všechna Michalem vyzkoušená přepnutí mezi r
 výstupy prošla bez zobrazené chyby**. Rychlé ovládání zvuku, český název a lišta
 na Výstupech přijaty v 83. Fyzická tlačítka Jolly Cast neovládají.
 Dřívější timeout 84 se v 85 nereprodukoval; příčina nepotvrzená, diagnostika
-zůstává připravená. 479 automatických testů. Další krok: Michalův průchod
+zůstává připravená. **86 samostatné přihlášení Google a nativní dokončení Michal otestoval a přijal**. 485 automatických testů. Další krok: Michalův průchod
 ovládáním/designem, následné UI úpravy a závěrečná kontrola RC.
 Desktopový checkout **1.0.1**; [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
 
@@ -49,7 +49,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Obnovování oblíbených při každém vstupu | Implementováno v 76, ověřeno na Jolle | Nová navigační návštěva obnoví i stránku v zásobníku, potvrzený zápis ji označí k obnově. Běžný návrat z Info/ukládání zachová výběr; čtení hodnocení refresh nespouští. |
 | Knihovní alba a detail alba | Hotovo | Skladby, obaly, návazná navigace a přehrání. |
 | Knihovní interpreti, skladby/alba/singly | Hotovo | Rozlišení přesného knihovního MPLAUC zdroje a veřejného katalogu. |
-| Řazení knihovny / oblíbených / interpreta | Částečně | Knihovní Skladby/Alba/Interpreti ověřeny v 59, seznam playlistů v 60, Oblíbená hudba v 61. Řazení sekcí detailu interpreta ověřeno v 63. |
+| Řazení knihovny / oblíbených / interpreta | Hotovo pro podporované sekce | Knihovní Skladby/Alba/Interpreti ověřeny v 59, seznam playlistů v 60, Oblíbená hudba v 61. Řazení sekcí detailu interpreta ověřeno v 63. |
 | Historie poslechu | Implementováno v 25 | Osobní seznam, přehrání, TrackActions, Obnovit; Michal potvrdil ve 25. |
 | Mixy pro vás | Implementováno v 25 | Domovská stránka a ID filtr jako Desktop loadMixes; obaly, obsah a přehrání, Michal potvrdil ve 25. |
 | Profily uživatelů a jejich obsah | Implementováno v 72 | Vlastní knihovní filtr, řazení a postupné načítání, Videa/Playlisty s cache a ručním pokračováním, výběr a podporované akce. Michal ověřil v 72 na Jolle. |
@@ -104,7 +104,7 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Přímé stažení audia + autentizovaný yt-dlp fallback | Hotovo | SFOS přehrává připravený lokální soubor, nejde o postupný streaming audia. |
 | Přednačtení bezprostředně další skladby | Hotovo s omezeným poslechovým ověřením | Implementace a regrese existují; Michal neuměl přínos spolehlivě rozpoznat při poslechu, bude jej sledovat v provozu. Gapless není garantované. |
 | Dlouhodobější desktopová audio cache | Částečně / jinak | SFOS vlastní aktuální a jednu přednačítanou přípravu, nepotřebné soubory uklízí; neprohlašovat stejný cache kontrakt jako desktop. |
-| Přihlášení, ověření účtu, zachování přihlášení a odhlášení | Hotovo jinou platformní cestou | SFOS má vlastní WebView a SessionStore. Způsob zobrazení přihlašovací stránky zůstává odložený. |
+| Přihlášení, ověření účtu, zachování přihlášení a odhlášení | Hotovo jinou platformní cestou | SFOS má vlastní WebView a SessionStore. V 86 přímé Google přihlášení a nativní dokončení; ověření tohoto nového toku na Jolle čeká. |
 | Nativní mobilní navigace a kompaktní přehrávač | Hotovo | Přejít na…, Účet, verze včetně RPM release, page stack, spodní přehrávač. |
 | Ovládání z minimalizované aplikace | Hotovo, obal v 80 ověřen na Jolle | Play/Pause a Stop; obal zachovaný při pauze/Stop. Při spuštění bez skladby, chybějícím/načítaném/chybném obalu lokální logo. 435 testů. MPRIS je samostatná integrace. |
 | Systémové MPRIS / ovládání z Bluetooth | Ověřeno v 63 | Amber.Mpris předává metadata a ovládání přehrávání, další/předchozí a seek. Michal potvrdil funkčnost bloku 62 na Jolle. |
@@ -238,3 +238,15 @@ Podcasty používají vlastní seznam a endpointy SE/RDPN/běžného podcastu.
 Michal potvrdil 72 jako funkční na Jolle. Celý hlavní rozcestník má nyní funkční destinace.
 
 Sestavení 73 mění pořadí Nahraných na Alba/Interpreti/Skladby a výchozí otevření na Alba. Michal opravu ověřil na Jolle; prošlo 14 navigačních testů.
+
+## Přijaté rozdíly a přihlášení po srovnání 85
+
+Michal přijal nezávislou rozehranou frontu po změně playlistu, případně nově
+načtený zdroj mixu bez změny původní fronty, ruční opakování pokračování
+neúspěšného dynamického mixu, odlišný shuffle i menší cache. Nejde proto o další
+povinné velké bloky před designem. Nevyřešený timeout Castu tím přijat jako
+normální rozdíl není a dál zůstává sledovaný. Přihlašování požaduje upravit nyní;
+86 mění jeho UI/navigaci, zachovává backendové ověření a čeká na telefonní test.
+
+Michal přijal podobu přihlášení 86 na Jolle. Pořadí stránek před přihlášením
+a po něm odkládá k pozdějším úpravám; nyní je neměnit.

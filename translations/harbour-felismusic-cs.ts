@@ -202,6 +202,22 @@
       <source>Account not verified yet. Finish sign-in or tap Check sign-in to retry.</source>
       <translation>Účet zatím nebyl ověřen. Dokonči přihlášení nebo klepni na Ověřit přihlášení.</translation>
     </message>
+    <message>
+      <source>Finishing sign-in. Your Google account is checked before it is saved.</source>
+      <translation>Dokončuji přihlášení. Účet Google se před uložením ověří.</translation>
+    </message>
+    <message>
+      <source>Return to Google sign-in</source>
+      <translation>Zpět k přihlášení Google</translation>
+    </message>
+    <message>
+      <source>Finishing sign-in…</source>
+      <translation>Dokončuji přihlášení…</translation>
+    </message>
+    <message>
+      <source>Account not verified yet. Try checking again or return to Google sign-in.</source>
+      <translation>Účet se zatím nepodařilo ověřit. Zkus ověření znovu nebo se vrať k přihlášení Google.</translation>
+    </message>
   </context>
   <context>
     <name>MainPage</name>
