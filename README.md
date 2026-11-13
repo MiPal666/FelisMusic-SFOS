@@ -7,7 +7,11 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-105** moves public artist actions to right-aligned ⋯
+Current build **0.1.0-106** gives Mixes for you and open dynamic mixes uniform
+pull-down spacing, including song-selection actions. Ordering, mix playback and
+refilling are unchanged. Michal verified and approved build 106 on the phone.
+
+Build **0.1.0-105** moves public artist actions to right-aligned ⋯
 buttons in the Artists list; long press opens the same overlay. Row taps still
 open artist content and the detail header action button is removed. Mix,
 shuffle, subscription countdowns, information and sharing retain their existing

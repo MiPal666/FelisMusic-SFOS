@@ -414,3 +414,7 @@ interpreta odstraněno. Nahrané interprety tento krok nepřesouvá. 104 schvál
 
 Telefonní potvrzení 105: Michal funkčnost ověřil a schválil společný commit
 104–105. Automatická sada: 536 testů, QML syntaxe a git diff --check prošly.
+
+106: sjednoceny pouze mezery pulldownu seznamu Mixy pro vás a otevřených
+dynamických mixů (včetně výběru skladeb). Žádná změna přehrávání/doplňování.
+Michal 106 na telefonu ověřil a schválil.

@@ -1,5 +1,15 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-106 – mezery v pulldownu mixů
+
+Michal schválil stránky Mixy pro vás a mixů, požádal pouze sjednocení mezer.
+CatalogPage category=mixes nyní používá uniformSpacing. PlaylistPage ho zapíná
+pro dynamické mixy (!finitePlaylist), včetně vlastního mixu. Mezi každými dvěma
+viditelnými akcemi je Theme.paddingLarge; neaktivní/skryté skupiny neponechávají
+prázdné mezery. Platí i pro výběr skladeb a jeho akce nad načtenou částí mixu.
+Pořadí, přehrávání, doplňování mixu a funkce se nemění. Michal 106 na Jolle
+ověřil a schválil. Prošlo 17 testů společného menu, QML syntaxe a git diff --check.
+
 ## Sestavení 0.1.0-105 – nabídka interpreta ze seznamu
 
 104 Michal ověřil a schválil; git až po tomto navazujícím kroku.

@@ -233,7 +233,7 @@ Page {
             likedMusicLayout: page.category === "liked"
             songLibraryLayout: page.category === "songs"
             refreshBeforeSort: ["albums", "artists"].indexOf(page.category) >= 0
-            uniformSpacing: ["songs", "albums", "artists"].indexOf(page.category) >= 0
+            uniformSpacing: ["songs", "albums", "artists", "mixes"].indexOf(page.category) >= 0
             backend: page.backend
             showSort: page.sortable && !page.isUploads && page.category !== "profiles" && page.category !== "podcasts" && !page.selectingSongs
             sortEnabled: backend.ready && backend.canRateSongs && !page.busy

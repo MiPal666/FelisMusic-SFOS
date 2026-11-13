@@ -174,6 +174,7 @@ Page {
         clip: true
         model: backend.playlistSongs
         BrowseMenu {
+            uniformSpacing: !page.finitePlaylist
             backend: page.backend
             showSelectSongs: backend.canRateSongs && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
