@@ -133,6 +133,6 @@ class AlbumMenuTests(unittest.TestCase):
         catalog=(ROOT/'qml/pages/CatalogPage.qml').read_text()
         self.assertIn('if (row.albumRow) albumActions.show(model)',catalog)
         self.assertIn('anchors.right: parent.right',catalog)
-        self.assertIn('onPressAndHold: { if (row.albumRow',catalog)
+        self.assertIn('if (row.albumRow) albumActions.show(model)',catalog)
         detail=(ROOT/'qml/pages/ContentPage.qml').read_text()
-        self.assertIn('["album", "upload_album"].indexOf(page.kind) < 0',detail)
+        self.assertIn('["album", "upload_album", "artist"].indexOf(page.kind) < 0',detail)

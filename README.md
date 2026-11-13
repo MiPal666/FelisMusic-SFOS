@@ -7,7 +7,22 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-103** puts Outputs first, Refresh second, then Sort
+Current build **0.1.0-105** moves public artist actions to right-aligned ⋯
+buttons in the Artists list; long press opens the same overlay. Row taps still
+open artist content and the detail header action button is removed. Mix,
+shuffle, subscription countdowns, information and sharing retain their existing
+behavior. Request guards preserve library artist identity and reject stale
+loads/playback notifications. Uploaded artist menus remain separate. Build 104
+was accepted on the phone; Michal also verified 105 and approved the combined
+104–105 commit.
+
+Build **0.1.0-104** aligns Artists list/detail pull-downs with the
+approved menu rule: Outputs, Refresh, then remaining actions. Visible entries
+have uniform spacing, including selection mode and uploaded artist details.
+Data sorting, artist sections and playback behavior are unchanged. Phone
+validation is pending.
+
+Build **0.1.0-103** puts Outputs first, Refresh second, then Sort
 and Go to in the Albums list. Open album pull-downs now use uniform gaps,
 including selection actions. Build 102's temporary refresh-before-output option
 is removed. Michal confirmed the album action menus work in 102; 103 visual

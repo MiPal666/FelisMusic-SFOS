@@ -322,7 +322,8 @@ Page {
         model: rows
         clip: true
         BrowseMenu {
-            uniformSpacing: ["album", "upload_album"].indexOf(page.kind) >= 0
+            refreshBeforeSort: ["artist", "upload_artist"].indexOf(page.kind) >= 0
+            uniformSpacing: ["album", "upload_album", "artist", "upload_artist"].indexOf(page.kind) >= 0
             backend: page.backend
             showSort: (page.kind === "artist" || page.kind === "upload_artist") && !page.selectingSongs
             sortEnabled: page.sortReady
@@ -374,7 +375,7 @@ Page {
                     anchors.right: parent.right
                     anchors.rightMargin: Theme.horizontalPageMargin
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: !page.selectingSongs && ["album", "upload_album"].indexOf(page.kind) < 0
+                    visible: !page.selectingSongs && ["album", "upload_album", "artist"].indexOf(page.kind) < 0
                     onClicked: collectionPanel.show()
                 }
             }

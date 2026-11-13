@@ -1,5 +1,49 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-105 – nabídka interpreta ze seznamu
+
+104 Michal ověřil a schválil; git až po tomto navazujícím kroku.
+Knihovní interpreti mají pravé ⋯ a dlouhé podržení pro ArtistCollectionMenu,
+bez vstupu do detailu. Klepnutí na řádek dál otevře detail; tlačítko nabídky
+z titulku veřejného interpreta je odstraněno. Sjednocení nahraných interpretů
+se v tomto kroku neprovádí: jejich samostatná nabídka a upload mix zůstávají.
+
+Nabídka vytvoří prostou kopii cíle a načte obsah existujícím loadContent;
+MPLAUC drží sekci library, ostatní songs. Postupné odpovědi se akumulují jako
+prosté objekty, mix/shuffle se povolí až po úplném čtení stejně jako původní
+ContentPage. Staré requesty/odpovědi jsou odmítnuty. Veřejný shuffle používá
+načtené skladby; MPLA shuffle dál startArtistShuffle s původním ID. Mix používá
+radioId a původ interpreta. Asynchronní start otevře frontu jen pro odpovídající
+požadavek a aktivní stránku, nikoli po přechodu jinam či opakovaném signálu.
+
+Zachovány informace, veřejné odkazy, přihlášení/odhlášení odběru a DelayedAction
+pro odhlášení. Ověřené změny odběru nepřepíše opožděné počáteční čtení; odpovědi
+se párují podle browseId nebo subscription channelId stejně jako v ContentPage.
+Neověřený stav odběru panel ukáže, čtení chyby nabídne nové otevření.
+Interpret bez skladeb není sám o sobě chyba: shuffle není dostupný, mix může být
+s platným radioId dostupný. Kategoriový parser a oprava karuselů ze 100 neměněny.
+
+Desktop Main.qml collectionMenu používá odpovídající artist shuffle/radio a
+subscription akce; SFOS se drží jejich významu a vlastního rozložení. Šest
+cílených testů produkčního QML pokrývá metadata/requesty, mix/shuffle, přechod
+na frontu, sekci knihovny, odběry, chyby a prázdné skladby. Nativní zobrazení a
+gesta 105 Michal na Jolle ověřil a schválil společný commit 104–105.
+Všech 536 testů, QML syntaxe a git diff --check prošly.
+
+## Sestavení 0.1.0-104 – pulldown seznamu a detailu interpretů
+
+Po Michalově revizi seznam Interpretů používá stejné mezery a pořadí jako Alba:
+Zvukový výstup, Obnovit, Řadit podle…, Přejít na…. Detail interpreta má také
+nejprve Výstup a Obnovit, ostatní akce včetně řazení následují. Stejné mezery
+platí pro všechny viditelné položky i při výběru skladeb, rovněž v detailu
+nahraného interpreta sdílejícím ContentPage. Skryté akce nevytvářejí mezery.
+
+Změna používá pouze existující refreshBeforeSort a uniformSpacing; nemění
+řazení dat, sekce interpreta, přehrávání ani lokální nabídky. Qt testy společné
+nabídky a alb ověřují příslušné pořadí/mezery a dosavadní chování. Telefonní
+kontrola 104 dokončena: Michal funkčnost potvrdil, commit odložen do kontroly
+následujícího přesunu nabídek interpretů.
+
 ## Sestavení 0.1.0-103 – sjednocení pulldownu alb
 
 Michal potvrdil funkčnost 102 včetně nabídek v seznamu alb, commit zatím odložil.

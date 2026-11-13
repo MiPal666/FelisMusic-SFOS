@@ -126,3 +126,6 @@ DISTFILES += qml/CollectionLabels.js
 
 qml_root.files += qml/AlbumCollectionMenu.qml
 DISTFILES += qml/AlbumCollectionMenu.qml
+
+qml_root.files += qml/ArtistCollectionMenu.qml
+DISTFILES += qml/ArtistCollectionMenu.qml

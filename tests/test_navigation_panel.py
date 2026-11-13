@@ -51,7 +51,7 @@ property color highlightDimmerColor:"#123456" }''',
                 qmldir+=('singleton ' if singleton else '')+name+' 1.0 '+name+'.qml\n'
                 (module/(name+'.qml')).write_text(('pragma Singleton\n' if singleton else '')+'import QtQuick 2.6\n'+source+'\n')
             (module/'qmldir').write_text(qmldir)
-            for name in ('BrowseMenu.qml','NavigationPanel.qml','Navigation.js','StableListHeader.qml','CollectionActionPanel.qml','MoreButton.qml','InlineChoice.qml','PlaylistCollectionMenu.qml','Summary.js','TrackActions.qml','CollectionLabels.js','AlbumCollectionMenu.qml'):
+            for name in ('BrowseMenu.qml','NavigationPanel.qml','Navigation.js','StableListHeader.qml','CollectionActionPanel.qml','MoreButton.qml','InlineChoice.qml','PlaylistCollectionMenu.qml','Summary.js','TrackActions.qml','CollectionLabels.js','AlbumCollectionMenu.qml','ArtistCollectionMenu.qml'):
                 shutil.copy(ROOT/'qml'/name,root/name)
             shutil.copytree(ROOT/'qml/images',root/'images')
             translation_args=[]

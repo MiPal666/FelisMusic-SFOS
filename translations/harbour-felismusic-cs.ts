@@ -1975,4 +1975,19 @@
       <translation>Akce alba se nepodařilo načíst. Zkus nabídku alba otevřít znovu.</translation>
     </message>
   </context>
+  <context>
+    <name>ArtistCollectionMenu</name>
+    <message>
+      <source>Loading artist actions…</source>
+      <translation>Načítají se akce interpreta…</translation>
+    </message>
+    <message>
+      <source>Could not load artist actions. Try opening the artist menu again.</source>
+      <translation>Akce interpreta se nepodařilo načíst. Zkus jeho nabídku otevřít znovu.</translation>
+    </message>
+    <message>
+      <source>Could not verify the subscription. Open the artist menu again to check its status.</source>
+      <translation>Odběr se nepodařilo ověřit. Pro kontrolu otevři nabídku interpreta znovu.</translation>
+    </message>
+  </context>
 </TS>

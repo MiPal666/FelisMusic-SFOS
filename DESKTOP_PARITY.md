@@ -401,3 +401,16 @@ i při výběrových akcích. Jde o vzhled a pořadí, funkce z 102 zachovány.
 
 103 Michal na Jolle ověřil a schválil společné uložení 102–103. Diagnostiku
 zachovat během provozních testů a zkontrolovat její rozsah při závěrečné RC revizi.
+
+104: sjednocen pulldown seznamu Interpretů a detailu interpreta (také nahraného):
+Výstup/Obnovit/ostatní akce, stejné mezery v běžném i výběrovém režimu.
+Funkčnost a sekce beze změny; telefonní ověření čeká.
+
+105: nabídka veřejného interpreta přesunuta pod pravé ⋯ v seznamu Interpretů,
+také na dlouhé podržení. Mix/shuffle/odběry/info/odkazy zachovány; původní
+MPLA identita a odpočet odhlášení také. Titulkové tlačítko v detailu veřejného
+interpreta odstraněno. Nahrané interprety tento krok nepřesouvá. 104 schválena,
+105 čeká na Jollu a následný společný commit.
+
+Telefonní potvrzení 105: Michal funkčnost ověřil a schválil společný commit
+104–105. Automatická sada: 536 testů, QML syntaxe a git diff --check prošly.
