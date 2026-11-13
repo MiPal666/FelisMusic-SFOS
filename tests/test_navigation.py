@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import unittest
+from test_replay import qml_function
 
 ROOT=Path(__file__).resolve().parents[1]
 NODE=shutil.which('node')
@@ -37,13 +38,65 @@ const pageStack={
 };
 const navigationPanel={opened:false,currentDestination:'',show(current){this.opened=true;this.currentDestination=current},close(){this.opened=false}};
 const quickSound={close(){}};
-const state={bridge,pageStack,navigationPanel,quickSound,qsTranslate:(context,text)=>text,Qt:{resolvedUrl:url=>url,inputMethod:{hide(){}}}};
-vm.createContext(state);
+const state={startupAccountRoutePending:true,loginHomeRoutePending:false,bridge,pageStack,navigationPanel,quickSound,qsTranslate:(context,text)=>text,Qt:{resolvedUrl:url=>url,inputMethod:{hide(){}}}};
+state.app=state;vm.createContext(state);
 '''
+        setup += '\nvm.runInContext(' + json.dumps(qml_function('applyAccountRoute','qml/harbour-felismusic.qml')) + ',state);\n'
         navigation=(ROOT/'qml/Navigation.js').read_text().replace('.pragma library', '')
         setup += '\nvm.runInContext(' + json.dumps(navigation) + ',state); state.Navigation={available:state.available};\n'
         result=subprocess.run([NODE,'-e',setup+'\nvm.runInContext('+json.dumps(source[start:end])+',state);\n'+assertions],capture_output=True,text=True,timeout=10)
         self.assertEqual(result.returncode,0,result.stderr)
+
+    def test_signed_out_start_waits_for_account_check_then_opens_account_once(self):
+        self.check_js('''
+bridge.accountName='';bridge.accountBusy=true;
+state.applyAccountRoute();assert.equal(calls.length,0);
+bridge.accountBusy=false;pageStack.busy=true;
+state.applyAccountRoute();assert.equal(calls.length,0);
+pageStack.busy=false;state.applyAccountRoute();
+assert.equal(pageStack.currentPage.objectName,'felismusic-account');
+assert.equal(state.startupAccountRoutePending,false);
+state.applyAccountRoute();assert.equal(calls.length,1);
+state.navigate('search');assert.equal(pageStack.currentPage.objectName,'felismusic-search');
+state.applyAccountRoute();assert.equal(pageStack.currentPage.objectName,'felismusic-search');
+''')
+
+    def test_saved_account_stays_on_library_without_account_flash(self):
+        self.check_js('''
+bridge.accountBusy=true;state.applyAccountRoute();assert.equal(calls.length,0);
+bridge.accountBusy=false;state.applyAccountRoute();
+assert.equal(pageStack.currentPage,library);assert.equal(calls.length,0);
+assert.equal(state.startupAccountRoutePending,false);
+''')
+
+    def test_login_success_returns_to_existing_library_only_after_stack_settles(self):
+        self.check_js('''
+state.startupAccountRoutePending=false;
+pages.push({objectName:'felismusic-account'},{objectName:'login'});
+state.loginHomeRoutePending=true;pageStack.busy=true;
+state.applyAccountRoute();assert.equal(pages.length,3);
+pageStack.busy=false;state.applyAccountRoute();
+assert.equal(pageStack.currentPage,library);assert.equal(pages.length,1);
+assert.equal(state.loginHomeRoutePending,false);
+state.applyAccountRoute();assert.equal(calls.length,1);
+''')
+
+    def test_cancel_or_failed_verification_does_not_open_library(self):
+        self.check_js('''
+bridge.accountName='';state.applyAccountRoute();
+const account=pageStack.currentPage;state.applyAccountRoute();
+assert.equal(pageStack.currentPage,account);
+bridge.accountBusy=true;state.applyAccountRoute();
+bridge.accountBusy=false;state.applyAccountRoute();
+assert.equal(pageStack.currentPage,account);assert.equal(calls.length,1);
+''')
+
+    def test_failed_bridge_initialization_does_not_start_account_navigation(self):
+        self.check_js('''
+bridge.ready=false;bridge.accountBusy=false;bridge.accountName='';
+state.applyAccountRoute();assert.equal(calls.length,0);
+assert.equal(state.startupAccountRoutePending,true);
+''')
 
     def test_library_route_restores_existing_root_without_duplicate_or_scroll_reset(self):
         self.check_js('''

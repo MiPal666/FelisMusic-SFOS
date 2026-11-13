@@ -451,4 +451,4 @@ a Cast se nemění.
 platná session ponechá Knihovnu. Ověřený login se vrací přímo do Knihovny
 (podle desktopového úspěšného přihlášení), bez mezikroku na Účtu a s čekáním
 na dokončení nativních přechodů. Ověřování/retry/volné Hledání zachováno.
-Telefonní test 112 čeká.
+Michal potvrdil funkčnost 112 na telefonu; 557 testů a kontrola QML prošly.

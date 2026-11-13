@@ -8,6 +8,34 @@ import "Origin.js" as Origin
 ApplicationWindow {
     id: app
     allowedOrientations: defaultAllowedOrientations
+    property bool startupAccountRoutePending: true
+    property bool loginHomeRoutePending: false
+
+    // Wait for both account verification and native page-stack transitions.
+    // A saved valid account never visits Account during an ordinary launch.
+    function applyAccountRoute() {
+        if (!bridge.ready || bridge.accountBusy || pageStack.busy || !pageStack.currentPage)
+            return
+        if (loginHomeRoutePending) {
+            loginHomeRoutePending = false
+            startupAccountRoutePending = false
+            if (bridge.accountName.length > 0) app.navigate("library")
+        } else if (startupAccountRoutePending) {
+            startupAccountRoutePending = false
+            if (!bridge.accountName.length) app.navigate("account")
+        }
+    }
+    Timer {
+        id: accountRoute
+        interval: 0
+        onTriggered: app.applyAccountRoute()
+    }
+    Component.onCompleted: accountRoute.restart()
+    Connections {
+        target: pageStack
+        onBusyChanged: accountRoute.restart()
+        onCurrentPageChanged: accountRoute.restart()
+    }
     Backend { id: bridge }
     SystemPlayer { backend: bridge }
     QuickSoundPanel {
@@ -152,6 +180,12 @@ ApplicationWindow {
 
     Connections {
         target: bridge
+        onReadyChanged: accountRoute.restart()
+        onAccountBusyChanged: accountRoute.restart()
+        onLoginSucceeded: {
+            app.loginHomeRoutePending = true
+            accountRoute.restart()
+        }
         onSoundControlsRequested: {
             navigationPanel.close()
             quickSound.opened = !quickSound.opened

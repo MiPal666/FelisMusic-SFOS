@@ -14,7 +14,8 @@ přejít do Hledání. Zrušení Google přihlášení vrací na Účet obvyklý
 Průběžná chyba ověřování nemění stránku a zachovává stávající opakované pokusy
 a ovládání přihlášení; jen ověřený loginSucceeded spouští návrat do Knihovny.
 Desktop po úspěchu také zavírá login a volí hlavní knihovnu (Main.qml).
-Telefonní test startu/přihlášení/zrušení/restartu 112 čeká.
+Michal potvrdil funkčnost 112 na telefonu. Všech 557 automatických testů
+a kontrola QML prošly.
 
 ## Sestavení 0.1.0-111 – horní okraj a menu Výstupů
 

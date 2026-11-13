@@ -18,6 +18,15 @@ WebViewPage {
     property string statusText: qsTr("Sign in with Google. FelisMusic will return when your account is verified.")
     allowedOrientations: Orientation.All
 
+    function finishSignIn() {
+        if (completed) return
+        completed = true
+        browser.stop()
+        browser.url = "about:blank"
+        // ApplicationWindow returns to Library after the stack is idle.
+        // Do not pop here: it would briefly reveal Account and race that route.
+    }
+
     function startInitialLoad() {
         if (initialLoadStarted || !WebEngine.initialized)
             return
@@ -164,12 +173,7 @@ WebViewPage {
     }
     Connections {
         target: backend
-        onLoginSucceeded: {
-            if (page.completed) return
-            page.completed = true
-            browser.url = "about:blank"
-            pageStack.pop()
-        }
+        onLoginSucceeded: page.finishSignIn()
         onLoginFailed: {
             page.statusText = page.handoff && page.attempts < 12
                 ? qsTr("Finishing sign-in…")

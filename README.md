@@ -13,7 +13,8 @@ sign-in returns directly to the existing Library root after the native page
 stack settles; Login clears/stops its WebView without a competing pop to Account.
 Cancel and verification failures do not trigger the success route; existing
 verification retry controls are retained. Search remains accessible without an
-account. Phone validation of fresh launch, cancel, sign-in and restart is pending.
+account. Michal confirmed build 112 works on the phone. All 557 automated tests and
+QML syntax checks passed.
 
 Build **0.1.0-111** clips the Outputs viewport to its safe cutout bounds,
 matching the list pages and preventing the pull-down background from filling

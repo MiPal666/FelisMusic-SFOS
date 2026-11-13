@@ -11,7 +11,7 @@ class LoginPageTests(unittest.TestCase):
     def check_js(self, assertions):
         methods='\n'.join(qml_function(name,'qml/pages/LoginPage.qml') for name in (
             'startInitialLoad','applyWebScale','verify','returnedFromGoogle',
-            'retryVerification','returnToGoogle'))
+            'retryVerification','returnToGoogle','finishSignIn'))
         setup=r'''
 const vm=require('node:vm'),assert=require('node:assert/strict');
 const calls=[];
@@ -86,4 +86,13 @@ state.returnToGoogle();assert.equal(calls.at(-1),'cancel');
 assert.equal(state.browser.url,state.loginUrl);assert.equal(state.handoff,false);
 assert.equal(state.attempts,0);assert.equal(state.backend.loginBusy,false);
 state.completed=true;const count=calls.length;state.returnToGoogle();assert.equal(calls.length,count);
+''')
+
+    def test_success_clears_webview_without_competing_page_pop_or_cancellation(self):
+        self.check_js('''
+state.startInitialLoad();state.finishSignIn();
+assert.equal(state.completed,true);assert.equal(state.browser.url,'about:blank');
+assert.equal(calls.filter(v=>v==='stop-web').length,1);
+state.finishSignIn();assert.equal(calls.filter(v=>v==='stop-web').length,1);
+state.verify();state.returnToGoogle();assert.equal(calls.includes('cancel'),false);
 ''')
