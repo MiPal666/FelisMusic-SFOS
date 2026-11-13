@@ -63,7 +63,7 @@ class RemovalSelectionTests(unittest.TestCase):
             properties.append(re.search(r'    readonly property bool '+name+r': .*?(?=\n    (?:readonly|//))',page_source,re.S).group())
         changed=re.search(r'    onSelectionReadyChanged: \{.*?^    }',page_source,re.M|re.S).group()
         connections=re.search(r'    Connections \{\n        target: backend.playlistSongs\n.*?^    }',page_source,re.M|re.S).group()
-        functions='\n'.join(qml_function(name) for name in ('playlistSnapshot','canRemovePlaylistSongs','removePlaylistSongs','finishPlaylistRemoval'))
+        functions='\n'.join(qml_function(name) for name in ('playlistSnapshot','refreshPlaylistViewItems','canRemovePlaylistSongs','removePlaylistSongs','finishPlaylistRemoval'))
         template='''import QtQuick 2.6
 Item {
  id: page
@@ -102,6 +102,7 @@ Item {
   property var calls: []
   property var playlistResults: playlistRows
   property var playlistSongs: playlistRows
+  property var playlistViewItems: []
   FUNCTIONS
  }
  ListModel {id: playlistRows}
@@ -112,6 +113,7 @@ Item {
  function begin() {
   playlistRows.append({playlistVideoId:"abcdefghijk",videoId:"abcdefghijk",setVideoId:"first",playable:true})
   playlistRows.append({playlistVideoId:"abcdefghijk",videoId:"abcdefghijk",setVideoId:"second",playable:true})
+  backend.refreshPlaylistViewItems()
   selectingSongs=true
   selectedSongIndices=[0,1]
   backend.removePlaylistSongs(request,[{videoId:"abcdefghijk",setVideoId:"first"},{videoId:"abcdefghijk",setVideoId:"second"}])

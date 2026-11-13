@@ -105,10 +105,10 @@ assert.equal(ctx.metadata({summaryJson:'bad',subtitle:'Author',year:'2024'}).cre
 ''')
 
     def test_successful_playlist_removal_updates_metadata_and_invalidates_old_duration(self):
-        code='\n'.join(qml_function(name) for name in ('playlistSnapshot','canRemovePlaylistSongs','removePlaylistSongs','finishPlaylistRemoval'))
+        code='\n'.join(qml_function(name) for name in ('playlistSnapshot','refreshPlaylistViewItems','canRemovePlaylistSongs','removePlaylistSongs','finishPlaylistRemoval'))
         self.check_js('''
 const records=rows.map((r,i)=>({...r,videoId:'abcdefghijk',playlistVideoId:'abcdefghijk',setVideoId:String(i)}));
-const state={playlistHeader:{...header,duration:'Old duration'},playlistRemove:{},playlistMove:{},playlistDelete:{},playlistSave:{},
+const state={playlistViewItems:records.map(row=>({...row})),playlistHeader:{...header,duration:'Old duration'},playlistRemove:{},playlistMove:{},playlistDelete:{},playlistSave:{},
  canRateSongs:true,_playlistRequest:1,_playlistRemoveRequest:0,_playlistLibraryId:'PLmine',playlistEditor:{},playlistBusy:false,
  _removedPlaylistRows:{},queueSourceId:'PLmine',py:{call(){}},playlistResults:{get count(){return records.length},get:i=>records[i],remove:i=>records.splice(i,1)}};
 vm.createContext(state);vm.runInContext(CODE,state);
@@ -133,27 +133,30 @@ class SummaryQtTests(unittest.TestCase):
  width: 600
  property bool passed: false
  property var playlistResults: rows
+ property var playlistViewItems: []
  ListModel {id: rows}
  SNAPSHOT
  Text {BODY
  Component.onCompleted: {
   summary.header={creator:'Owner',year:'2024',total:3}
-  summary.items=Qt.binding(function(){summary.revision; return root.playlistSnapshot()})
+  summary.items=Qt.binding(function(){return root.playlistViewItems})
   summary.revision=Qt.binding(function(){return rows.count})
-  rows.append({videoId:'abcdefghijk',playable:true,duration:'1:00'})
+  rows.append({videoId:'abcdefghijk',playable:true,duration:'1:00'});root.refreshPlaylistViewItems()
   if (summary.text!=='Owner · 2024 · Loaded: 1 of 3') throw Error(summary.text)
-  rows.append({videoId:'abcdefghijk',playable:true,duration:'1:00'})
-  rows.append({videoId:'12345678901',playable:true,duration:'2:00'})
+  rows.append({videoId:'abcdefghijk',playable:true,duration:'1:00'});root.refreshPlaylistViewItems()
+  rows.append({videoId:'12345678901',playable:true,duration:'2:00'});root.refreshPlaylistViewItems()
   summary.complete=true
   if (summary.text!=='Owner · 2024 · Songs: 3 · Duration: 04:00') throw Error(summary.text)
-  rows.remove(2);summary.header={creator:'Owner',total:2}
+  rows.remove(2);root.refreshPlaylistViewItems();summary.header={creator:'Owner',total:2}
   if (summary.text!=='Owner · Songs: 2 · Duration: 02:00') throw Error(summary.text)
-  rows.setProperty(0,'duration','')
+  var old=root.playlistSnapshot();rows.setProperty(0,'duration','');
+  if(old[0].duration!=='1:00')throw Error('Snapshot retained live model row');
+  root.refreshPlaylistViewItems()
   summary.header={creator:'Owner',total:2,duration:'Server duration'}
   if (summary.text!=='Owner · Songs: 2 · Duration: Server duration') throw Error(summary.text)
   passed=true
  }
-}'''.replace('SNAPSHOT',qml_function('playlistSnapshot')).replace('BODY',body)
+}'''.replace('SNAPSHOT',qml_function('playlistSnapshot')+'\n'+qml_function('refreshPlaylistViewItems')).replace('BODY',body)
         script='''import sys
 from PyQt5.QtCore import QUrl
 from PyQt5.QtGui import QGuiApplication

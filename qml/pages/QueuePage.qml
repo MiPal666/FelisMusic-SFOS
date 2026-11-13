@@ -127,6 +127,7 @@ Page {
             }
         }
         header: StableListHeader {
+            active: page.status === PageStatus.Active
             view: list
             width: list.width
             PageHeader {
@@ -198,6 +199,14 @@ Page {
                 else if (!page.selectingSongs && model.playable)
                     backend.playQueueIndex(model.sourceIndex)
             }
+            MoreButton {
+                id: rowMore
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !page.selectingSongs && !!songItem.menu
+                onClicked: songItem.openMenu()
+            }
             Label {
                 id: selectionMark
                 anchors.right: parent.right
@@ -230,8 +239,8 @@ Page {
             Column {
                 anchors.left: artworkFrame.right
                 anchors.leftMargin: Theme.paddingMedium
-                anchors.right: selectionMark.visible ? selectionMark.left : parent.right
-                anchors.rightMargin: selectionMark.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
+                anchors.right: selectionMark.visible ? selectionMark.left : rowMore.visible ? rowMore.left : parent.right
+                anchors.rightMargin: selectionMark.visible || rowMore.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
                 anchors.verticalCenter: parent.verticalCenter
                 SongTitle {
                     width: parent.width
@@ -352,4 +361,14 @@ Page {
         if (status === PageStatus.Active)
             showCurrent()
     }
+    Connections {
+        target: page
+        onStatusChanged: {
+            if (page.status !== PageStatus.Deactivating || !list.contentItem) return
+            var delegates = list.contentItem.children
+            for (var i = 0; i < delegates.length; ++i)
+                if (typeof delegates[i].closeMenu === "function") delegates[i].closeMenu()
+        }
+    }
+
 }

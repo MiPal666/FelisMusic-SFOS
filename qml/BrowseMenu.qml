@@ -7,6 +7,7 @@ PullDownMenu {
     property string publicLink: ""
     property var collectionInformation: null
     property string currentDestination: ""
+    property bool refreshBeforeSort: false
     property bool likedMusicLayout: false
     property bool showSort: false
     property bool sortEnabled: false
@@ -52,30 +53,53 @@ PullDownMenu {
     signal refreshRequested()
     signal clearQueueRequested()
 
-    // Compute each separator from the preceding visible action. Hidden groups
-    // contribute no gaps; ordinary rows and group boundaries are consistent.
-    readonly property var actionItems: [
-        outputAction, clearAction, sortAction, refreshAction,
-        likedAllAction, likedSelectAction, likedSortAction, likedMixAction,
-        likedShuffleAction, libraryAction, deleteAction, sourceShuffleAction,
-        sourceMixAction, collectionShuffleAction, collectionMixAction, collectionNextAction,
-        collectionEndAction, selectAction, saveCollectionAction, selectedNextAction,
-        selectedEndAction, saveSelectedAction, removeSelectedAction, selectAllAction,
-        infoAction, copyLinkAction, openLinkAction, navigateAction
+    // Only logical flags and plain values participate in spacing. Reading
+    // sibling MenuItem.visible here couples bindings to objects being deleted
+    // by the native pulley. Effective visibility also changes when it closes.
+    readonly property var actionLayout: [
+        {shown: true, group: "system"},
+        {shown: menu.showClearQueue, group: "destructive"},
+        {shown: !menu.likedMusicLayout && !menu.refreshBeforeSort && menu.showSort, group: "browse"},
+        {shown: menu.showRefresh, group: "browse"},
+        {shown: menu.likedMusicLayout && (menu.showSelectAllSongs), group: "selection"},
+        {shown: menu.likedMusicLayout && (menu.showSelectSongs), group: "selection"},
+        {shown: (menu.likedMusicLayout || menu.refreshBeforeSort) && menu.showSort, group: "browse"},
+        {shown: menu.likedMusicLayout && (menu.showSourcePlayback && menu.showSourceMix), group: "playback"},
+        {shown: menu.likedMusicLayout && (menu.showSourcePlayback && menu.showSourceShuffle), group: "playback"},
+        {shown: menu.libraryActionText.length > 0, group: "library"},
+        {shown: menu.showDeletePlaylist, group: "destructive"},
+        {shown: !menu.likedMusicLayout && (menu.showSourcePlayback && menu.showSourceShuffle), group: "playback"},
+        {shown: !menu.likedMusicLayout && (menu.showSourcePlayback && menu.showSourceMix), group: "playback"},
+        {shown: menu.showCollectionActions, group: "playback"},
+        {shown: menu.showCollectionActions && menu.collectionMixId.length > 0, group: "playback"},
+        {shown: menu.showCollectionActions, group: "enqueue"},
+        {shown: menu.showCollectionActions, group: "enqueue"},
+        {shown: !menu.likedMusicLayout && (menu.showSelectSongs), group: "selection"},
+        {shown: menu.showSaveCollection, group: "save"},
+        {shown: menu.showSelectionQueueActions, group: "enqueue"},
+        {shown: menu.showSelectionQueueActions, group: "enqueue"},
+        {shown: menu.showSelectionSave, group: "save"},
+        {shown: menu.showSelectionRemove, group: "destructive"},
+        {shown: !menu.likedMusicLayout && (menu.showSelectAllSongs), group: "selection"},
+        {shown: !!menu.collectionInformation, group: "information"},
+        {shown: menu.publicLink.length > 0, group: "share"},
+        {shown: menu.publicLink.length > 0, group: "share"},
+        {shown: true, group: "navigation"}
     ]
     function gapBefore(index) {
-        var current = actionItems[index]
-        if (!current || !current.visible) return 0
+        var current = actionLayout[index]
+        if (!current || !current.shown) return 0
         for (var i = index - 1; i >= 0; --i) {
-            var previous = actionItems[i]
-            if (previous && previous.visible)
-                return previous.actionGroup === current.actionGroup ? Theme.paddingMedium : Theme.paddingLarge
+            var previous = actionLayout[i]
+            if (previous.shown)
+                return previous.group === current.group ? Theme.paddingMedium : Theme.paddingLarge
         }
         return 0
     }
 
     MenuItem {
         id: outputAction
+        visible: menu.actionLayout[0].shown
         property string actionGroup: "system"
         height: visible ? implicitHeight : 0
         text: qsTr("Outputs")
@@ -88,7 +112,7 @@ PullDownMenu {
         property string actionGroup: "destructive"
         height: visible ? implicitHeight : 0
         text: qsTr("Clear queue")
-        visible: menu.showClearQueue
+        visible: menu.actionLayout[1].shown
         enabled: menu.backend.queue.count > 0
         onClicked: menu.clearQueueRequested()
     }
@@ -97,7 +121,7 @@ PullDownMenu {
         id: sortAction
         property string actionGroup: "browse"
         text: qsTr("Sort by…")
-        visible: !menu.likedMusicLayout && (menu.showSort)
+        visible: menu.actionLayout[2].shown
         height: visible ? implicitHeight : 0
         enabled: menu.sortEnabled
         onClicked: menu.sortRequested()
@@ -108,7 +132,7 @@ PullDownMenu {
         property string actionGroup: "browse"
         height: visible ? implicitHeight : 0
         text: qsTr("Refresh")
-        visible: menu.showRefresh
+        visible: menu.actionLayout[3].shown
         enabled: menu.refreshEnabled
         onClicked: menu.refreshRequested()
     }
@@ -117,7 +141,7 @@ PullDownMenu {
         id: likedAllAction
         property string actionGroup: "selection"
         text: qsTr("Select all songs")
-        visible: menu.likedMusicLayout && (menu.showSelectAllSongs)
+        visible: menu.actionLayout[4].shown
         height: visible ? implicitHeight : 0
         enabled: menu.selectAllSongsEnabled
         onClicked: menu.selectAllSongsRequested()
@@ -127,7 +151,7 @@ PullDownMenu {
         id: likedSelectAction
         property string actionGroup: "selection"
         text: qsTr("Select songs")
-        visible: menu.likedMusicLayout && (menu.showSelectSongs)
+        visible: menu.actionLayout[5].shown
         height: visible ? implicitHeight : 0
         enabled: menu.selectSongsEnabled
         onClicked: menu.selectSongsRequested()
@@ -137,7 +161,7 @@ PullDownMenu {
         id: likedSortAction
         property string actionGroup: "browse"
         text: qsTr("Sort by…")
-        visible: menu.likedMusicLayout && (menu.showSort)
+        visible: menu.actionLayout[6].shown
         height: visible ? implicitHeight : 0
         enabled: menu.sortEnabled
         onClicked: menu.sortRequested()
@@ -147,7 +171,7 @@ PullDownMenu {
         id: likedMixAction
         property string actionGroup: "playback"
         text: menu.sourceMixText
-        visible: menu.likedMusicLayout && (menu.showSourcePlayback && menu.showSourceMix)
+        visible: menu.actionLayout[7].shown
         height: visible ? implicitHeight : 0
         enabled: menu.sourceMixEnabled
         onClicked: menu.sourcePlaybackRequested("mix")
@@ -157,7 +181,7 @@ PullDownMenu {
         id: likedShuffleAction
         property string actionGroup: "playback"
         text: menu.sourceShuffleText
-        visible: menu.likedMusicLayout && (menu.showSourcePlayback && menu.showSourceShuffle)
+        visible: menu.actionLayout[8].shown
         height: visible ? implicitHeight : 0
         enabled: menu.sourceShuffleEnabled
         onClicked: menu.sourcePlaybackRequested("shuffle")
@@ -168,7 +192,7 @@ PullDownMenu {
         property string actionGroup: "library"
         height: visible ? implicitHeight : 0
         text: menu.libraryActionText
-        visible: text.length > 0
+        visible: menu.actionLayout[9].shown
         enabled: menu.libraryActionEnabled
         onClicked: menu.libraryActionRequested()
     }
@@ -177,7 +201,7 @@ PullDownMenu {
         id: deleteAction
         property string actionGroup: "destructive"
         text: qsTr("Delete playlist…")
-        visible: menu.showDeletePlaylist
+        visible: menu.actionLayout[10].shown
         height: visible ? implicitHeight : 0
         enabled: menu.deletePlaylistEnabled
         onClicked: menu.deletePlaylistRequested()
@@ -187,7 +211,7 @@ PullDownMenu {
         id: sourceShuffleAction
         property string actionGroup: "playback"
         text: menu.sourceShuffleText
-        visible: !menu.likedMusicLayout && (menu.showSourcePlayback && menu.showSourceShuffle)
+        visible: menu.actionLayout[11].shown
         height: visible ? implicitHeight : 0
         enabled: menu.sourceShuffleEnabled
         onClicked: menu.sourcePlaybackRequested("shuffle")
@@ -197,7 +221,7 @@ PullDownMenu {
         id: sourceMixAction
         property string actionGroup: "playback"
         text: menu.sourceMixText
-        visible: !menu.likedMusicLayout && (menu.showSourcePlayback && menu.showSourceMix)
+        visible: menu.actionLayout[12].shown
         height: visible ? implicitHeight : 0
         enabled: menu.sourceMixEnabled
         onClicked: menu.sourcePlaybackRequested("mix")
@@ -208,7 +232,7 @@ PullDownMenu {
         property string actionGroup: "playback"
         height: visible ? implicitHeight : 0
         text: qsTr("Shuffle collection")
-        visible: menu.showCollectionActions
+        visible: menu.actionLayout[13].shown
         enabled: menu.collectionReady
         onClicked: menu.collectionAction("shuffle")
     }
@@ -218,7 +242,7 @@ PullDownMenu {
         property string actionGroup: "playback"
         height: visible ? implicitHeight : 0
         text: qsTr("Start collection mix")
-        visible: menu.showCollectionActions && menu.collectionMixId.length > 0
+        visible: menu.actionLayout[14].shown
         enabled: menu.collectionReady
         onClicked: menu.collectionAction("mix")
     }
@@ -228,7 +252,7 @@ PullDownMenu {
         property string actionGroup: "enqueue"
         height: visible ? implicitHeight : 0
         text: qsTr("Play collection next")
-        visible: menu.showCollectionActions
+        visible: menu.actionLayout[15].shown
         enabled: menu.collectionReady
         onClicked: menu.collectionAction("next")
     }
@@ -238,7 +262,7 @@ PullDownMenu {
         property string actionGroup: "enqueue"
         height: visible ? implicitHeight : 0
         text: qsTr("Add collection to end of queue")
-        visible: menu.showCollectionActions
+        visible: menu.actionLayout[16].shown
         enabled: menu.collectionReady
         onClicked: menu.collectionAction("end")
     }
@@ -247,7 +271,7 @@ PullDownMenu {
         id: selectAction
         property string actionGroup: "selection"
         text: qsTr("Select songs")
-        visible: !menu.likedMusicLayout && (menu.showSelectSongs)
+        visible: menu.actionLayout[17].shown
         height: visible ? implicitHeight : 0
         enabled: menu.selectSongsEnabled
         onClicked: menu.selectSongsRequested()
@@ -257,7 +281,7 @@ PullDownMenu {
         id: saveCollectionAction
         property string actionGroup: "save"
         text: qsTr("Save collection to playlist…")
-        visible: menu.showSaveCollection
+        visible: menu.actionLayout[18].shown
         height: visible ? implicitHeight : 0
         enabled: menu.saveCollectionEnabled
         onClicked: menu.collectionAction("save")
@@ -267,7 +291,7 @@ PullDownMenu {
         id: selectedNextAction
         property string actionGroup: "enqueue"
         text: qsTr("Play selected songs next")
-        visible: menu.showSelectionQueueActions
+        visible: menu.actionLayout[19].shown
         height: visible ? implicitHeight : 0
         enabled: menu.selectionQueueEnabled
         onClicked: menu.selectionQueueRequested(true)
@@ -277,7 +301,7 @@ PullDownMenu {
         id: selectedEndAction
         property string actionGroup: "enqueue"
         text: qsTr("Add selected songs to end of queue")
-        visible: menu.showSelectionQueueActions
+        visible: menu.actionLayout[20].shown
         height: visible ? implicitHeight : 0
         enabled: menu.selectionQueueEnabled
         onClicked: menu.selectionQueueRequested(false)
@@ -287,7 +311,7 @@ PullDownMenu {
         id: saveSelectedAction
         property string actionGroup: "save"
         text: qsTr("Save selected songs to playlist…")
-        visible: menu.showSelectionSave
+        visible: menu.actionLayout[21].shown
         height: visible ? implicitHeight : 0
         enabled: menu.selectionSaveEnabled
         onClicked: menu.selectionSaveRequested()
@@ -297,7 +321,7 @@ PullDownMenu {
         id: removeSelectedAction
         property string actionGroup: "destructive"
         text: qsTr("Remove selected from playlist…")
-        visible: menu.showSelectionRemove
+        visible: menu.actionLayout[22].shown
         height: visible ? implicitHeight : 0
         enabled: menu.selectionRemoveEnabled
         onClicked: menu.selectionRemoveRequested()
@@ -307,7 +331,7 @@ PullDownMenu {
         id: selectAllAction
         property string actionGroup: "selection"
         text: qsTr("Select all songs")
-        visible: !menu.likedMusicLayout && (menu.showSelectAllSongs)
+        visible: menu.actionLayout[23].shown
         height: visible ? implicitHeight : 0
         enabled: menu.selectAllSongsEnabled
         onClicked: menu.selectAllSongsRequested()
@@ -317,7 +341,7 @@ PullDownMenu {
         id: infoAction
         property string actionGroup: "information"
         text: qsTr("Information")
-        visible: !!menu.collectionInformation
+        visible: menu.actionLayout[24].shown
         height: visible ? implicitHeight : 0
         onClicked: pageStack.push(Qt.resolvedUrl("pages/CollectionInfoPage.qml"), {
             backend: menu.backend, information: menu.collectionInformation
@@ -328,7 +352,7 @@ PullDownMenu {
         id: copyLinkAction
         property string actionGroup: "share"
         text: qsTr("Copy link")
-        visible: menu.publicLink.length > 0
+        visible: menu.actionLayout[25].shown
         height: visible ? implicitHeight : 0
         onClicked: menu.backend.copyPublicLink(menu.publicLink)
     }
@@ -337,13 +361,14 @@ PullDownMenu {
         id: openLinkAction
         property string actionGroup: "share"
         text: qsTr("Open link in browser")
-        visible: menu.publicLink.length > 0
+        visible: menu.actionLayout[26].shown
         height: visible ? implicitHeight : 0
         onClicked: menu.backend.openPublicLink(menu.publicLink)
     }
     Item { width: parent.width; height: menu.gapBefore(27); visible: height > 0 }
     MenuItem {
         id: navigateAction
+        visible: menu.actionLayout[27].shown
         property string actionGroup: "navigation"
         height: visible ? implicitHeight : 0
         text: qsTr("Go to…")

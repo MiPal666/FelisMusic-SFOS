@@ -236,13 +236,7 @@ Page {
             sortEnabled: backend.ready && backend.canRateSongs && !page.busy
                 && (page.category !== "liked" || (page.loaded && !page.errorText.length
                     && !!page.likedSortOrders.a_to_z))
-            onSortRequested: {
-                var chooser = pageStack.push(Qt.resolvedUrl("SectionChoicePage.qml"), {
-                    backend: page.backend, title: qsTr("Sort by"),
-                    sections: page.sortOptions, currentSection: page.sortOrder
-                })
-                chooser.sectionChosen.connect(function(key) { page.changeSort(key) })
-            }
+            onSortRequested: { if (list.headerItem) list.headerItem.openSort() }
             showSourcePlayback: ["liked", "songs"].indexOf(page.category) >= 0 && !page.selectingSongs
             sourceShuffleEnabled: page.selectionActionsReady
             showSourceMix: page.category === "liked"
@@ -287,6 +281,9 @@ Page {
             onRefreshRequested: page.reload()
         }
         header: StableListHeader {
+            active: page.status === PageStatus.Active
+            function openSort() { sortChoice.open() }
+            function closeSort() { sortChoice.close() }
             view: list
             width: list.width
             PageHeader {
@@ -294,6 +291,15 @@ Page {
                 description: page.sortable ? page.sortOptions.filter(function(option) {
                     return option.key === page.sortOrder
                 })[0].title : ""
+            }
+            InlineChoice {
+                id: sortChoice
+                width: parent.width
+                showButton: false
+                selectedKey: page.sortOrder
+                options: page.sortOptions
+                onOpening: list.positionViewAtBeginning()
+                onChosen: page.changeSort(key)
             }
             InlineChoice {
                 id: uploadSection
@@ -403,6 +409,14 @@ Page {
                     })
                 }
             }
+            MoreButton {
+                id: rowMore
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !page.selectingSongs && !!row.menu
+                onClicked: row.openMenu()
+            }
             Label {
                 id: selectionMark
                 anchors.right: parent.right
@@ -425,8 +439,8 @@ Page {
             Column {
                 anchors.left: artwork.right
                 anchors.leftMargin: Theme.paddingMedium
-                anchors.right: selectionMark.visible ? selectionMark.left : parent.right
-                anchors.rightMargin: selectionMark.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
+                anchors.right: selectionMark.visible ? selectionMark.left : rowMore.visible ? rowMore.left : parent.right
+                anchors.rightMargin: selectionMark.visible || rowMore.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
                 anchors.verticalCenter: parent.verticalCenter
                 SongTitle {
                     width: parent.width
@@ -539,4 +553,22 @@ Page {
         if (status === PageStatus.Deactivating) { cancelSourcePlayback(); cancelPending() }
     }
     Component.onDestruction: { cancelSourcePlayback(); cancelPending(); backend.closeBrowseView("catalog", request) }
+    Connections {
+        target: page
+        onStatusChanged: {
+            if (page.status !== PageStatus.Active && list.headerItem)
+                list.headerItem.closeSort()
+        }
+    }
+
+    Connections {
+        target: page
+        onStatusChanged: {
+            if (page.status !== PageStatus.Deactivating || !list.contentItem) return
+            var delegates = list.contentItem.children
+            for (var i = 0; i < delegates.length; ++i)
+                if (typeof delegates[i].closeMenu === "function") delegates[i].closeMenu()
+        }
+    }
+
 }

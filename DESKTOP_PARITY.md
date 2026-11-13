@@ -294,3 +294,51 @@ při načítání udrží nahoře nadpis, ale nevracejí posunutý seznam na za�
 495 testů včetně skutečného Qt ListView a pořadí/signálů menu; Jolla test 91 čeká.
 Michalův test 90 s dohráním a dalším playlistem na Castu prošel; další občasné
 potíže se dál sledují konzolovou diagnostikou.
+
+## Režimy přehrávání – vzhled 92
+
+Náhodně a Opakovat označují aktivní stav jen barvou textu/ikony podle ambience
+(Theme.highlightColor), bez trvalého obdélníku. Význam a přepínání beze změny.
+qmllint prošel; Jolla vizuální test čeká. 91 schválen na telefonu.
+
+## Viditelné místní nabídky – 93
+
+⋯ otevře původní menu řádku; podržení zůstává. Akce celých kolekcí v otevřeném
+detailu jsou v posuvném panelu u názvu, mimo zkrácený pulldown stránky/výběru.
+Význam akcí, podmínky a odpočty zachované; desktop collectionContextMenu ověřen.
+Playlisty: Obnovit před Řadit podle…, řazení přímo v bezpečném viewportu bez
+nové stránky. 499 testů, 10 QML a 467 překladů; test 93 na Jolle čeká.
+92 Michal schválil. Cast se tímto nemění.
+
+## Revize a opravy 94 – 93 není schváleno
+
+Řazení všech pulldown převedeno na InlineChoice a opraven dosah záhlaví přes
+headerItem. Playlistové ⋯ jsou u obalů v knihovním seznamu, nikoli u nadpisu
+otevřeného playlistu; načítání původním readerem neovlivní frontu a akce kontrolují
+request/ID. Původní backend a ochrany editace/mazání beze změny.
+503 testů, 9 QML, 468 překladů; telefonní test 94 čeká.
+Opakovaný native pure-virtual pád při návratu z playlistů na úvod není zatím
+prokázaně vysvětlený. Ošetřena deaktivace/rušení záhlaví a zavírání menu před
+odebráním stránky. Host stress test není důkaz opravy native Silica na Jolle.
+
+## Nativní pád pulldownu a zarovnání ⋯ – 95
+
+94 znovu padá i bez Castu/přehrávání: otevřít playlist, vytáhnout pulldown, zpět.
+GDB zastavil pure-virtual při QQmlBinding/guard teardown přes native Silica.
+Společné mezery nově používají prostá data příznaků/skupin místo reference
+na sousední MenuItem.visible; není změněna dostupnost ani význam akcí.
+⋯ playlistů přesunuty na pravý okraj jako u skladeb. 505 testů, 2 QML.
+Test 95 na Jolle čeká; odstranění vzoru vazeb není zatím důkaz opravy pádu.
+
+## Snapshot playlistu a nativní teardown – 96
+
+95 pád neodstranil. GDB se symboly rozlišil ModelNodeMetaObject::initialize při
+rušení QQmlBinding a oznámení role duration řádku 16. Backend dříve vracel přes
+playlistSnapshot živé get() obaly; ty teď z UI vazeb zmizely. Zobrazení i snapshot
+používají prostou cache obnovovanou po dávce, ověřeném odebrání a přesunu,
+vyprázdněnou při clear. Zachovány occurrence identifikátory a nezávislá fronta.
+507 testů a 3 QML kontroly; telefonní test 96 čeká. Host novějšího Qt nepotvrzuje
+odstranění původního native pure-virtual pádu na Qt5.6, pouze datovou izolaci.
+
+Telefonní potvrzení 96: Michal opakovaně otestoval původní reprodukci a návraty
+z různých playlistů i nabídek bez pádu. Konkrétní opravu schválil na Jolle.

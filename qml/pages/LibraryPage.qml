@@ -15,6 +15,11 @@ Page {
         {key: "a_to_z", title: qsTr("A–Z")},
         {key: "z_to_a", title: qsTr("Z–A")}
     ]
+    readonly property real cutoutDepth: Screen.hasCutouts ? Math.max(0, Screen.topCutout.y + Screen.topCutout.height) : 0
+    readonly property real safeTopInset: orientation === Orientation.Portrait ? cutoutDepth : 0
+    readonly property real safeLeftInset: orientation === Orientation.Landscape ? cutoutDepth : 0
+    readonly property real safeRightInset: orientation === Orientation.LandscapeInverted ? cutoutDepth : 0
+    readonly property real safeBottomInset: orientation === Orientation.PortraitInverted ? cutoutDepth : 0
     allowedOrientations: Orientation.All
 
     function reload() {
@@ -34,22 +39,21 @@ Page {
     SilicaListView {
         id: list
         anchors.top: parent.top
+        anchors.topMargin: page.safeTopInset
         anchors.left: parent.left
+        anchors.leftMargin: page.safeLeftInset
         anchors.right: parent.right
+        anchors.rightMargin: page.safeRightInset
         anchors.bottom: player.top
+        anchors.bottomMargin: page.safeBottomInset
         clip: true
         model: backend.playlists
         BrowseMenu {
             backend: page.backend
+            refreshBeforeSort: true
             showSort: true
             sortEnabled: backend.canRateSongs && !backend.libraryBusy
-            onSortRequested: {
-                var chooser = pageStack.push(Qt.resolvedUrl("SectionChoicePage.qml"), {
-                    backend: page.backend, title: qsTr("Sort by"),
-                    sections: page.sortOptions, currentSection: page.sortOrder
-                })
-                chooser.sectionChosen.connect(function(key) { page.changeSort(key) })
-            }
+            onSortRequested: { if (list.headerItem) list.headerItem.openSort() }
             showRefresh: true
             refreshEnabled: !backend.libraryBusy
             onRefreshRequested: page.reload()
@@ -61,11 +65,24 @@ Page {
             }
         }
         header: StableListHeader {
+            active: page.status === PageStatus.Active
+            function openSort() { sortChoice.open() }
+            function closeSort() { sortChoice.close() }
             view: list
             width: list.width
             PageHeader {
                 title: qsTr("Playlists")
                 description: page.sortOptions.filter(function(option) { return option.key === page.sortOrder })[0].title
+            }
+            InlineChoice {
+                id: sortChoice
+                width: parent.width
+                showButton: false
+                label: qsTr("Sort by")
+                selectedKey: page.sortOrder
+                options: page.sortOptions
+                onOpening: list.positionViewAtBeginning()
+                onChosen: page.changeSort(key)
             }
             Label {
                 x: Theme.horizontalPageMargin
@@ -99,6 +116,7 @@ Page {
         delegate: BackgroundItem {
             width: list.width
             height: Theme.itemSizeMedium
+            onPressAndHold: playlistActions.show(model)
             onClicked: pageStack.push(Qt.resolvedUrl("PlaylistPage.qml"), {
                 backend: backend, playlistId: model.playlistId, title: model.title
             })
@@ -112,11 +130,18 @@ Page {
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
             }
+            MoreButton {
+                id: playlistMore
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: playlistActions.show(model)
+            }
             Label {
                 anchors.left: artwork.right
                 anchors.leftMargin: Theme.paddingMedium
-                anchors.right: parent.right
-                anchors.rightMargin: Theme.horizontalPageMargin
+                anchors.right: playlistMore.left
+                anchors.rightMargin: Theme.paddingMedium
                 anchors.verticalCenter: parent.verticalCenter
                 text: model.title || qsTr("Untitled playlist")
                 truncationMode: TruncationMode.Fade
@@ -146,4 +171,14 @@ Page {
             reload()
     }
     Component.onDestruction: backend.cancelBrowse("library", request)
+    Connections {
+        target: page
+        onStatusChanged: {
+            if (page.status !== PageStatus.Active && list.headerItem)
+                list.headerItem.closeSort()
+        }
+    }
+
+    PlaylistCollectionMenu { id: playlistActions; backend: page.backend; owner: page }
+
 }

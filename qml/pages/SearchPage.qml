@@ -172,6 +172,7 @@ Page {
             }
         }
         header: StableListHeader {
+            active: page.status === PageStatus.Active
             view: list
             width: list.width
             spacing: Theme.paddingSmall
@@ -278,6 +279,14 @@ Page {
                 else if (model.playable) page.playResult(index)
                 else backend.openResultRequested(resultRow.item)
             }
+            MoreButton {
+                id: rowMore
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !page.selectingSongs && !!resultRow.menu
+                onClicked: resultRow.openMenu()
+            }
             Label {
                 id: selectionMark
                 anchors.right: parent.right
@@ -300,8 +309,8 @@ Page {
             Column {
                 anchors.left: artwork.right
                 anchors.leftMargin: Theme.paddingMedium
-                anchors.right: selectionMark.visible ? selectionMark.left : parent.right
-                anchors.rightMargin: selectionMark.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
+                anchors.right: selectionMark.visible ? selectionMark.left : rowMore.visible ? rowMore.left : parent.right
+                anchors.rightMargin: selectionMark.visible || rowMore.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
                 anchors.verticalCenter: parent.verticalCenter
                 SongTitle {
                     width: parent.width
@@ -354,6 +363,16 @@ Page {
     }
     Component.onCompleted: {
         if (reloadOriginSearch) backend.search(queryText, selectedSearchFilter(), searchScope)
+    }
+
+    Connections {
+        target: page
+        onStatusChanged: {
+            if (page.status !== PageStatus.Deactivating || !list.contentItem) return
+            var delegates = list.contentItem.children
+            for (var i = 0; i < delegates.length; ++i)
+                if (typeof delegates[i].closeMenu === "function") delegates[i].closeMenu()
+        }
     }
 
 }

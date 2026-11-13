@@ -133,6 +133,9 @@ Item {
     property int _playlistRequest: 0
     property alias playlists: libraryResults
     property alias playlistSongs: playlistResults
+    // Display bindings must never retain QObject wrappers returned by get().
+    // Refresh this plain cache imperatively after a complete model mutation.
+    property var playlistViewItems: []
     property alias songs: results
     property alias searchPlaylists: playlistSearchResults
     property bool searchShowsPlaylists: false
@@ -369,6 +372,7 @@ Item {
         playlistHeader = ({})
         playlistHasMore = false
         playlistDynamic = false
+        playlistViewItems = []
         playlistResults.clear()
         playlistLoaded = false
         playlistError = ""
@@ -426,6 +430,7 @@ Item {
                 if (setVideoIds.indexOf(playlistResults.get(i).setVideoId) >= 0)
                     playlistResults.remove(i, 1)
             }
+            refreshPlaylistViewItems()
             var delta = previousCount - playlistResults.count
             if (delta > 0) {
                 var header = {}
@@ -443,6 +448,7 @@ Item {
             if (removed.indexOf(songs[i].setVideoId) < 0)
                 playlistResults.append(songs[i])
         }
+        refreshPlaylistViewItems()
     }
 
     function canMovePlaylistSong(request, index, direction) {
@@ -454,7 +460,8 @@ Item {
             && !(playlistRemove.outcome === "uncertain" && playlistRemove.playlistId === _playlistLibraryId)
             && (direction === -1 || direction === 1) && index >= 0 && index < playlistResults.count
             && neighbor >= 0 && neighbor < playlistResults.count
-            && !!playlistResults.get(index).setVideoId && !!playlistResults.get(neighbor).setVideoId
+            && !!playlistViewItems[index] && !!playlistViewItems[neighbor]
+            && !!playlistViewItems[index].setVideoId && !!playlistViewItems[neighbor].setVideoId
     }
 
     function movePlaylistSong(request, index, direction) {
@@ -493,6 +500,7 @@ Item {
             if (from !== at)
                 playlistResults.move(from, at, 1)
         }
+        refreshPlaylistViewItems()
         return true
     }
 
@@ -564,6 +572,7 @@ Item {
             }
             if (_playlistLibraryId === target) {
                 playlistEditor = null
+                playlistViewItems = []
                 playlistResults.clear()
             }
             if (queueSourceId.replace(/^VL/, "") === target)
@@ -630,6 +639,7 @@ Item {
         cancelBrowse("library")
         cancelBrowse("playlist")
         libraryResults.clear()
+        playlistViewItems = []
         playlistResults.clear()
         libraryLoaded = false
         playlistLoaded = false
@@ -806,11 +816,19 @@ Item {
         return startQueue([song], 0, "", "")
     }
 
+    function refreshPlaylistViewItems() {
+        var items = []
+        for (var i = 0; i < playlistResults.count; ++i) {
+            var row = playlistResults.get(i)
+            var copy = {}
+            Object.keys(row).forEach(function(key) { copy[key] = row[key] })
+            items.push(copy)
+        }
+        playlistViewItems = items
+    }
+
     function playlistSnapshot() {
-        var songs = []
-        for (var i = 0; i < playlistResults.count; ++i)
-            songs.push(playlistResults.get(i))
-        return songs
+        return playlistViewItems.slice()
     }
 
     function playPlaylist(index, playlistId) {

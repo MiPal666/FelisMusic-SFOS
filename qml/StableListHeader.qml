@@ -5,11 +5,14 @@ import QtQuick 2.6
 // only; a reader further down the list keeps Qt's normal row anchoring.
 Column {
     id: header
+    property bool active: true
+    onActiveChanged: { if (!active) settle.stop() }
+    Component.onDestruction: { initialized = false; settle.stop() }
     property var view
     property real previousHeight: height
     property bool initialized: false
     onHeightChanged: {
-        if (initialized && view && !view.moving
+        if (initialized && active && view && !view.moving
                 && view.contentY <= header.y + height - previousHeight + 1) {
             settle.restart()
         }
@@ -23,7 +26,7 @@ Column {
         id: settle
         interval: 0
         onTriggered: {
-            if (header.view && !header.view.moving)
+            if (header.initialized && header.active && header.view && !header.view.moving)
                 header.view.positionViewAtBeginning()
         }
     }

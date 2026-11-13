@@ -1807,4 +1807,18 @@
       <translation>Zavřít</translation>
     </message>
   </context>
+  <context>
+    <name>MoreButton</name>
+    <message>
+      <source>More actions</source>
+      <translation>Další akce</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlaylistCollectionMenu</name>
+    <message>
+      <source>Loading playlist actions…</source>
+      <translation>Načítám akce playlistu…</translation>
+    </message>
+  </context>
 </TS>

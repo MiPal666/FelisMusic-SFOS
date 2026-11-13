@@ -17,7 +17,7 @@ class BrowseRequestsTests(unittest.TestCase):
             'beginPlaylistCreation','createPlaylist','finishPlaylistCreation',
             'beginPlaylistSave','beginPlaylistSelection','savePlaylistSongs','finishPlaylistSave',
             'beginPlaylistEdit','savePlaylistEdit','finishPlaylistEdit',
-            'playlistSnapshot','canRemovePlaylistSongs','removePlaylistSongs','finishPlaylistRemoval','appendPlaylistRows',
+            'playlistSnapshot','refreshPlaylistViewItems','canRemovePlaylistSongs','removePlaylistSongs','finishPlaylistRemoval','appendPlaylistRows',
             'canMovePlaylistSong','movePlaylistSong','finishPlaylistMove','applyPlaylistOrder',
             'isPlaylistDeleted','beginPlaylistDelete','confirmPlaylistDelete','finishPlaylistDelete',
         ))
@@ -34,6 +34,7 @@ const state={sourceSong:song=>song,originContext:()=>({}),sourcePlaybackRequest:
              playlistSave:{},_playlistSaveRequest:0,playlistItemsChanged(){},
              playlistEdit:{},_playlistEditRequest:0,playlistEditor:null,_playlistRequest:0,_playlistLibraryId:'',
              playlistBusy:false,playlistHasMore:false,playlistError:'',playlistMove:{},_playlistMoveRequest:0,
+             get playlistViewItems(){return songs.map(song=>({...song}));},set playlistViewItems(value){},
              playlistHeader:{},playlistRemove:{},_playlistRemoveRequest:0,_removedPlaylistRows:{},queueSourceId:'',
              playlistDelete:{},_playlistDeleteRequest:0,_deletedPlaylists:[],playlistDeleted(){},
              playlistSearchResults:{get count(){return searchRows.length;},get(index){return searchRows[index];},

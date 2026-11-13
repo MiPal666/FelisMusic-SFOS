@@ -28,3 +28,26 @@ Michal odložil až na závěrečnou kontrolu UI; nemigrovat je nyní hromadně.
 Michal v 69 výslovně požádal převést sekce detailu interpreta na InlineChoice
 podle Hledání. ContentPage tento vzor sdílí i s profilem, včetně bezpečných
 okrajů viewportu. Ostatní starší výběry (např. řazení) zůstávají odložené.
+
+Při revizi UI v 94 Michal výslovně požádal sjednotit volby z pulldown,
+které otevíraly jen další menu, na rozbalovací nabídku bez nové stránky.
+Řazení v LibraryPage/CatalogPage/ContentPage nyní používá InlineChoice.
+ListView.header je vlastní komponentový kontext: zvenčí přistupuj k ovládání
+či souhrnu přes list.headerItem a explicitní metodu/vlastnost záhlaví, nikoli
+přímo přes id jeho potomka. Odložené polohování záhlaví nesmí běžet při
+neaktivní/rušené stránce. Tečky playlistů patří do seznamu Playlisty, úplně vpravo na konci řádku
+stejně jako u skladeb (Michal upřesnil po testu 94).
+
+Po nativním backtrace v 94 má BrowseMenu od 95 čistě datový actionLayout.
+Mezery nesmí číst visible/height nebo jiné vlastnosti sousedních MenuItem ani
+uchovávat jejich QObject reference. Logická dostupnost vychází z příznaků menu,
+ne z efektivní viditelnosti potomků při zavírání/rušení nativního pulldownu.
+Původní pure-virtual pád musí potvrdit telefonní test; host Qt5 test není Silica.
+
+95 pád na telefonu neodstranil. GDB se symboly ukázal ModelNodeMetaObject
+inicializovaný během rušení QQmlBinding (role duration). Od 96 je
+playlistSnapshot() pole prostých kopií z playlistViewItems, nikoli výsledek
+ListModel.get(). get() čte pouze imperativní refresh po změně modelu. Při novém
+způsobu mutace playlistResults vždy obnov cache; při clear ji vyprázdni.
+Do zobrazení ani do funkcí volaných z QML bindingů nevracej živé get() objekty.
+Zachovej playlistVideoId/setVideoId, duplicity se rozlišují podle výskytu.

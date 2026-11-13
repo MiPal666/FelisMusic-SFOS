@@ -7,7 +7,6 @@ Page {
     PageWatermark { }
     property bool originReuse: false
     property int request: -1
-    DelayedAction { id: destructiveAction; owner: page }
     property var originTarget: null
     property var backend
     property string playlistId
@@ -28,13 +27,13 @@ Page {
     readonly property bool collectionReady: finitePlaylist && request === backend._playlistRequest
         && backend.ready && backend.playlistLoaded && !backend.playlistBusy && !backend.playlistHasMore
         && !backend.playlistError.length && !backend.mixBusy
-        && backend.playlistSnapshot().some(function(song) { return song.playable })
+        && backend.playlistViewItems.some(function(song) { return song.playable })
     // A pending removal locks actions, not the occurrence selection itself.
     readonly property bool selectionReady: request === backend._playlistRequest && backend.canRateSongs
         && backend.playlistLoaded && !backend.mixBusy
         && (finitePlaylist ? !backend.playlistBusy && !backend.playlistHasMore && !backend.playlistError.length
                            : backend.playlistDynamic)
-        && backend.playlistSnapshot().some(function(song) { return song.playable })
+        && backend.playlistViewItems.some(function(song) { return song.playable })
         && !moveState.pending && !backend.playlistDelete.pending
     readonly property bool selectionActionsReady: selectionReady && !removal.pending && !removeRemorse.active
     readonly property var selectedRemovalItems: canEdit && selectedSongIndices.length > 1
@@ -43,6 +42,11 @@ Page {
     readonly property bool showCreationHint: !!expectedSongs && request === backend._playlistRequest
         && backend.playlistLoaded && !backend.playlistBusy && !backend.playlistError.length
         && !hasExpectedSongs()
+    readonly property real cutoutDepth: Screen.hasCutouts ? Math.max(0, Screen.topCutout.y + Screen.topCutout.height) : 0
+    readonly property real safeTopInset: orientation === Orientation.Portrait ? cutoutDepth : 0
+    readonly property real safeLeftInset: orientation === Orientation.Landscape ? cutoutDepth : 0
+    readonly property real safeRightInset: orientation === Orientation.LandscapeInverted ? cutoutDepth : 0
+    readonly property real safeBottomInset: orientation === Orientation.PortraitInverted ? cutoutDepth : 0
     allowedOrientations: Orientation.All
 
     RemorsePopup { id: removeRemorse }
@@ -53,7 +57,7 @@ Page {
         target: page.originTarget
         context: page.originContext()
         listView: list
-        items: backend.playlistSnapshot()
+        items: backend.playlistViewItems
         revision: backend.playlistSongs.count
         active: page.status === PageStatus.Active && page.request === backend._playlistRequest
             && backend._playlistLibraryId === page.playlistId.replace(/^VL/, "")
@@ -160,22 +164,17 @@ Page {
     SilicaListView {
         id: list
         anchors.top: parent.top
+        anchors.topMargin: page.safeTopInset
         anchors.left: parent.left
+        anchors.leftMargin: page.safeLeftInset
         anchors.right: parent.right
+        anchors.rightMargin: page.safeRightInset
         anchors.bottom: selectionBar.top
+        anchors.bottomMargin: page.safeBottomInset
         clip: true
         model: backend.playlistSongs
         BrowseMenu {
-            collectionInformation: page.selectingSongs ? null : ({kind: "playlist", playlistId: page.playlistId,
-                title: backend.playlistTitle || page.title, thumbnail: backend.playlistHeader.thumbnail || "",
-                summaryText: collectionSummary.text, description: backend.playlistEditor
-                    ? backend.playlistEditor.description : backend.playlistHeader.description || ""})
-            publicLink: page.selectingSongs ? "" : backend.publicLink({kind: "playlist", playlistId: page.playlistId})
             backend: page.backend
-            showCollectionActions: page.finitePlaylist && !page.selectingSongs
-            collectionReady: page.collectionReady
-            showSaveCollection: page.finitePlaylist && backend.canRateSongs && !page.selectingSongs
-            saveCollectionEnabled: page.collectionReady && !backend.playlistSave.pending
             showSelectSongs: backend.canRateSongs && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
             onSelectSongsRequested: {
@@ -200,59 +199,20 @@ Page {
                 && backend.canRemovePlaylistSongs(page.request, page.selectedRemovalItems)
             onSelectionRemoveRequested: page.confirmRemoval(page.selectedRemovalItems,
                 qsTr("Removing selected songs (%1)").arg(page.selectedRemovalItems.length))
-            collectionMixId: page.playlistId
-            libraryActionText: page.selectingSongs ? "" : page.canEdit ? qsTr("Edit playlist…") : page.libraryControls
-                ? (page.libraryControls.inLibrary ? qsTr("Remove playlist from library") : qsTr("Add playlist to library")) : ""
-            libraryActionEnabled: page.canEdit ? !backend.playlistBusy && !backend.playlistEdit.pending
-                && !backend.playlistDelete.pending
-                : !backend.playlistLibraryTarget.length
-            showDeletePlaylist: page.canEdit && !page.selectingSongs
-            deletePlaylistEnabled: !backend.playlistBusy && !backend.playlistHasMore && !backend.playlistError.length
-                && !backend.playlistDelete.pending && !backend.playlistMove.pending && !backend.playlistRemove.pending
-                && !backend.playlistEdit.pending && !removeRemorse.active
-            onDeletePlaylistRequested: {
-                if (backend.beginPlaylistDelete(page.request))
-                    pageStack.push(Qt.resolvedUrl("DeletePlaylistPage.qml"), {
-                        backend: page.backend, sourcePage: pageStack.previousPage(page)
-                    })
-            }
-            onLibraryActionRequested: {
-                if (page.canEdit) {
-                    if (backend.beginPlaylistEdit(page.request))
-                        pageStack.push(Qt.resolvedUrl("EditPlaylistPage.qml"), {backend: page.backend})
-                } else {
-                    var request = page.request
-                    var controls = page.libraryControls
-                    var apply = function() {
-                        if (page.request === request && page.libraryControls === controls)
-                            backend.changePlaylistLibrary(request)
-                    }
-                    if (controls && controls.inLibrary)
-                        destructiveAction.run(qsTr("Removing playlist from library"), apply)
-                    else
-                        apply()
-                }
-            }
-            onCollectionAction: {
-                if (action === "save") {
-                    if (page.collectionReady && backend.beginPlaylistSelection(backend.playlistSnapshot(), backend.playlistTitle, true))
-                        pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
-                } else if (page.collectionReady && backend.playCollectionAction(action, backend.playlistSnapshot(),
-                        page.playlistId, backend.playlistTitle, page.playlistId, page.originContext()))
-                    pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: backend})
-            }
             showRefresh: true
             refreshEnabled: !backend.playlistBusy && !page.moveState.pending && !page.removal.pending && !removeRemorse.active
             onRefreshRequested: page.request = backend.loadPlaylist(page.playlistId, page.title)
         }
         header: StableListHeader {
+            readonly property string summaryText: collectionSummary.text
+            active: page.status === PageStatus.Active
             view: list
             width: list.width
             PageHeader { title: backend.playlistTitle || page.title || qsTr("Playlist") }
             CollectionSummary {
                 id: collectionSummary
                 header: backend.playlistHeader
-                items: backend.playlistLoaded ? backend.playlistSnapshot() : null
+                items: backend.playlistLoaded ? backend.playlistViewItems : null
                 revision: backend.playlistSongs.count
                 complete: backend.playlistLoaded && !backend.playlistHasMore && !backend.playlistBusy
                     && !backend.playlistError.length && !backend.playlistDynamic
@@ -361,6 +321,14 @@ Page {
                 else if (model.playable && backend.playPlaylist(index, page.playlistId))
                     pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: backend})
             }
+            MoreButton {
+                id: rowMore
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !page.selectingSongs && !!row.menu
+                onClicked: row.openMenu()
+            }
             Label {
                 id: selectionMark
                 anchors.right: parent.right
@@ -383,8 +351,8 @@ Page {
             Column {
                 anchors.left: artwork.right
                 anchors.leftMargin: Theme.paddingMedium
-                anchors.right: selectionMark.visible ? selectionMark.left : parent.right
-                anchors.rightMargin: selectionMark.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
+                anchors.right: selectionMark.visible ? selectionMark.left : rowMore.visible ? rowMore.left : parent.right
+                anchors.rightMargin: selectionMark.visible || rowMore.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
                 anchors.verticalCenter: parent.verticalCenter
                 SongTitle {
                     width: parent.width
@@ -480,4 +448,14 @@ Page {
         } else request = backend.loadPlaylist(playlistId, title)
     }
     Component.onDestruction: backend.closeBrowseView("playlist", request)
+    Connections {
+        target: page
+        onStatusChanged: {
+            if (page.status !== PageStatus.Deactivating || !list.contentItem) return
+            var delegates = list.contentItem.children
+            for (var i = 0; i < delegates.length; ++i)
+                if (typeof delegates[i].closeMenu === "function") delegates[i].closeMenu()
+        }
+    }
+
 }

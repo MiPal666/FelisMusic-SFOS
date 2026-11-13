@@ -1,5 +1,177 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-96 – oddělení zobrazení od živých ListModel řádků
+
+Telefonní ověření: Michal opakovaně prošel původní reprodukci, otevírání různých
+playlistů, návraty a nabídky. V 96 nezaznamenal žádný další pád a opravu schválil.
+Oprava tohoto konkrétního pádu je tím ověřena na Jolle, nejen host testy.
+
+95 na Jolle stále padá, nyní Michal reprodukuje Playlisty → otevřít playlist →
+zpět, bez otevření pulldownu. Nový stack má stejnou cestu jako 94; mezery
+nebyly řešením pádu. GDB zůstal zastavený a po instalaci Qt declarative symbolů
+rozlišil ModelNodeMetaObject::initialize/updateValues při odpojování guardů
+QQmlBinding během zániku QQuickColumn / QQuickListView. Další výpis určil
+m_elementIndex=16 a notifikovanou roli duration. To neurčuje vadnou skladbu;
+řádek modelu je inicializován až během rušení jeho odběratele.
+
+Konkrétní nalezená chyba aplikace: playlistSnapshot() vracel přímo QObject
+obaly playlistResults.get(i). Souhrn (nativní Label), SourceFocus, dostupnost
+akcí a výběrové pomocné výrazy je používaly v reaktivních vazbách. Snapshot
+byl tedy pouze pole živých modelových řádků. Qt při rušení guardů může vytvořit
+jejich dynamický metaobjekt a oznámit změnu do již rušené vazby – odpovídá
+předloženému stacku. Samotný stack neurčil URL/řádek konkrétního QML výrazu.
+
+Backend nyní vlastní playlistViewItems – prosté objekty se zkopírovanými rolemi.
+refreshPlaylistViewItems čte get() pouze imperativně po dávce append, po ověřeném
+odebrání a změně pořadí. Všechny tři cesty clear cache rovnou vyprázdní.
+playlistSnapshot() vrací oddělené pole této cache a nevolá get(). Souhrn,
+lokátor a podmínky dostupnosti čtou stejná prostá data. canMovePlaylistSong
+ověřuje setVideoId také z cache; samotné provedení přesunu zůstává imperativní.
+Zachovány všechny role, zejména playlistVideoId a setVideoId pro rozlišení
+duplicit, i přehrávaná fronta nezávislá na úpravách zdroje. Rating cache je
+nadále samostatná. Nevzniká kopírování celé kolekce při každém append jednotlivé
+skladby – kopie se vytvoří jednou po dávce.
+
+Ověření: 507 testů a 3 QML syntax kontroly. Nový test zakáže model.get po
+vytvoření snapshotu: zobrazení/snapshot musí dál fungovat; přímá změna modelového
+řádku nesmí změnit starou kopii. Další ověřuje append, přesun, ověřené odstranění
+přesného výskytu, potlačení již odebraného výskytu v další dávce a odmítnutí
+neplatného pořadí. Skutečný Qt test souhrnu používá cache a ověřuje přepočet
+průběžného stavu, součtu délek, odstranění a serverového fallbacku délky.
+
+96 je konkrétní oprava úniku živých modelových objektů do zobrazení, ale nativní
+pure-virtual pád může uzavřít až test na Jolle. Host Qt je novější než cílová
+5.6.3; testy netvrdí reprodukci jejího pádu. GDB lze po uchování výpisů ukončit
+pro instalaci 96. Cast a vzhled se v tomto sestavení nemění.
+
+## Sestavení 0.1.0-95 – odstranění vazeb mezi položkami pulldownu
+
+94 na telefonu stále padá. Michal zúžil reprodukci na Playlisty → otevřít
+playlist → vytáhnout pulldown bez výběru → zpět. Cast ani přehrávání nejsou
+nutné. GDB správně zastavil hlavní vlákno na __cxa_pure_virtual. Backtrace:
+QQmlNotifier::emitNotify / QMetaObject::activate / QQmlOpenMetaObject::setValue /
+QObjectData::dynamicMetaObject / QQmlJavaScriptExpression::clearGuards /
+QQmlBinding destructory / QQmlData::destroyed / QObject destructory / Silica.
+Jde o notifikaci během rušení QML vazeb a nativních prvků stránky. Konkrétní
+QML výraz či přesný nativní objekt výpis bez dalších symbolů neurčuje.
+Předchozí ochrana timeru záhlaví v 94 tedy pád neodstranila.
+
+Prověřen místní SDK kód Silica PullDownMenu/MenuItem/PulleyMenuBase. Pulley
+obsahovou Column při zavření skrývá, při rušení také provádí přepolohování.
+BrowseMenu dosud držel pole QObject referencí actionItems a každá mezera
+procházela visible/actionGroup předchozích živých MenuItem. Tím vytvářel
+síť reaktivních vazeb mezi nativními potomky. Navíc effective visible klesne
+při skrytí rodiče i u logicky dostupné akce.
+
+95 tento mechanismus nahrazuje actionLayout tvořeným pouze booleany a názvy
+skupin. Dostupnost se odvozuje z příznaků menu; MenuItem.visible a gapBefore
+čtou stejné prosté hodnoty. Mezery nečtou vlastnosti sousedních položek a menu
+nedrží jejich pole referencí. Zachováno pořadí, texty, enabled, obsluhy a mezery
+mezi viditelnými skupinami. Jde o cílené odstranění nalezeného nebezpečného vzoru
+odpovídajícího oblasti pádu, nikoli o důkaz konkrétního viníka v nativním Qt5.
+Definitivní opravu musí potvrdit nová reprodukce na telefonu.
+
+Michal také upřesnil umístění ⋯: v seznamu Playlisty na pravém konci řádku,
+stejně jako u skladeb. Obal a začátek názvu se vrací na společné levé zarovnání.
+Předchozí umístění mezi obalem a názvem bylo nedorozumění, ne schválený návrh.
+
+Ověření: 505 testů. Nové Qt5 testy ověřují nezávislost mezer na skrytí předka
+a 40 cyklů schování/odebrání potomků menu před jeho zrušením, také zachování
+výpočtu po odstranění potomků. Nativní Silica na hostu není emulována a původní
+pure-virtual pád zde nebyl reprodukován. Dvě změněné QML prošly qmllint.
+95 čeká na telefonní test; 94 ani 93 nejsou schválené. Překlady a backend beze změny.
+
+## Sestavení 0.1.0-94 – opravy dosahu záhlaví, řazení a nabídky playlistů
+
+Michal při testu 93 zjistil nefunkční řazení seznamu Playlisty a upřesnil,
+že ⋯ chce vedle obalů přímo v seznamu playlistů, nikoli u názvu otevřeného
+playlistu. Současně opakovaně zachytil pád při návratu až na úvodní stránku:
+Playlist → přehrávání → Cast → zpět → jiný playlist → místní menu skladby →
+zpět až na Knihovnu. Log má ReferenceError collectionSummary a pak
+pure virtual method called / terminate called without an active exception.
+Cast v tomto výpisu úspěšně potvrdil načtení; log neprokazuje Cast jako příčinu.
+
+Prokázaná chyba 93: id uvnitř ListView.header není dostupné v obsluze mimo
+komponentový kontext záhlaví. Sort handler volal přímo sortChoice.open(),
+panel odkazoval přímo na collectionSummary.text. Záhlaví nyní explicitně
+poskytuje openSort/closeSort a summaryText, používané přes list.headerItem.
+Informace detailu se nevyhodnocují přes rušené záhlaví neaktivní stránky.
+
+Podle obecného pokynu je řazení z pulldown v LibraryPage, CatalogPage (včetně
+Oblíbených, skladeb/alb/interpreta v knihovně) a ContentPage rozbalováno pomocí
+InlineChoice pod nadpisem, bez stránky SectionChoicePage. Formuláře a plné
+obsahové stránky nejsou pouhé nabídky a zůstávají samostatnými stránkami.
+Volby ve Hledání a navigační panel byly již rozbalovací/panelové.
+
+Nabídka celého playlistu se přesunula k obalu v seznamu Playlisty. Tečky nebo
+podržení řádku otevřou PlaylistCollectionMenu nad touto stránkou, bez otevření
+PlaylistPage. Zvolený ListModel řádek se kopíruje. Původní playlist reader
+načte potřebná data; čekání/chyba jsou vidět v panelu. Akce vyžadující celou
+kolekci jsou do úplného načtení neaktivní. Otevření nemění přehrávanou frontu.
+Požadavek i ID se ověřují proti aktuálnímu readeru; stale data nesmí provést
+akci. Znovu použité edit/delete/library/save/play obsluhy zachovávají původní
+kontroly vlastnictví a odpočty. ⋯ u názvu otevřeného playlistu odstraněno.
+
+Ochrana životního cyklu: StableListHeader odložené polohování zastaví již při
+deaktivaci stránky, znovu ověří aktivitu při spuštění a zastaví timer při rušení.
+Otevřená místní menu se zavírají při Deactivating před odstraněním stránky;
+rozbalené řazení se při opuštění zavře. Tato ochrana odstraňuje rizikový přístup
+k rušenému view, ale nenahrazuje zásobník nativního pádu. Na hostu se původní
+pure-virtual pád neprokázal; nelze jej zatím označit za definitivně vysvětlený
+ani opravený. Je nutné zopakovat Michalův přesný postup na Jolle. Pokud pád
+přetrvá, je potřeba nativní backtrace, nikoli další kosmetické pokusy.
+
+Ověření: 503 testů; nový test používá skutečné záhlaví LibraryPage a vyvolává
+řazení přes headerItem. Test menu playlistů ověřuje čekání, kopii cíle,
+nezměněnou frontu, celou kolekci i odmítnutí zastaralého requestu. Qt5 test
+ověřuje zrušení pending header timeru a 40 cyklů vytvoření/rušení záhlaví při
+změnách sdíleného modelu. Devět QML prošlo qmllint, 468 překladů lrelease6.
+Nativní Silica a pád Jolly těmito host testy nejsou simulovány. 94 čeká na
+telefonní test; 93 nebyla schválena a nesmí být v dokumentaci označena za ověřenou.
+
+## Sestavení 0.1.0-93 – viditelné nabídky a kratší pulldown kolekcí
+
+Michal schválil viditelné ⋯ u položek s místní nabídkou, nabídku celé kolekce
+u názvu a úpravu řazení knihovních playlistů. Porovnána odpovídající nabídka
+collectionContextMenu v aktuálním desktop/Main.qml; význam a původní SFOS
+obsluhy akcí jsou zachované, nové je jejich umístění.
+
+Na otevřeném playlistu i detailu alba/interpreta/profilu/podcastu se akce celé
+kolekce přesouvají z pulldown pod ⋯ u názvu. Posuvný CollectionActionPanel
+zachovává mix/náhodné spuštění, zařazení celé kolekce, uložení do playlistu,
+informace, odkazy, knihovní akci i editaci/smazání podle původní dostupnosti.
+Akce zavře panel před spuštěním původního handleru; odpočty a request/ownership
+kontroly se nemění. Panel zabírá nejvýše 80 % bezpečné plochy ve všech orientacích,
+nezavádí novou stránku a zavře se i při opuštění stránky či zapnutí výběru.
+Pulldown obsahuje ovládání stránky a výběru; dávkové akce zůstávají v pulldown.
+
+⋯ jsou na řádcích s existujícím TrackActions/CollectionActions v playlistu,
+frontě, katalogu, hledání a detailu kolekce. Klepnutí volá nativní openMenu(),
+podržení zůstává. Text ponechává místo pro samostatný dotykový cíl. Při výběru
+skladeb tečky mizí a zůstává značka výběru. Běžná editační/ComboBox menu tímto
+nejsou přestavována. Tlačítko má přístupný český název Další akce.
+
+V seznamu Playlisty je Obnovit před Řadit podle…; volba řazení otevírá stávající
+InlineChoice v záhlaví bez přidání stránky a bez druhého viditelného tlačítka.
+Zachovaná výchozí výška ValueButton u ostatních InlineChoice. Knihovní playlisty
+a otevřený playlist nově používají stejný bezpečný viewport podle výřezu.
+
+Ověření: 499 testů, z toho skutečné Qt5 testy nabídky a jejích signálů,
+zakázaných akcí, limitu panelu v orientacích, pořadí menu, programového otevření
+InlineChoice a skutečného klepnutí na ⋯ bez kliknutí na rodičovský řádek.
+Deset dotčených QML prošlo qmllint; 467 českých překladů prošlo lrelease6.
+Nativní gesta a vzhled na Jolle čekají na test 93. Michal potvrdil 92 na telefonu.
+Cast ani backend přehrávání se v 93 nemění.
+
+## Sestavení 0.1.0-92 – decentní zvýraznění režimů přehrávání
+
+Michal schválil označování aktivního Náhodně a Opakovat pouze zvýrazněnou
+barvou ikony a textu (Theme.highlightColor, v jeho ambienci světle modrá).
+Trvalý modrý obdélník odstraněn; běžná krátká odezva při stisku zůstává.
+Vypnuté režimy mají Theme.secondaryColor. Opakování jedné skladby zachovává
+samostatnou ikonu a popisek. Přepínání ani význam režimů se nemění.
+Ověření: qmllint; vizuální test na Jolle čeká. 91 Michal schválil na telefonu.
+
 ## Sestavení 0.1.0-91 – záhlaví seznamů a menu Oblíbené hudby
 
 Michal schválil domluvené změny s mixem před náhodným spuštěním. Menu pouze

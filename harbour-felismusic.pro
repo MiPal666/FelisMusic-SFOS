@@ -110,3 +110,9 @@ DISTFILES += qml/PageWatermark.qml qml/NavigationPanel.qml qml/images/library.sv
 
 qml_root.files += qml/StableListHeader.qml
 DISTFILES += qml/StableListHeader.qml
+
+qml_root.files += qml/MoreButton.qml qml/CollectionActionPanel.qml
+DISTFILES += qml/MoreButton.qml qml/CollectionActionPanel.qml
+
+qml_root.files += qml/PlaylistCollectionMenu.qml
+DISTFILES += qml/PlaylistCollectionMenu.qml

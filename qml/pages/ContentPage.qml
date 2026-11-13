@@ -322,35 +322,10 @@ Page {
         model: rows
         clip: true
         BrowseMenu {
-            collectionInformation: page.selectingSongs ? null : ({kind: page.kind, browseId: page.browseId,
-                title: page.displayTitle, thumbnail: page.artworkUrl, subtitle: page.collectionHeader.creator || "",
-                year: page.collectionHeader.year || "", summaryText: collectionSummary.text,
-                description: page.collectionHeader.description || ""})
-            publicLink: page.selectingSongs ? "" : backend.publicLink({kind: page.kind, browseId: page.browseId})
             backend: page.backend
             showSort: (page.kind === "artist" || page.kind === "upload_artist") && !page.selectingSongs
             sortEnabled: page.sortReady
-            onSortRequested: {
-                var chooser = pageStack.push(Qt.resolvedUrl("SectionChoicePage.qml"), {
-                    backend: page.backend, title: qsTr("Sort by"),
-                    sections: page.sortOptions, currentSection: page.sortOrder
-                })
-                chooser.sectionChosen.connect(function(key) { page.changeSort(key) })
-            }
-            showSourcePlayback: (page.kind === "artist" || page.kind === "upload_artist") && !page.selectingSongs
-            showSourceShuffle: page.kind === "artist"
-            sourceShuffleEnabled: page.artistShuffleReady
-            sourceShuffleText: qsTr("Shuffle artist songs")
-            showSourceMix: true
-            sourceMixEnabled: page.kind === "upload_artist" ? page.uploadMixReady
-                : page.artistPlaybackReady && /^[A-Za-z0-9_-]{1,200}$/.test(page.artistRadioId)
-            sourceMixText: page.kind === "upload_artist" ? qsTr("Start uploaded artist mix") : qsTr("Start artist mix")
-            onSourcePlaybackRequested: page.startSourcePlayback(action)
-            showCollectionActions: ["album", "upload_album", "upload_artist", "podcast"].indexOf(page.kind) >= 0 && !page.selectingSongs
-            collectionReady: page.collectionReady
-            showSaveCollection: (["album", "upload_album", "upload_artist", "podcast"].indexOf(page.kind) >= 0
-                || (page.kind === "profile" && page.section === "videos")) && backend.canRateSongs && !page.selectingSongs
-            saveCollectionEnabled: page.collectionReady && page.selection.every(function(song) { return song.kind !== "episode" }) && !backend.playlistSave.pending
+            onSortRequested: { if (list.headerItem) list.headerItem.openSort() }
             showSelectSongs: page.songList && backend.canRateSongs && !page.selectingSongs
             selectSongsEnabled: page.selectionActionsReady
             onSelectSongsRequested: {
@@ -370,54 +345,46 @@ Page {
                 if (page.beginSelectedSongsSave())
                     pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
             }
-            collectionMixId: page.kind === "upload_artist" ? "" : page.audioPlaylistId
-            libraryActionText: {
-                if (page.selectingSongs || ["album", "artist"].indexOf(page.kind) < 0 || !page.collectionControls || !backend.canRateSongs)
-                    return ""
-                if (page.kind === "artist")
-                    return page.collectionControls.subscribed ? qsTr("Unsubscribe") : qsTr("Subscribe")
-                return page.collectionControls.inLibrary ? qsTr("Remove album from library") : qsTr("Add album to library")
-            }
-            libraryActionEnabled: !page.busy && (page.kind === "artist"
-                ? !backend.artistSubscriptionTarget : !backend.albumLibraryTarget.length)
-            onLibraryActionRequested: {
-                var controls = page.collectionControls
-                var target = page.browseId
-                var artist = page.kind === "artist"
-                var apply = function() {
-                    if (page.browseId !== target || page.collectionControls !== controls)
-                        return
-                    if (artist)
-                        backend.changeArtistSubscription(target, controls)
-                    else
-                        backend.changeAlbumLibrary(target, controls)
-                }
-                if (controls && (artist ? controls.subscribed : controls.inLibrary))
-                    destructiveAction.run(artist ? qsTr("Unsubscribing") : qsTr("Removing album from library"), apply)
-                else
-                    apply()
-            }
-            onCollectionAction: {
-                if (action === "save") {
-                    if (page.collectionReady && backend.beginPlaylistSelection(page.selection, page.displayTitle, true))
-                        pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
-                } else if (page.collectionReady && backend.playCollectionAction(action, page.selection,
-                        "", page.displayTitle, page.audioPlaylistId, page.originContext()))
-                    pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: backend})
-            }
             showRefresh: true
             refreshEnabled: !page.busy && !page.collectionActionPending
             onRefreshRequested: page.reload()
         }
         header: StableListHeader {
+            function openSort() { sortChoice.open() }
+            function closeSort() { sortChoice.close() }
+            readonly property string summaryText: collectionSummary.text
+            active: page.status === PageStatus.Active
             view: list
             width: list.width
             spacing: Theme.paddingSmall
-            PageHeader {
-                title: page.displayTitle || SearchOptions.typeTitle(page.kind)
-                description: (page.kind === "artist" || page.kind === "upload_artist") ? page.sortOptions.filter(function(option) {
-                    return option.key === page.sortOrder
-                })[0].title : ""
+            Item {
+                width: parent.width
+                height: titleHeader.height
+                PageHeader {
+                    id: titleHeader
+                    width: parent.width - headerMore.width - Theme.horizontalPageMargin
+                    title: page.displayTitle || SearchOptions.typeTitle(page.kind)
+                    description: (page.kind === "artist" || page.kind === "upload_artist") ? page.sortOptions.filter(function(option) {
+                        return option.key === page.sortOrder
+                    })[0].title : ""
+                }
+                MoreButton {
+                    id: headerMore
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theme.horizontalPageMargin
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !page.selectingSongs
+                    onClicked: collectionPanel.show()
+                }
+            }
+            InlineChoice {
+                id: sortChoice
+                width: parent.width
+                showButton: false
+                selectedKey: page.sortOrder
+                options: page.sortOptions
+                onOpening: list.positionViewAtBeginning()
+                onChosen: page.changeSort(key)
             }
             Image {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -539,6 +506,14 @@ Page {
                     backend.openResultRequested(rows.get(index))
                 }
             }
+            MoreButton {
+                id: rowMore
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !page.selectingSongs && !!row.menu
+                onClicked: row.openMenu()
+            }
             Label {
                 id: selectionMark
                 anchors.right: parent.right
@@ -561,8 +536,8 @@ Page {
             Column {
                 anchors.left: artwork.right
                 anchors.leftMargin: Theme.paddingMedium
-                anchors.right: selectionMark.visible ? selectionMark.left : parent.right
-                anchors.rightMargin: selectionMark.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
+                anchors.right: selectionMark.visible ? selectionMark.left : rowMore.visible ? rowMore.left : parent.right
+                anchors.rightMargin: selectionMark.visible || rowMore.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
                 anchors.verticalCenter: parent.verticalCenter
                 SongTitle {
                     width: parent.width
@@ -680,4 +655,85 @@ Page {
         else cancelPending()
         backend.closeBrowseView("content", request)
     }
+    CollectionActionPanel {
+        id: collectionPanel
+        backend: page.backend
+        orientation: page.orientation
+        title: page.displayTitle
+        collectionInformation: page.status !== PageStatus.Active || page.selectingSongs ? null : ({kind: page.kind, browseId: page.browseId,
+            title: page.displayTitle, thumbnail: page.artworkUrl, subtitle: page.collectionHeader.creator || "",
+            year: page.collectionHeader.year || "", summaryText: list.headerItem ? list.headerItem.summaryText : "",
+            description: page.collectionHeader.description || ""})
+        publicLink: page.selectingSongs ? "" : backend.publicLink({kind: page.kind, browseId: page.browseId})
+        showSourcePlayback: (page.kind === "artist" || page.kind === "upload_artist") && !page.selectingSongs
+        showSourceShuffle: page.kind === "artist"
+        sourceShuffleEnabled: page.artistShuffleReady
+        sourceShuffleText: qsTr("Shuffle artist songs")
+        showSourceMix: true
+        sourceMixEnabled: page.kind === "upload_artist" ? page.uploadMixReady
+            : page.artistPlaybackReady && /^[A-Za-z0-9_-]{1,200}$/.test(page.artistRadioId)
+        sourceMixText: page.kind === "upload_artist" ? qsTr("Start uploaded artist mix") : qsTr("Start artist mix")
+        onSourcePlaybackRequested: page.startSourcePlayback(action)
+        showCollectionActions: ["album", "upload_album", "upload_artist", "podcast"].indexOf(page.kind) >= 0 && !page.selectingSongs
+        collectionReady: page.collectionReady
+        showSaveCollection: (["album", "upload_album", "upload_artist", "podcast"].indexOf(page.kind) >= 0
+            || (page.kind === "profile" && page.section === "videos")) && backend.canRateSongs && !page.selectingSongs
+        saveCollectionEnabled: page.collectionReady && page.selection.every(function(song) { return song.kind !== "episode" }) && !backend.playlistSave.pending
+        collectionMixId: page.kind === "upload_artist" ? "" : page.audioPlaylistId
+        libraryActionText: {
+            if (page.selectingSongs || ["album", "artist"].indexOf(page.kind) < 0 || !page.collectionControls || !backend.canRateSongs)
+                return ""
+            if (page.kind === "artist")
+                return page.collectionControls.subscribed ? qsTr("Unsubscribe") : qsTr("Subscribe")
+            return page.collectionControls.inLibrary ? qsTr("Remove album from library") : qsTr("Add album to library")
+        }
+        libraryActionEnabled: !page.busy && (page.kind === "artist"
+            ? !backend.artistSubscriptionTarget : !backend.albumLibraryTarget.length)
+        onLibraryActionRequested: {
+            var controls = page.collectionControls
+            var target = page.browseId
+            var artist = page.kind === "artist"
+            var apply = function() {
+                if (page.browseId !== target || page.collectionControls !== controls)
+                    return
+                if (artist)
+                    backend.changeArtistSubscription(target, controls)
+                else
+                    backend.changeAlbumLibrary(target, controls)
+            }
+            if (controls && (artist ? controls.subscribed : controls.inLibrary))
+                destructiveAction.run(artist ? qsTr("Unsubscribing") : qsTr("Removing album from library"), apply)
+            else
+                apply()
+        }
+        onCollectionAction: {
+            if (action === "save") {
+                if (page.collectionReady && backend.beginPlaylistSelection(page.selection, page.displayTitle, true))
+                    pageStack.push(Qt.resolvedUrl("SavePlaylistPage.qml"), {backend: page.backend})
+            } else if (page.collectionReady && backend.playCollectionAction(action, page.selection,
+                    "", page.displayTitle, page.audioPlaylistId, page.originContext()))
+                pageStack.push(Qt.resolvedUrl("QueuePage.qml"), {backend: backend})
+        }
+    }
+    Connections { target: page; onStatusChanged: { if (page.status !== PageStatus.Active) collectionPanel.close() } }
+    Connections { target: page; onSelectingSongsChanged: collectionPanel.close() }
+
+    Connections {
+        target: page
+        onStatusChanged: {
+            if (page.status !== PageStatus.Active && list.headerItem)
+                list.headerItem.closeSort()
+        }
+    }
+
+    Connections {
+        target: page
+        onStatusChanged: {
+            if (page.status !== PageStatus.Deactivating || !list.contentItem) return
+            var delegates = list.contentItem.children
+            for (var i = 0; i < delegates.length; ++i)
+                if (typeof delegates[i].closeMenu === "function") delegates[i].closeMenu()
+        }
+    }
+
 }

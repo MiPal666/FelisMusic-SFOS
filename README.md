@@ -7,7 +7,52 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-91** keeps list titles visible when progressive-loading
+Current build **0.1.0-96** fixes playlist snapshots leaking live ListModel.get()
+objects into display bindings. Qt 5.6 symbols identified ModelNodeMetaObject
+initialization and a duration-role notification while bindings were being
+destroyed. Playlist display data now consists of plain copies refreshed once
+per load batch, verified removal or reorder; clear paths invalidate the cache.
+Occurrence IDs remain intact. Validation: 507 tests and QML syntax checks.
+Michal repeated the original phone reproduction and further playlist/menu
+navigation without a crash and approved the fix in 96.
+Build 95 did not resolve it; its menu-spacing theory was insufficient.
+
+Build **0.1.0-95** replaces pull-down spacing bindings between live
+MenuItem objects with a plain boolean/group layout. GDB on 94 captured the
+pure-virtual failure during QML binding destruction inside native Silica;
+the exact offending expression is not identified by that trace. Removing the
+cross-item dependencies targets this lifetime hazard, but requires the same
+phone reproduction before declaring the crash fixed. Validation: 505 tests,
+including ancestor-hide and child-detach/destruction tests; QML syntax checked.
+Playlist ⋯ buttons are now at the right edge, aligned with track menus.
+
+Build **0.1.0-94** fixes header-component scope errors in sorting and
+collection information. All pull-down sorting uses inline choices. Playlist
+collection actions now open from ⋯ beside the covers in the playlist library,
+without opening a playlist page or replacing the playing queue. Actions wait
+for complete data and reject stale requests. Pending header positioning stops
+on page deactivation; native row menus close before page removal.
+
+Validation: 503 tests, QML syntax and 468 Czech translations. Michal reported a
+repeatable native pure-virtual crash in 93 when returning to the Library hub
+after Cast playback and a track menu. The scope bugs are established; the native
+crash remains unproven on the host. Build 94 needs the exact phone reproduction
+sequence; if it persists, a native backtrace is needed. Build 93 is not approved.
+
+Build **0.1.0-93** adds visible ⋯ buttons to existing track/collection
+context menus; holding a row still opens the same menu. Whole-collection actions
+on detail pages move to a scrollable, cutout-safe panel beside the title, leaving
+a shorter pull-down for page and selection actions. Playlist-library sorting now
+opens inline, with Refresh before Sort. Original action guards and removal
+countdowns remain. Validation: 499 tests, QML syntax and 467 Czech translations;
+phone layout/gesture test pending. Michal approved 92 on the phone.
+
+Build **0.1.0-92** marks enabled shuffle/repeat through icon and text
+highlight color without a persistent rectangular background. Press feedback,
+repeat-single icon and mode switching stay unchanged. QML syntax checked;
+phone visual test pending. Michal approved build 91 on the phone.
+
+Build **0.1.0-91** keeps list titles visible when progressive-loading
 notices change the header height, while preserving the position of readers who
 have scrolled down. Liked Music now orders its menu as output, refresh, select
 all, select songs, sort, start mix, shuffle, navigation. Other menu layouts retain

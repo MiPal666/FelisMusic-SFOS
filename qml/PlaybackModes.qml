@@ -9,7 +9,7 @@ Row {
     BackgroundItem {
         width: modes.width / 2
         height: modes.height
-        highlighted: down || backend.shuffleEnabled
+        highlighted: down
         onClicked: backend.setShuffleEnabled(!backend.shuffleEnabled)
         Icon {
             id: shuffleIcon
@@ -33,7 +33,7 @@ Row {
     BackgroundItem {
         width: modes.width / 2
         height: modes.height
-        highlighted: down || backend.repeatMode !== 0
+        highlighted: down
         onClicked: backend.setRepeatMode((backend.repeatMode + 1) % 3)
         Icon {
             id: repeatIcon
