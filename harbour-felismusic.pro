@@ -94,6 +94,10 @@ qml_root.files += qml/SoundButton.qml qml/QuickSoundPanel.qml
 qml_cover.files += qml/cover/sound.svg qml/cover/muted.svg
 DISTFILES += qml/SoundButton.qml qml/QuickSoundPanel.qml qml/cover/sound.svg qml/cover/muted.svg
 
+python.files += python/felismusic/artist_compat.py
+DISTFILES += python/felismusic/artist_compat.py
+python.files += python/felismusic/artist_diagnostics.py
+DISTFILES += python/felismusic/artist_diagnostics.py
 python.files += python/felismusic/cast_diagnostics.py
 DISTFILES += python/felismusic/cast_diagnostics.py
 

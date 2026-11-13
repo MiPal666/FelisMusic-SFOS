@@ -33,7 +33,7 @@ class NavigationPanelTests(unittest.TestCase):
                 'PageStatus':'QtObject {enum Values { Active=1, Inactive=2, Deactivating=3 }}',
                 'DelayedAction':'Item {property var owner;property bool active:false;function run(message,callback){callback()}}',
                 'ValueButton':'MouseArea { property string label;property string value;implicitHeight:64;height:implicitHeight }',
-                'ContextMenu':'''Item { property bool active:false; height:active?120:0
+                'ContextMenu':'''Item { property bool active:false; property bool closeOnActivation:true; height:active?120:0
 function open(host) {parent=host;active=true}
 function close() {active=false;parent=null} }''',
                 'VerticalScrollDecorator':'Item {}',
@@ -51,7 +51,7 @@ property color highlightDimmerColor:"#123456" }''',
                 qmldir+=('singleton ' if singleton else '')+name+' 1.0 '+name+'.qml\n'
                 (module/(name+'.qml')).write_text(('pragma Singleton\n' if singleton else '')+'import QtQuick 2.6\n'+source+'\n')
             (module/'qmldir').write_text(qmldir)
-            for name in ('BrowseMenu.qml','NavigationPanel.qml','Navigation.js','StableListHeader.qml','CollectionActionPanel.qml','MoreButton.qml','InlineChoice.qml','PlaylistCollectionMenu.qml','Summary.js'):
+            for name in ('BrowseMenu.qml','NavigationPanel.qml','Navigation.js','StableListHeader.qml','CollectionActionPanel.qml','MoreButton.qml','InlineChoice.qml','PlaylistCollectionMenu.qml','Summary.js','TrackActions.qml'):
                 shutil.copy(ROOT/'qml'/name,root/name)
             shutil.copytree(ROOT/'qml/images',root/'images')
             (root/'Harness.qml').write_text('''import QtQuick 2.6

@@ -1,5 +1,111 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-100 – karusel bez záhlaví nesmí shodit interpreta
+
+Telefonní potvrzení: Michal otestoval 100 a opravu schválil. Bruno Mars/G Sony
+se načtou; jejich dostupné sekce podle pozorování YTM tvoří alba a singly,
+nikoli seznam skladeb. Menu a rozbalení více interpretů přijaty už v 97.
+
+Telefonní log 99 určil chybějící header v cestě
+musicCarouselShelfRenderer → header → musicCarouselShelfBasicHeaderRenderer
+→ title → runs → 0. Přibalený ytmusicapi 1.12.3 parse_channel_contents čte tuto
+cestu povinně pro každý karusel při hledání pojmenovaných kategorií. Jeden
+karusel bez záhlaví tak shodí get_artist, i když skladby a ostatní sekce existují.
+Michal potvrdil stejné selhání na desktopu; ten zatím zůstává beze změn.
+
+artist_compat.get_artist používá mělkou kopii klienta i parseru a před kategoriovým
+parserem vynechá pouze musicCarouselShelfRenderer bez klíče header. Nepřepisuje
+sdílenou instanci ani třídy knihovny, nemění původní odpověď a neopakuje síťový
+požadavek. Karusel bez názvu nelze stávajícím parserem zařadit do alb/singlů;
+jeho obsah nevydáváme za jinou kategorii. Pojmenované sekce, jejich browseId/params,
+skladby, shuffle/radio a subscription metadata se zachovávají. Jiné chyby se
+nepotlačují. Adaptér používá detail i čtení podkladů pro ovládání odběru interpreta.
+Přeskočení je viditelné jako artist.untitled_carousels s počtem v konzoli.
+
+Regresní fixture používá skutečné get_artist a Parser z runtime.zip: původní
+API na vloženém bezejmenném karuselu vyvolá přesný KeyError, adaptér vrátí skladby,
+alba a metadata. Testy ověřují nezměněný původní klient/parser/odpověď, shodu
+běžné stránky, propad jiné vady a následné zobrazení/seřazení skladeb.
+Fixture napodobuje doloženou chybějící cestu; není zachycenou celou odpovědí
+Bruna. Telefonní potvrzení opravy je zaznamenáno výše. Diagnostika zůstává zapnutá.
+Ověření: všech 522 automatických testů a git diff --check prošly.
+
+Desktopová oprava je další samostatný úkol po ověření SFOS; nic v desktopovém
+checkoutu v tomto kroku neupraveno.
+
+## Sestavení 0.1.0-99 – přesná cesta chybějícího pole interpreta
+
+První záznam 98 z telefonu: artist.failed / KeyError na
+ytmusicapi.navigation.nav:144 (artist_id UCZn4r7heNOPY-C43YIywnVA).
+Selhalo už get_artist, nikoli následné načítání skladeb. Není tím ještě určená
+konkrétní chybějící položka ani skutečná struktura odpovědi. 99 doplní caller
+(modul/funkce/řádek před nav), lookup_path (očekávaná cesta klíčů parseru)
+a missing_key. Čte jen tyto proměnné z rámce ytmusicapi.navigation.nav;
+root/obsah odpovědi ani text výjimky se nevypisuje. Hodnoty jsou omezené
+na krátké identifikátory a nezáporné indexy; žádné URL/payloady.
+
+Stejný příkaz bez --line-buffered: BusyBox grep na telefonu tuto GNU volbu
+nepodporuje. Znovu otevřít nefunkčního interpreta a porovnat s Gagou.
+Automatické testy používají skutečný nav z přibaleného ytmusicapi a ověřují
+cestu/caller i nepřítomnost tajné hodnoty odpovědi. Oprava načítání zatím
+neprovedena; čekáme na konkrétní cestu z telefonu.
+
+## Sestavení 0.1.0-98 – cílená diagnostika interpretů
+
+97 Michal na Jolle ověřil: pořadí, mezery a rozbalení více interpretů přijaty.
+Bruno Mars a G Sony ale selžou při načítání detailu i mimo lokální nabídku;
+Lady Gaga a HISPA fungují. Webové YTM Bruna otevře. To neurčuje, zda selhává
+API/parser nebo následné stránkování skladeb. 3 Way bez odkazu na interpreta
+zůstává samostatný případ bez potvrzení původu chybějícího ID.
+
+98 mění pouze diagnostiku načítání, bez záložních cest a potlačení chyb.
+Konzole s prefixem FelisMusic Artist rozliší request (včetně otevření session),
+content, artist (get_artist), metadata a songs.page s číslem dávky. songs.batch
+přidá počet položek a příznak pokračování. failed obsahuje typ výjimky a poslední
+modul/funkci/řádek, nikdy text výjimky, tělo odpovědi, cookies, URL ani tokeny.
+Bezpečné artist_id a section umožní rozlišit jednotlivé pokusy. cancelled není
+selhání. Původní výjimka pokračuje do stejné obsluhy chyby v aplikaci.
+
+Po instalaci spustit níže, otevřít nejprve Gaga, potom Bruno Mars a G Sony:
+
+```bash
+sailjail /usr/bin/harbour-felismusic 2>&1 | grep 'FelisMusic Artist'
+```
+
+Celá sada 515 testů prošla; samostatný finální běh všech šesti diagnostických
+testů prošel také (navíc test selhání session se zachováním content_error).
+Diagnostické testy rozlišují chybu API, metadata a druhé dávky, zachování první
+dávky, zrušení a filtrování citlivých údajů. Telefonní záznam 98 zatím čeká;
+příčina chyb Bruna/G Sony není dosud určena ani opravena.
+
+## Sestavení 0.1.0-97 – společné menu skladeb a interpreti bez další stránky
+
+TrackActions je společné pro playlisty/mixy, frontu, knihovní seznamy, historii,
+Oblíbené, hledání a detail kolekcí včetně Nahraných. Nové pořadí: Informace,
+album, interpret, mix, odebrat z playlistu, přidat do playlistu, oba přesuny
+v playlistu, přehrát jako další, přidat na konec fronty, oba přesuny ve frontě,
+odebrat z fronty, návrat ke zdroji, kopírovat/otevřít odkaz. Použitelnost akcí,
+ochrany a signály pro existující odpočet odebrání se nemění.
+
+Všechny viditelné položky mají stejnou nativní výšku Theme.itemSizeSmall;
+ruční nerovnoměrné mezery jsou odstraněny, skryté položky mají nulovou výšku.
+Podmínky nepoužívají odkazy na sousední MenuItem ani živé řádky ListModelu.
+
+Více interpretů rozbalí jména přímo pod volbou interpreta, další klepnutí je
+sbalí. Repeater vkládá MenuItem přímo do nativního sloupce ContextMenu, protože
+Silica aktivuje přímé potomky. Rozbalení nabídku nezavírá, provedení běžné akce
+či výběr interpreta ji zavře. Zavření či změna skladby výběr sbalí. Jediný
+interpret se otevírá přímo; rozlišení nahraného interpreta zůstává zachované.
+Desktop Main.qml má odpovídající přímé otevření / výběr více interpretů;
+SFOS používá rozbalení uvnitř své lokální nabídky.
+
+Ověření: všech 510 automatických testů prošlo, včetně tří nových Qt testů
+produkčního TrackActions. QML syntaxe a git diff --check prošly.
+Qt testy s tenkými náhradami ovládacích
+prvků ověřují pořadí, stejné výšky, podmíněné položky, původní parametry/signály,
+zavírání a výběr interpretů. Gesta a přesné vykreslení nativní Silicy musí
+potvrdit Michal na Jolle; telefonní test 97 zatím čeká.
+
 ## Sestavení 0.1.0-96 – oddělení zobrazení od živých ListModel řádků
 
 Telefonní ověření: Michal opakovaně prošel původní reprodukci, otevírání různých

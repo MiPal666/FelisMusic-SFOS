@@ -342,3 +342,38 @@ odstranění původního native pure-virtual pádu na Qt5.6, pouze datovou izola
 
 Telefonní potvrzení 96: Michal opakovaně otestoval původní reprodukci a návraty
 z různých playlistů i nabídek bez pádu. Konkrétní opravu schválil na Jolle.
+
+## Lokální menu skladby – 97
+
+Společné TrackActions má domluvené pořadí s Informacemi jako první položkou,
+stejnou výšku viditelných řádků a rozbalení více interpretů přímo uvnitř nabídky.
+Jeden interpret se otevře rovnou; nahraní interpreti zachovávají vlastní cestu.
+Význam akcí odpovídá desktopovému Main.qml; SFOS rozložení je záměrně jiné.
+Odebrání dál volá stávající signály a odpočet, přesuny zachovávají přesný index
+výskytu. Automatické Qt testy ověřují pořadí, podmínky, signály i výběr;
+telefonní ověření 97 čeká. Oprava pádu z 96 zůstává zachována.
+
+## Diagnostika detailu interpreta – 98
+
+97 menu a rozbalení interpretů na Jolle přijaty. Bruno Mars/G Sony se však
+nenačtou ani přímým otevřením, zatímco Gaga/HISPA fungují; webové YTM Bruna
+otevře. 98 přidává pouze bezpečné konzolové fáze načítání API, metadata a
+číslované dávky skladeb včetně původu výjimky. Žádný fallback ani změna
+funkčnosti: příčina čeká na záznam z telefonu. 3 Way bez odkazu je oddělený
+případ; z absence položky menu nelze potvrdit, co přesně vrátilo YTM.
+
+99: první telefonní log 98 lokalizoval KeyError do get_artist → nav:144,
+ještě před skladbami. Doplněna očekávaná cesta klíčů a volající parser, bez
+obsahu odpovědi. Konkrétní příčina/opravný zásah stále nepotvrzené.
+
+## Oprava karuselu interpreta – 100
+
+99 telefonní log určil header chybějící v musicCarouselShelfRenderer. SFOS
+artist_compat filtruje jen bezejmenné karusely před kategoriovým parserem
+lokální kopie klienta/parseru; ostatní metadata a chyby zachovává. Čtyři
+regresní testy používají skutečné přibalené ytmusicapi. Oprava na Jolle čeká;
+desktop se stejným problémem se upraví až po ověření SFOS, dosud nezměněn.
+
+Telefonní potvrzení 100: Michal opravu otestoval a schválil. Bruno/G Sony se
+načtou s dostupnými alby/singly; chybějící sekce skladeb sama o sobě není
+selhání stránky. Desktopový přenos stále čeká.

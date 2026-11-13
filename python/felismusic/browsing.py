@@ -1,7 +1,7 @@
 """Album and artist reads, preserving desktop catalogue/library distinctions."""
 from copy import copy
 
-from . import library
+from . import library, artist_diagnostics, artist_compat
 
 
 class BrowseCancelled(Exception):
@@ -195,6 +195,14 @@ def artist_metadata(data):
                              or any(library.song(x)['playable'] for x in (data.get('songs') or {}).get('results') or []))}
 
 
+def _artist_data(api, browse_id):
+    with artist_diagnostics.stage('artist', artist_id=browse_id):
+        data = artist_compat.get_artist(api, browse_id)
+    with artist_diagnostics.stage('metadata', artist_id=browse_id):
+        metadata = artist_metadata(data)
+    return data, metadata
+
+
 def content(api, kind, browse_id, section, cancelled):
     if not library.valid_collection_id(kind, browse_id):
         raise ValueError('Invalid browse ID')
@@ -210,9 +218,8 @@ def content(api, kind, browse_id, section, cancelled):
                 'audioPlaylistId': data.get('audioPlaylistId') or '', 'albumLibrary': controls}
     if section not in ('library', 'songs', 'albums', 'singles') or (section == 'library' and not browse_id.startswith('MPLAUC')):
         raise ValueError('Invalid artist section')
-    data = api.get_artist(browse_id)
+    data, metadata = _artist_data(api, browse_id)
     check(cancelled)
-    metadata = artist_metadata(data)
     fallback = [{'id': browse_id.removeprefix('MPLA'), 'name': metadata['title']}]
     if section == 'library':
         raw = library_artist_songs(api, browse_id, cancelled)
@@ -339,13 +346,17 @@ def content_pages(api, kind, browse_id, section, cancelled, *, radio_id=None):
         from .search_details import pages
         yield from pages(api, kind, browse_id, section, cancelled, radio_id=radio_id)
         return
-    accumulated = []
-    for page in _content_pages(api, kind, browse_id, section, cancelled):
-        if kind == 'artist':
-            accumulated.extend(page['items'])
-            if not page.get('more'):
-                page = dict(page, sortOrders=artist_sort_orders(accumulated, section in ('albums', 'singles')))
-        yield page
+    from contextlib import nullcontext
+    diagnostic = (artist_diagnostics.stage('content', artist_id=browse_id, section=section)
+                  if kind == 'artist' else nullcontext())
+    with diagnostic:
+        accumulated = []
+        for page in _content_pages(api, kind, browse_id, section, cancelled):
+            if kind == 'artist':
+                accumulated.extend(page['items'])
+                if not page.get('more'):
+                    page = dict(page, sortOrders=artist_sort_orders(accumulated, section in ('albums', 'singles')))
+            yield page
 
 
 def _content_pages(api, kind, browse_id, section, cancelled):
@@ -357,8 +368,7 @@ def _content_pages(api, kind, browse_id, section, cancelled):
     if section == 'library' and not browse_id.startswith('MPLAUC'):
         raise ValueError('Invalid library artist')
     check(cancelled)
-    data = api.get_artist(browse_id)
-    metadata = artist_metadata(data)
+    data, metadata = _artist_data(api, browse_id)
     fallback = [{'id': browse_id.removeprefix('MPLA'), 'name': metadata['title']}]
     from .paging import LibraryArtistSongPages, PlaylistPages
     if section == 'library':
@@ -372,8 +382,19 @@ def _content_pages(api, kind, browse_id, section, cancelled):
         if not library.valid_playlist_id(pointer):
             raise ValueError('Invalid artist song shelf')
         pager = PlaylistPages(api, pointer)
-    for tracks, more in read_pages(pager, cancelled):
-        yield dict(metadata, items=[library.song(x, artists=fallback) for x in tracks], more=more)
+    page_number = 0
+    while True:
+        check(cancelled)
+        page_number += 1
+        with artist_diagnostics.stage('songs.page', artist_id=browse_id, section=section, page=page_number):
+            tracks, more = pager.next_page()
+            check(cancelled)
+            items = [library.song(x, artists=fallback) for x in tracks]
+        artist_diagnostics.record('songs.batch', artist_id=browse_id, section=section,
+                                  page=page_number, count=len(items), more=more)
+        yield dict(metadata, items=items, more=more)
+        if not more:
+            break
 
 
 def library_pages(api, cancelled, order=None):

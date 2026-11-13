@@ -55,3 +55,17 @@ identity/params, parser validation and continuation guards remain unchanged.
 The existing collection pager adds upstream `get_library_podcasts` and
 `parse_podcast` for its grid continuation pages. No alternate channel endpoint
 or invented search/library filter is used.
+
+# Artist carousel compatibility (SFOS build 100)
+
+`felismusic/artist_compat.py` is a local adapter for bundled ytmusicapi 1.12.3.
+`ytmusicapi/parsers/i18n.py:parse_channel_contents` requires
+`musicCarouselShelfRenderer.header.musicCarouselShelfBasicHeaderRenderer.title`
+for every carousel; phone diagnostic 99 confirmed KeyError on missing header.
+A copied client/parser excludes only carousels without a header from category
+classification. It does not modify the upstream distribution, original response,
+shared parser or other parsing rules. Untitled carousel contents cannot be
+classified by this upstream parser and are omitted; named categories and songs
+are preserved. Four tests exercise actual bundled get_artist/Parser. Remove or
+reassess the adapter when upgrading ytmusicapi, using the regression fixture.
+Desktop has the same reported issue; porting awaits successful SFOS phone QA.

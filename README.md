@@ -7,7 +7,39 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-96** fixes playlist snapshots leaking live ListModel.get()
+Current build **0.1.0-100** fixes artist reads failing on an untitled carousel:
+ytmusicapi 1.12.3 requires every carousel's header while classifying sections.
+A local client/parser copy excludes only carousels missing that header from
+category parsing. Songs, titled sections and subscription/radio metadata remain
+intact; other failures still propagate. No global monkey patch or extra request
+is used. Tests reproduce the exact missing-key path with the bundled parser.
+Michal confirmed build 100 works on the phone. Bruno Mars/G Sony expose
+albums/singles without a song section in his observed YTM results. Desktop
+has the same reported parser issue and will be handled separately.
+
+Build **0.1.0-99** extends the artist diagnostic with the parser
+caller and expected key path. The first phone record confirmed a KeyError
+inside get_artist, before song pagination, but the missing key was still
+unknown. No response values or exception messages are logged. Loading is
+unchanged; the exact cause still needs the new phone record. Use BusyBox
+`grep 'FelisMusic Artist'` without GNU's unsupported `--line-buffered` option.
+
+Build **0.1.0-98** adds targeted `FelisMusic Artist` terminal records
+for request/session entry, artist fetch, metadata and numbered song pages.
+Failure records contain only error type and code location, without exception
+messages, response bodies, URLs or credentials. Loading behavior and errors
+remain unchanged. This diagnoses the reported Bruno Mars/G Sony failures;
+the cause is still unconfirmed. Michal accepted the shared menu in build 97.
+
+Build **0.1.0-97** reorders the shared track menu with Information
+first, album/artist/mix next, playlist actions, adjacent play-next/add-to-end
+actions, queue edits, source return and sharing. Native rows have uniform
+height in every visibility state. Multiple artists expand inside the menu;
+a single artist opens directly. Existing permissions, removal countdowns and
+action arguments are preserved. Automated Qt coverage exercises order,
+conditional rows, signals and artist selection; phone validation is pending.
+
+Build **0.1.0-96** fixes playlist snapshots leaking live ListModel.get()
 objects into display bindings. Qt 5.6 symbols identified ModelNodeMetaObject
 initialization and a duration-role notification while bindings were being
 destroyed. Playlist display data now consists of plain copies refreshed once

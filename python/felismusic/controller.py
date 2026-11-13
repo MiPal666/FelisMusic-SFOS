@@ -13,7 +13,7 @@ from .session import SessionStore, SessionError, ImportCancelled
 from .paths import cache_directory
 from .webview_profile import finish_pending_reset, request_reset
 from . import library as library_models
-from . import browsing
+from . import browsing, artist_compat
 from . import searching
 
 
@@ -522,7 +522,7 @@ class Controller:
 
         self._start(lane, work)
 
-    def _start_browse(self, lane, request_id, read, *, personal=True):
+    def _start_browse(self, lane, request_id, read, *, personal=True, diagnostic=None):
         key = f"{lane}:{request_id}"
         # A playing partial source owns its reader independently of navigation.
         with self._lock:
@@ -538,7 +538,11 @@ class Controller:
                 self._browse_next[key] = advance
             try:
                 context = self.store.api(cancelled=cancelled) if personal else self._api(cancelled=cancelled)
-                with context as api:
+                with ExitStack() as stack:
+                    if diagnostic is not None:
+                        from .artist_diagnostics import stage
+                        stack.enter_context(stage('request', **diagnostic))
+                    api = stack.enter_context(context)
                     for page in read(api, cancelled):
                         if (page.get("manual") or lane == "upload_mix") and page.get("more"):
                             self.pin_browse(lane, request_id)
@@ -615,7 +619,8 @@ class Controller:
         self._start_browse("content", request_id,
                            lambda api, cancelled: browsing.content_pages(api, kind, browse_id, section, cancelled,
                                **({"radio_id": radio_id} if radio_id is not None and kind == "upload_artist" else {})),
-                           personal=kind.startswith("upload_") or (kind == "podcast" and searching.podcast_id({"browseId": browse_id}) in ("SE", "RDPN")))
+                           personal=kind.startswith("upload_") or (kind == "podcast" and searching.podcast_id({"browseId": browse_id}) in ("SE", "RDPN")),
+                           diagnostic={"artist_id": browse_id, "section": section} if kind == "artist" else None)
 
     def load_mix(self, video_id, request_id):
         self._load_radio(video_id, request_id, "mix")
@@ -832,7 +837,7 @@ class Controller:
                         or not channel_id.startswith("UC") or not isinstance(wanted, bool)):
                     raise ValueError("Invalid artist subscription action")
                 with self.store.api(cancelled=cancel.is_set) as api:
-                    controls = browsing.artist_subscription_controls(api.get_artist(target))
+                    controls = browsing.artist_subscription_controls(artist_compat.get_artist(api, target))
                     if not controls or controls["channelId"] != channel_id:
                         raise ValueError("Artist subscription controls unavailable")
                     if controls["subscribed"] != wanted:
@@ -859,7 +864,7 @@ class Controller:
             if cancel.wait(delay):
                 raise browsing.BrowseCancelled()
             try:
-                controls = browsing.artist_subscription_controls(api.get_artist(browse_id))
+                controls = browsing.artist_subscription_controls(artist_compat.get_artist(api, browse_id))
             except Exception:
                 continue
             if controls and controls["channelId"] != channel_id:
