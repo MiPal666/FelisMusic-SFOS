@@ -377,3 +377,11 @@ desktop se stejným problémem se upraví až po ověření SFOS, dosud nezměn�
 Telefonní potvrzení 100: Michal opravu otestoval a schválil. Bruno/G Sony se
 načtou s dostupnými alby/singly; chybějící sekce skladeb sama o sobě není
 selhání stránky. Desktopový přenos stále čeká.
+
+## Menu knihovních skladeb a názvosloví – 101
+
+Pulldown Skladeb má odsouhlasené pořadí Výstup/Obnovit/Vybrat vše/Vybrat skladby/
+Řadit/Náhodně/Přejít a stejné mezery mezi viditelnými položkami. Akce kolekcí
+nyní jmenují playlist, album, mix či konkrétní obsah, včetně správně skloňovaných
+českých vět. Jde pouze o SFOS uspořádání/texty, ne změnu funkční parity.
+Qt testy ověřují pořadí, mezery a překlady; Michal 101 na Jolle ověřil a schválil.

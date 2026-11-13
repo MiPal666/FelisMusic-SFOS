@@ -39,6 +39,7 @@ Item {
     function close() { collectionPanel.close() }
     CollectionActionPanel {
         id: collectionPanel
+        collectionKind: actions.finitePlaylist ? "playlist" : "mix"
         backend: actions.backend
         orientation: actions.owner ? actions.owner.orientation : Orientation.Portrait
         title: actions.title

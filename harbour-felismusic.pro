@@ -120,3 +120,6 @@ DISTFILES += qml/MoreButton.qml qml/CollectionActionPanel.qml
 
 qml_root.files += qml/PlaylistCollectionMenu.qml
 DISTFILES += qml/PlaylistCollectionMenu.qml
+
+qml_root.files += qml/CollectionLabels.js
+DISTFILES += qml/CollectionLabels.js

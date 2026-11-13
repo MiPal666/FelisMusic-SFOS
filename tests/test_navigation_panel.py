@@ -16,7 +16,7 @@ from test_replay import ROOT
 
 @unittest.skipUnless(importlib.util.find_spec('PyQt5'), 'Qt5 bindings required')
 class NavigationPanelTests(unittest.TestCase):
-    def run_qml(self, body, event_script=""):
+    def run_qml(self, body, event_script="", translate=False):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);module=root/'Sailfish/Silica';module.mkdir(parents=True)
             components={
@@ -51,9 +51,14 @@ property color highlightDimmerColor:"#123456" }''',
                 qmldir+=('singleton ' if singleton else '')+name+' 1.0 '+name+'.qml\n'
                 (module/(name+'.qml')).write_text(('pragma Singleton\n' if singleton else '')+'import QtQuick 2.6\n'+source+'\n')
             (module/'qmldir').write_text(qmldir)
-            for name in ('BrowseMenu.qml','NavigationPanel.qml','Navigation.js','StableListHeader.qml','CollectionActionPanel.qml','MoreButton.qml','InlineChoice.qml','PlaylistCollectionMenu.qml','Summary.js','TrackActions.qml'):
+            for name in ('BrowseMenu.qml','NavigationPanel.qml','Navigation.js','StableListHeader.qml','CollectionActionPanel.qml','MoreButton.qml','InlineChoice.qml','PlaylistCollectionMenu.qml','Summary.js','TrackActions.qml','CollectionLabels.js'):
                 shutil.copy(ROOT/'qml'/name,root/name)
             shutil.copytree(ROOT/'qml/images',root/'images')
+            translation_args=[]
+            if translate:
+                compiled=root/'cs.qm'
+                subprocess.run(['lrelease6',str(ROOT/'translations/harbour-felismusic-cs.ts'),'-qm',str(compiled)],check=True,capture_output=True)
+                translation_args=[str(compiled)]
             (root/'Harness.qml').write_text('''import QtQuick 2.6
 import Sailfish.Silica 1.0
 Item {
@@ -86,6 +91,11 @@ from PyQt5.QtQml import QQmlComponent,QQmlEngine
 from PyQt5.QtCore import QUrl
 app=QGuiApplication([]);engine=QQmlEngine();engine.addImportPath(sys.argv[1]);warnings=[]
 engine.warnings.connect(lambda errors:warnings.extend(e.toString() for e in errors))
+from PyQt5.QtCore import QTranslator
+translator=QTranslator()
+if len(sys.argv)>2:
+ assert translator.load(sys.argv[2])
+ app.installTranslator(translator)
 c=QQmlComponent(engine,QUrl.fromLocalFile(sys.argv[1]+'/Harness.qml'));obj=c.create()
 assert obj is not None,[e.toString() for e in c.errors()]
 from PyQt5.QtQuick import QQuickWindow
@@ -98,7 +108,7 @@ while not obj.property('passed') and clock.elapsed()<1500:
 assert obj.property('passed'),warnings
 assert not warnings,warnings
 '''.replace('EVENT_SCRIPT', event_script)
-            result=subprocess.run([sys.executable,'-B','-c',script,str(root)],env=dict(os.environ,QT_QPA_PLATFORM='offscreen',QT_QUICK_BACKEND='software'),text=True,capture_output=True,timeout=15)
+            result=subprocess.run([sys.executable,'-B','-c',script,str(root)]+translation_args,env=dict(os.environ,QT_QPA_PLATFORM='offscreen',QT_QUICK_BACKEND='software'),text=True,capture_output=True,timeout=15)
             self.assertEqual(result.returncode,0,result.stderr)
 
     def test_spacing_reacts_to_visible_groups_without_empty_or_duplicate_gaps(self):
@@ -517,3 +527,70 @@ obj.setProperty('passed',True)
  }
  Timer {id:finish;interval:30;onTriggered:passed=true}
 ''')
+
+    def test_library_song_order_and_uniform_gaps_in_normal_and_selection_modes(self):
+        self.run_qml('''
+ BrowseMenu {
+  id: menu; backend:bridge; songLibraryLayout:true
+  showRefresh:true; showSort:true; showSelectSongs:true; showSelectAllSongs:true
+  showSourcePlayback:true
+  property string invoked:""
+  onSourcePlaybackRequested:invoked=action
+ }
+ Component.onCompleted: {
+  var items=menuItems(menu).filter(function(item){return item.visible})
+  var expected=["Outputs","Refresh","Select all songs","Select songs","Sort by…","Shuffle songs","Go to…"]
+  check(JSON.stringify(items.map(function(item){return item.text}))===JSON.stringify(expected),"library song order")
+  items[5].clicked();check(menu.invoked==="shuffle","shuffle handler preserved")
+  for(var n=0;n<2;n++) {
+   if(n===1) {
+    menu.showSelectSongs=false;menu.showSort=false;menu.showSourcePlayback=false
+    menu.showSelectionQueueActions=true;menu.showSelectionSave=true
+   }
+   var previous=false
+   for(var i=0;i<menu.actionLayout.length;i++) {
+    var shown=menu.actionLayout[i].shown
+    check(menu.gapBefore(i)===(shown && previous ? Theme.paddingLarge : 0),"equal gaps, mode "+n+" row "+i)
+    if(shown)previous=true
+   }
+  }
+  passed=true
+ }
+''')
+
+    def test_collection_labels_follow_kind_in_both_menu_surfaces(self):
+        self.run_qml('''
+ BrowseMenu {id:menu;backend:bridge;showCollectionActions:true;collectionMixId:"mix";showSaveCollection:true}
+ CollectionActionPanel {id:panel;backend:bridge;showCollectionActions:true;collectionMixId:"mix";showSaveCollection:true}
+ Component.onCompleted: {
+  var kinds=["playlist","album","upload_album","artist","upload_artist","podcast","mix","profile","upload_songs"]
+  var expected=["Shuffle playlist","Shuffle album","Shuffle album","Shuffle artist songs","Shuffle artist songs","Shuffle podcast episodes","Shuffle mix","Shuffle videos","Shuffle songs"]
+  for(var n=0;n<kinds.length;n++) {
+   panel.collectionKind=kinds[n];menu.collectionKind=kinds[n]
+   var action=panel.actions.filter(function(a){return a.key==="shuffle"})[0]
+   check(action.text===expected[n],"concrete collection name for "+kinds[n])
+   check(panel.actions.every(function(a){return a.text.indexOf("collection")<0}),"no technical collection wording")
+   check(menuItems(menu).some(function(item){return item.visible && item.text===expected[n]}),"pulldown labels agree with panel")
+  }
+  passed=true
+ }
+''')
+
+    def test_czech_collection_labels_use_complete_inflected_phrases(self):
+        self.run_qml('''
+ CollectionActionPanel {id:panel;backend:bridge;showCollectionActions:true;collectionMixId:"mix";showSaveCollection:true}
+ function label(key) {return panel.actions.filter(function(a){return a.key===key})[0].text}
+ Component.onCompleted: {
+  panel.collectionKind="album"
+  check(label("mix")==="Spustit mix alba","album genitive")
+  check(label("end")==="Přidat album na konec fronty","album accusative")
+  panel.collectionKind="playlist"
+  check(label("shuffle")==="Přehrát playlist náhodně","playlist label")
+  check(label("mix")==="Spustit mix playlistu","playlist genitive")
+  panel.collectionKind="upload_artist"
+  check(label("next")==="Přehrát skladby interpreta jako další","uploaded artist songs")
+  panel.collectionKind="profile"
+  check(label("save")==="Uložit videa do playlistu…","profile video contents")
+  passed=true
+ }
+''', translate=True)

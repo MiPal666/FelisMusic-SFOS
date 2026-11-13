@@ -1,5 +1,31 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-101 – menu knihovních Skladeb a konkrétní názvy akcí
+
+Telefonní potvrzení: Michal ověřil 101 a schválil ji.
+
+Domluvené pořadí pulldownu Skladeb shora: Zvukový výstup, Obnovit, Vybrat vše,
+Vybrat skladby, Řadit podle…, Přehrát skladby náhodně, Přejít na….
+CatalogPage nastavuje songLibraryLayout jen pro knihovní kategorii songs.
+BrowseMenu sdílí pořadí výběrových voleb s Oblíbenými, ale pro Skladby používá
+stejnou mezeru mezi každými dvěma viditelnými položkami. Skryté akce nezanechají
+mezery, první položka nemá mezeru před sebou. Platí i během výběru skladeb.
+Podmínky se dál počítají z čistých actionLayout dat, ne z vedlejších MenuItem.
+Obsah stránky a logika akcí se nemění.
+
+CollectionLabels.js poskytuje celé přeložené fráze podle obsahu: playlist,
+album (včetně nahraného), mix, skladby interpreta, podcast, videa profilu
+nebo seznam skladeb. Nahrazuje obecné „kolekce“ ve společném pulldownu i panelu
+akcí kolekce. Vlastníci panelů předávají skutečný typ; akční klíče, oprávnění,
+načítání a odpočty zůstávají. Čeština překládá celé věty, nikoli skládání
+podstatného jména s předložkami (album/alba, playlist/playlistu).
+
+Qt testy pokrývají pořadí a mezery běžných/výběrových Skladeb, signál shuffle,
+shodu textů v pulldownu/panelu pro všechny podporované typy a skutečné české
+překlady přes zkompilovaný QM. Všech 525 testů, QML syntaxe a git diff --check prošly.
+Nativní vzhled 101 Michal ověřil a schválil.
+Desktop ani další funkce se v tomto kroku neupravují.
+
 ## Sestavení 0.1.0-100 – karusel bez záhlaví nesmí shodit interpreta
 
 Telefonní potvrzení: Michal otestoval 100 a opravu schválil. Bruno Mars/G Sony

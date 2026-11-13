@@ -231,6 +231,7 @@ Page {
         model: rows
         BrowseMenu {
             likedMusicLayout: page.category === "liked"
+            songLibraryLayout: page.category === "songs"
             backend: page.backend
             showSort: page.sortable && !page.isUploads && page.category !== "profiles" && page.category !== "podcasts" && !page.selectingSongs
             sortEnabled: backend.ready && backend.canRateSongs && !page.busy

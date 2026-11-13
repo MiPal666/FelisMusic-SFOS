@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import "CollectionLabels.js" as CollectionLabels
 
 PullDownMenu {
     id: menu
@@ -8,6 +9,9 @@ PullDownMenu {
     property var collectionInformation: null
     property string currentDestination: ""
     property bool refreshBeforeSort: false
+    property bool songLibraryLayout: false
+    readonly property bool selectionFirstLayout: likedMusicLayout || songLibraryLayout
+    property string collectionKind: "songs"
     property bool likedMusicLayout: false
     property bool showSort: false
     property bool sortEnabled: false
@@ -59,28 +63,28 @@ PullDownMenu {
     readonly property var actionLayout: [
         {shown: true, group: "system"},
         {shown: menu.showClearQueue, group: "destructive"},
-        {shown: !menu.likedMusicLayout && !menu.refreshBeforeSort && menu.showSort, group: "browse"},
+        {shown: !menu.selectionFirstLayout && !menu.refreshBeforeSort && menu.showSort, group: "browse"},
         {shown: menu.showRefresh, group: "browse"},
-        {shown: menu.likedMusicLayout && (menu.showSelectAllSongs), group: "selection"},
-        {shown: menu.likedMusicLayout && (menu.showSelectSongs), group: "selection"},
-        {shown: (menu.likedMusicLayout || menu.refreshBeforeSort) && menu.showSort, group: "browse"},
-        {shown: menu.likedMusicLayout && (menu.showSourcePlayback && menu.showSourceMix), group: "playback"},
-        {shown: menu.likedMusicLayout && (menu.showSourcePlayback && menu.showSourceShuffle), group: "playback"},
+        {shown: menu.selectionFirstLayout && (menu.showSelectAllSongs), group: "selection"},
+        {shown: menu.selectionFirstLayout && (menu.showSelectSongs), group: "selection"},
+        {shown: (menu.selectionFirstLayout || menu.refreshBeforeSort) && menu.showSort, group: "browse"},
+        {shown: menu.selectionFirstLayout && (menu.showSourcePlayback && menu.showSourceMix), group: "playback"},
+        {shown: menu.selectionFirstLayout && (menu.showSourcePlayback && menu.showSourceShuffle), group: "playback"},
         {shown: menu.libraryActionText.length > 0, group: "library"},
         {shown: menu.showDeletePlaylist, group: "destructive"},
-        {shown: !menu.likedMusicLayout && (menu.showSourcePlayback && menu.showSourceShuffle), group: "playback"},
-        {shown: !menu.likedMusicLayout && (menu.showSourcePlayback && menu.showSourceMix), group: "playback"},
+        {shown: !menu.selectionFirstLayout && (menu.showSourcePlayback && menu.showSourceShuffle), group: "playback"},
+        {shown: !menu.selectionFirstLayout && (menu.showSourcePlayback && menu.showSourceMix), group: "playback"},
         {shown: menu.showCollectionActions, group: "playback"},
         {shown: menu.showCollectionActions && menu.collectionMixId.length > 0, group: "playback"},
         {shown: menu.showCollectionActions, group: "enqueue"},
         {shown: menu.showCollectionActions, group: "enqueue"},
-        {shown: !menu.likedMusicLayout && (menu.showSelectSongs), group: "selection"},
+        {shown: !menu.selectionFirstLayout && (menu.showSelectSongs), group: "selection"},
         {shown: menu.showSaveCollection, group: "save"},
         {shown: menu.showSelectionQueueActions, group: "enqueue"},
         {shown: menu.showSelectionQueueActions, group: "enqueue"},
         {shown: menu.showSelectionSave, group: "save"},
         {shown: menu.showSelectionRemove, group: "destructive"},
-        {shown: !menu.likedMusicLayout && (menu.showSelectAllSongs), group: "selection"},
+        {shown: !menu.selectionFirstLayout && (menu.showSelectAllSongs), group: "selection"},
         {shown: !!menu.collectionInformation, group: "information"},
         {shown: menu.publicLink.length > 0, group: "share"},
         {shown: menu.publicLink.length > 0, group: "share"},
@@ -92,7 +96,8 @@ PullDownMenu {
         for (var i = index - 1; i >= 0; --i) {
             var previous = actionLayout[i]
             if (previous.shown)
-                return previous.group === current.group ? Theme.paddingMedium : Theme.paddingLarge
+                return menu.songLibraryLayout ? Theme.paddingLarge
+                    : previous.group === current.group ? Theme.paddingMedium : Theme.paddingLarge
         }
         return 0
     }
@@ -231,7 +236,7 @@ PullDownMenu {
         id: collectionShuffleAction
         property string actionGroup: "playback"
         height: visible ? implicitHeight : 0
-        text: qsTr("Shuffle collection")
+        text: CollectionLabels.text(menu.collectionKind, "shuffle")
         visible: menu.actionLayout[13].shown
         enabled: menu.collectionReady
         onClicked: menu.collectionAction("shuffle")
@@ -241,7 +246,7 @@ PullDownMenu {
         id: collectionMixAction
         property string actionGroup: "playback"
         height: visible ? implicitHeight : 0
-        text: qsTr("Start collection mix")
+        text: CollectionLabels.text(menu.collectionKind, "mix")
         visible: menu.actionLayout[14].shown
         enabled: menu.collectionReady
         onClicked: menu.collectionAction("mix")
@@ -251,7 +256,7 @@ PullDownMenu {
         id: collectionNextAction
         property string actionGroup: "enqueue"
         height: visible ? implicitHeight : 0
-        text: qsTr("Play collection next")
+        text: CollectionLabels.text(menu.collectionKind, "next")
         visible: menu.actionLayout[15].shown
         enabled: menu.collectionReady
         onClicked: menu.collectionAction("next")
@@ -261,7 +266,7 @@ PullDownMenu {
         id: collectionEndAction
         property string actionGroup: "enqueue"
         height: visible ? implicitHeight : 0
-        text: qsTr("Add collection to end of queue")
+        text: CollectionLabels.text(menu.collectionKind, "end")
         visible: menu.actionLayout[16].shown
         enabled: menu.collectionReady
         onClicked: menu.collectionAction("end")
@@ -280,7 +285,7 @@ PullDownMenu {
     MenuItem {
         id: saveCollectionAction
         property string actionGroup: "save"
-        text: qsTr("Save collection to playlist…")
+        text: CollectionLabels.text(menu.collectionKind, "save")
         visible: menu.actionLayout[18].shown
         height: visible ? implicitHeight : 0
         enabled: menu.saveCollectionEnabled

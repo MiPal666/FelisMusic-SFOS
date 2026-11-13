@@ -657,6 +657,7 @@ Page {
     }
     CollectionActionPanel {
         id: collectionPanel
+        collectionKind: page.kind
         backend: page.backend
         orientation: page.orientation
         title: page.displayTitle

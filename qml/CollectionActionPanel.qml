@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import "CollectionLabels.js" as CollectionLabels
 
 Item {
     id: panel
@@ -10,6 +11,7 @@ Item {
     property var backend
     property string publicLink: ""
     property var collectionInformation: null
+    property string collectionKind: "songs"
     property bool showSourcePlayback: false
     property bool showSourceShuffle: true
     property bool sourceShuffleEnabled: false
@@ -56,12 +58,12 @@ Item {
             if (visible) result.push({key:key, text:text, group:group, enabled:!!enabled})
         }
         add("source:mix", sourceMixText, "playback", showSourcePlayback && showSourceMix, sourceMixEnabled)
-        add("mix", qsTranslate("BrowseMenu", "Start collection mix"), "playback", showCollectionActions && collectionMixId.length > 0, collectionReady)
+        add("mix", CollectionLabels.text(panel.collectionKind, "mix"), "playback", showCollectionActions && collectionMixId.length > 0, collectionReady)
         add("source:shuffle", sourceShuffleText, "playback", showSourcePlayback && showSourceShuffle, sourceShuffleEnabled)
-        add("shuffle", qsTranslate("BrowseMenu", "Shuffle collection"), "playback", showCollectionActions, collectionReady)
-        add("next", qsTranslate("BrowseMenu", "Play collection next"), "enqueue", showCollectionActions, collectionReady)
-        add("end", qsTranslate("BrowseMenu", "Add collection to end of queue"), "enqueue", showCollectionActions, collectionReady)
-        add("save", qsTranslate("BrowseMenu", "Save collection to playlist…"), "save", showSaveCollection, saveCollectionEnabled)
+        add("shuffle", CollectionLabels.text(panel.collectionKind, "shuffle"), "playback", showCollectionActions, collectionReady)
+        add("next", CollectionLabels.text(panel.collectionKind, "next"), "enqueue", showCollectionActions, collectionReady)
+        add("end", CollectionLabels.text(panel.collectionKind, "end"), "enqueue", showCollectionActions, collectionReady)
+        add("save", CollectionLabels.text(panel.collectionKind, "save"), "save", showSaveCollection, saveCollectionEnabled)
         add("info", qsTranslate("BrowseMenu", "Information"), "info", !!collectionInformation, true)
         add("copy", qsTranslate("BrowseMenu", "Copy link"), "share", publicLink.length > 0, true)
         add("open", qsTranslate("BrowseMenu", "Open link in browser"), "share", publicLink.length > 0, true)

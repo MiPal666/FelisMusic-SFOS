@@ -7,7 +7,15 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-100** fixes artist reads failing on an untitled carousel:
+Current build **0.1.0-101** orders the library Songs pull-down as Outputs,
+Refresh, Select all, Select songs, Sort, Shuffle and Go to, with uniform gaps
+between visible entries. Collection action labels now name playlists, albums,
+mixes or the actual song/video/episode content. Complete translated phrases
+preserve Czech grammar. Action behavior remains unchanged; Qt tests cover menu
+order, selection spacing, entity labels and compiled Czech translations.
+Michal verified and approved build 101 on the phone.
+
+Build **0.1.0-100** fixes artist reads failing on an untitled carousel:
 ytmusicapi 1.12.3 requires every carousel's header while classifying sections.
 A local client/parser copy excludes only carousels missing that header from
 category parsing. Songs, titled sections and subscription/radio metadata remain

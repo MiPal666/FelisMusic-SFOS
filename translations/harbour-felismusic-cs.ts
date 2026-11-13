@@ -1821,4 +1821,143 @@
       <translation>Načítám akce playlistu…</translation>
     </message>
   </context>
+  <context>
+    <name>CollectionLabels</name>
+    <message>
+      <source>Shuffle playlist</source>
+      <translation>Přehrát playlist náhodně</translation>
+    </message>
+    <message>
+      <source>Start playlist mix</source>
+      <translation>Spustit mix playlistu</translation>
+    </message>
+    <message>
+      <source>Play playlist next</source>
+      <translation>Přehrát playlist jako další</translation>
+    </message>
+    <message>
+      <source>Add playlist to end of queue</source>
+      <translation>Přidat playlist na konec fronty</translation>
+    </message>
+    <message>
+      <source>Save playlist to playlist…</source>
+      <translation>Uložit playlist do playlistu…</translation>
+    </message>
+    <message>
+      <source>Shuffle album</source>
+      <translation>Přehrát album náhodně</translation>
+    </message>
+    <message>
+      <source>Start album mix</source>
+      <translation>Spustit mix alba</translation>
+    </message>
+    <message>
+      <source>Play album next</source>
+      <translation>Přehrát album jako další</translation>
+    </message>
+    <message>
+      <source>Add album to end of queue</source>
+      <translation>Přidat album na konec fronty</translation>
+    </message>
+    <message>
+      <source>Save album to playlist…</source>
+      <translation>Uložit album do playlistu…</translation>
+    </message>
+    <message>
+      <source>Shuffle mix</source>
+      <translation>Přehrát mix náhodně</translation>
+    </message>
+    <message>
+      <source>Start mix</source>
+      <translation>Spustit mix</translation>
+    </message>
+    <message>
+      <source>Play mix next</source>
+      <translation>Přehrát mix jako další</translation>
+    </message>
+    <message>
+      <source>Add mix to end of queue</source>
+      <translation>Přidat mix na konec fronty</translation>
+    </message>
+    <message>
+      <source>Save mix to playlist…</source>
+      <translation>Uložit mix do playlistu…</translation>
+    </message>
+    <message>
+      <source>Shuffle artist songs</source>
+      <translation>Přehrát skladby interpreta náhodně</translation>
+    </message>
+    <message>
+      <source>Start artist mix</source>
+      <translation>Spustit mix interpreta</translation>
+    </message>
+    <message>
+      <source>Play artist songs next</source>
+      <translation>Přehrát skladby interpreta jako další</translation>
+    </message>
+    <message>
+      <source>Add artist songs to end of queue</source>
+      <translation>Přidat skladby interpreta na konec fronty</translation>
+    </message>
+    <message>
+      <source>Save artist songs to playlist…</source>
+      <translation>Uložit skladby interpreta do playlistu…</translation>
+    </message>
+    <message>
+      <source>Shuffle podcast episodes</source>
+      <translation>Přehrát epizody podcastu náhodně</translation>
+    </message>
+    <message>
+      <source>Start podcast mix</source>
+      <translation>Spustit mix podcastu</translation>
+    </message>
+    <message>
+      <source>Play podcast next</source>
+      <translation>Přehrát podcast jako další</translation>
+    </message>
+    <message>
+      <source>Add podcast to end of queue</source>
+      <translation>Přidat podcast na konec fronty</translation>
+    </message>
+    <message>
+      <source>Save podcast to playlist…</source>
+      <translation>Uložit podcast do playlistu…</translation>
+    </message>
+    <message>
+      <source>Shuffle videos</source>
+      <translation>Přehrát videa náhodně</translation>
+    </message>
+    <message>
+      <source>Start video mix</source>
+      <translation>Spustit mix videí</translation>
+    </message>
+    <message>
+      <source>Play videos next</source>
+      <translation>Přehrát videa jako další</translation>
+    </message>
+    <message>
+      <source>Add videos to end of queue</source>
+      <translation>Přidat videa na konec fronty</translation>
+    </message>
+    <message>
+      <source>Save videos to playlist…</source>
+      <translation>Uložit videa do playlistu…</translation>
+    </message>
+    <message>
+      <source>Shuffle songs</source>
+      <translation>Přehrát skladby náhodně</translation>
+    </message>
+    <message>
+      <source>Play songs next</source>
+      <translation>Přehrát skladby jako další</translation>
+    </message>
+    <message>
+      <source>Add songs to end of queue</source>
+      <translation>Přidat skladby na konec fronty</translation>
+    </message>
+    <message>
+      <source>Save songs to playlist…</source>
+      <translation>Uložit skladby do playlistu…</translation>
+    </message>
+  </context>
 </TS>
