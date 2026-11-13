@@ -36,9 +36,10 @@ Item {
         anchors.right: parent.right
         anchors.rightMargin: Theme.horizontalPageMargin
         anchors.verticalCenter: parent.verticalCenter
+        SoundButton { backend: bar.backend }
         IconButton {
             icon.source: (backend.playing || backend.waitingForRadio || backend.waitingForSource) ? "image://theme/icon-m-pause" : "image://theme/icon-m-play"
-            enabled: backend.ready && !backend.preparing
+            enabled: backend.ready && !backend.preparing && !backend.outputBusy
             onClicked: backend.togglePlayback()
         }
         IconButton {

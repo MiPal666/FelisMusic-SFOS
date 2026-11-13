@@ -16,7 +16,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const queue=vm.createContext({});
 vm.runInContext(fs.readFileSync(process.argv[1],'utf8').replace(/^\.pragma library\s*\n/,''),queue);
 const calls=[];
-const state={queueTitle:"Mix",queueSourceId:"RDmix",shuffleEnabled:false,rebuildQueueView(){state._queueViewOrder=state._playOrder.slice()},sourceViewClosed:false,_sourceContext:{destination:"playlist",playlistId:"RDmix",generated:true},_sourceOffset:10,Queue:queue,qsTr:s=>s,ready:true,sourceLoading:true,sourceDynamic:true,sourceFetching:false,sourceRetryAvailable:false,
+const state={castSelected:false,outputBusy:false,queueTitle:"Mix",queueSourceId:"RDmix",shuffleEnabled:false,rebuildQueueView(){state._queueViewOrder=state._playOrder.slice()},sourceViewClosed:false,_sourceContext:{destination:"playlist",playlistId:"RDmix",generated:true},_sourceOffset:10,Queue:queue,qsTr:s=>s,ready:true,sourceLoading:true,sourceDynamic:true,sourceFetching:false,sourceRetryAvailable:false,
  waitingForSource:false,_sourceLane:'playlist',_sourceRequest:7,_playlistRequest:7,
  playlistDynamic:true,playlistHasMore:true,playlistBusy:false,preparing:false,_autoAdvance:true,
  _queueSnapshot:queue.snapshot(Array.from({length:10},(_,i)=>({videoId:String(i).padStart(11,'0')}))),

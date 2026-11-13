@@ -6,7 +6,7 @@ Item {
     property var backend
     property int trackRevision: 0
     readonly property bool hasTrack: !!backend.currentSong.videoId
-    readonly property bool waiting: backend.preparing || backend.waitingForRadio || backend.waitingForSource
+    readonly property bool waiting: backend.outputBusy || backend.preparing || backend.waitingForRadio || backend.waitingForSource
     readonly property string trackId: hasTrack
         ? "/cz/feliscatus/felismusic/track/t" + trackRevision
         : "/org/mpris/MediaPlayer2/TrackList/NoTrack"
@@ -46,6 +46,8 @@ Item {
         serviceName: "harbour_felismusic"
         identity: "FelisMusic"
         desktopEntry: "harbour-felismusic"
+        volume: backend.outputVolume
+        onVolumeRequested: backend.setOutputVolume(volume)
         canControl: true
         canQuit: false
         canRaise: false

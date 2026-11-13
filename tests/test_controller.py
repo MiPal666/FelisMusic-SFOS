@@ -1174,6 +1174,26 @@ class ControllerTests(unittest.TestCase):
         self.join()
         self.assertEqual(self.messages,[("catalog_error",{"request":3})])
 
+    def test_cast_prefetch_resolves_url_instead_of_downloading_local_file(self):
+        manager=Mock();manager.active=True
+        self.controller._outputs=manager
+        self.controller.prepare=Mock(side_effect=AssertionError("No local Cast download"))
+        self.controller.prefetch("ojvldIzbaMo")
+        manager.prefetch.assert_called_once_with("ojvldIzbaMo")
+        self.controller.prepare.assert_not_called()
+
+    def test_return_file_ownership_is_released_on_cancel(self):
+        manager=Mock();self.controller._outputs=manager
+        path=self.root/"return.m4a";path.write_bytes(b"audio")
+        self.controller._prepare_track=Mock(return_value=PreparedAudio(path,"test"))
+        self.controller.select_output("local",{"videoId":"ojvldIzbaMo"},12)
+        args=manager.return_local.call_args.args
+        result=args[1](lambda:False)
+        self.assertIn(result.uri,self.controller._files)
+        args[2](result.uri)
+        self.assertNotIn(result.uri,self.controller._files)
+        self.assertFalse(path.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

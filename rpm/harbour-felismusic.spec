@@ -1,7 +1,7 @@
 Name:       harbour-felismusic
 Summary:    Native YouTube Music player for Sailfish OS
 Version:    0.1.0
-Release:    81
+Release:    85
 Group:      Qt/Qt
 License:    GPL-3.0-or-later
 Source0:    %{name}-%{version}.tar.bz2
@@ -37,7 +37,7 @@ Python libraries and ARM64 Deno are bundled; no development venv is required.
 %setup -q -n %{name}-%{version}
 
 %build
-test -f vendor/runtime.zip || { echo "Run python3 -B tools/prepare_vendor.py on the build host first"; exit 1; }
+python3 tools/prepare_vendor.py --check || { echo "Run bash tools/build-rpm.sh or python3 -B tools/prepare_vendor.py --update on the build host first"; exit 1; }
 %qmake5 FELISMUSIC_VERSION=%{version}-%{release}
 %make_build
 

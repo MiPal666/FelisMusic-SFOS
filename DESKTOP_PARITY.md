@@ -1,9 +1,12 @@
 # Funkční srovnání SFOS a desktopu
 
-Stav 2026-11-12: SFOS **72 Profily/Podcasty potvrzeno jako funkční na Jolle**;
-**73 pořadí Nahraných a výchozí Alba potvrzeno jako funkční na Jolle**. Desktopový checkout **1.0.1**.
-391 automatických testů. Technická mapa desktopových funkcí a testů je v
-[DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
+Stav 2026-11-13: **85 na Jolle: všechna Michalem vyzkoušená přepnutí mezi různými
+výstupy prošla bez zobrazené chyby**. Rychlé ovládání zvuku, český název a lišta
+na Výstupech přijaty v 83. Fyzická tlačítka Jolly Cast neovládají.
+Dřívější timeout 84 se v 85 nereprodukoval; příčina nepotvrzená, diagnostika
+zůstává připravená. 479 automatických testů. Další krok: Michalův průchod
+ovládáním/designem, následné UI úpravy a závěrečná kontrola RC.
+Desktopový checkout **1.0.1**; [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
 
 Dohodnutý plán zahrnuje zbývající desktopové funkce uvedené níže, přizpůsobené
 SFOS. Označení RC samo o sobě tento rozsah nezužuje. Hledání a jeho rozsahy,
@@ -105,8 +108,8 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 | Nativní mobilní navigace a kompaktní přehrávač | Hotovo | Přejít na…, Účet, verze včetně RPM release, page stack, spodní přehrávač. |
 | Ovládání z minimalizované aplikace | Hotovo, obal v 80 ověřen na Jolle | Play/Pause a Stop; obal zachovaný při pauze/Stop. Při spuštění bez skladby, chybějícím/načítaném/chybném obalu lokální logo. 435 testů. MPRIS je samostatná integrace. |
 | Systémové MPRIS / ovládání z Bluetooth | Ověřeno v 63 | Amber.Mpris předává metadata a ovládání přehrávání, další/předchozí a seek. Michal potvrdil funkčnost bloku 62 na Jolle. |
-| Chromecast a skupiny, přepínání výstupů | Chybí | Desktop má samostatnou discovery, ovladače a ochrany ztráty spojení. |
-| Hlasitost/mute z aplikace | Chybí | SFOS dosud spoléhá na systémovou hlasitost; není to desktopový ovladač hlasitosti výstupu. |
+| Chromecast a skupiny, přepínání výstupů | 82 přijato na Jolle v rozsahu zkoušených funkcí | Opt-in discovery audio/skupin, přímé URL/fallback/prefetch, pozice/pauza, ACK a ochrany starých výsledků, návrat lokálně a ztráta spojení bez automatického spuštění telefonu. |
+| Hlasitost/mute z aplikace | 82 přijato na Jolle v rozsahu zkoušených funkcí | Lokální gain/mute aplikace, skutečná receiver hlasitost/mute, směrované MPRIS Volume. Systémová hlasitost dál ovlivňuje telefon; fyzická tlačítka podle testu 82 Cast neovládají. V 83 rychlý panel a cover mute čekají na test. |
 | Čeština a anglický fallback podle prostředí | Hotovo v rozsahu SFOS UI | SFOS má český katalog, angličtina je zdrojový text; desktop má vlastní širší překladové katalogy. |
 
 Obnova uložené fronty po restartu se zde nepočítá jako mezera vůči hotovému
@@ -135,6 +138,21 @@ zmíněné ve starém plánu bez odpovídajícího současného GUI volání.
    vlastní integraci a ověření, nepředpokládat ji automaticky.
 8. Michal projde celou funkční aplikaci a navrhne konečné ovládání/design;
    rozsáhlé přeuspořádání nabídek odložit do této fáze.
+
+## Závěrečná kontrola před RC – dohodnuto po 81
+
+Po Castu/výstupech/hlasitosti následuje Michalův průchod ovládáním a návrhy
+designu, jejich implementace a společné ověření. Poté ověřit čistou instalaci
+i aktualizaci, restart a zachování přihlášení; přehrávání na pozadí, zamčený
+displej a sluchátka; výpadek/obnovu sítě a záložní resolver; přechody telefon/Cast,
+ztrátu zařízení a vzdálenou hlasitost; výřez, orientace, dlouhé názvy, mezery
+v nabídkách a překlady. Zbývající odlišnosti od desktopu výslovně posoudit,
+nepovažovat je automaticky za další povinné velké bloky vývoje.
+
+Michal připomněl první přihlášení: zbytečné načítání celé webové aplikace YTM.
+Při závěrečném průchodu porovnat desktopový přihlašovací tok a omezit toto
+načítání, pokud to dovolí ověření a uložení relace. Jde o poznámku k pozdějšímu
+řešení, nikoli pokyn nyní měnit přihlašování nebo rušit funkční ověření účtu.
 
 Návrat ke zdroji: uchovat zdroj a identitu výskytu už při úpravě fronty.
 Od 81 „Přejít ke zdroji“ v nabídce konkrétní skladby ve Frontě

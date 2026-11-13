@@ -274,8 +274,11 @@ následníka podle aktuálního poslechu. Není to garantované gapless přehrá
 
 Cast: `get_audio_stream`, `CastStreamCache`, `_prefetch_cast_stream` a ovladače
 výstupů; pracuje s URL, nikoli s lokálním audio souborem telefonu. Přepnutí,
-ztráta spojení a opožděné příkazy mají vlastní ochrany. Přenos na SFOS je budoucí
-samostatný krok, nepřenášet desktopové Qt6/GStreamer implementace bez adaptéru.
+ztráta spojení a opožděné příkazy mají vlastní ochrany. SFOS 82 přidává
+Qt-free cast_discovery/cast_transport/cast a nativní OutputControl/OutputsPage;
+fronta i Amber.Mpris používají tentýž aktivní výstup. Automatické testy pokrývají
+přepnutí/rollback/rušení/ztrátu/volume; skutečné přijímače a fyzická tlačítka Jolly
+zatím ověřeny nejsou. Desktopový Qt6/GStreamer se do mobilu nepřenáší.
 
 Přihlášení: `LoginCandidate` ověří kandidátní credentials přes API a teprve pak
 je zveřejní. `AuthManager` v jádru řeší izolovaný browser profil. SFOS používá

@@ -18,7 +18,7 @@ class SystemCommandsTests(unittest.TestCase):
         script = r'''
 const assert=require('node:assert/strict'),vm=require('node:vm');
 const calls=[];
-const state={ready:true,mixBusy:false,preparing:false,waitingForRadio:false,waitingForSource:false,
+const state={castSelected:false,outputBusy:false,ready:true,mixBusy:false,preparing:false,waitingForRadio:false,waitingForSource:false,
  playing:true,hasSource:true,queueIndex:0,currentSong:{videoId:'same'},
  audio:{pause(){calls.push('pause');state.playing=false},play(){calls.push('play');state.playing=true}},
  stop(){calls.push('stop');state.preparing=false;state.waitingForRadio=false;state.waitingForSource=false;state.playing=false},
@@ -58,6 +58,8 @@ Item {
  objectName: "mpris-test"
  PROPERTIES
  property int playbackStatus: 0
+ property double volume: 1
+ signal volumeRequested(double volume)
  property double position: 0
  property MprisMetaData metaData: MprisMetaData {}
  signal positionRequested()
@@ -80,7 +82,10 @@ Item {
  QtObject {
   id: bridge
   property var currentSong: ({videoId:"duplicate",title:"Title",subtitle:"Artist",album:"Album",thumbnail:"https://example.test/art"})
+  property double outputVolume: 0.7
+  function setOutputVolume(value) { outputVolume=value }
   property bool ready: true
+  property bool outputBusy: false
   property bool preparing: false
   property bool waitingForRadio: false
   property bool waitingForSource: false
@@ -107,6 +112,8 @@ Item {
  function check(ok, message) { if (!ok) throw Error(message) }
  Component.onCompleted: {
   var player=remote.children[0]
+  check(player.volume===0.7,"MPRIS volume binding")
+  player.volumeRequested(0.4);check(bridge.outputVolume===0.4,"MPRIS requested volume")
   check(player.objectName==="mpris-test","MPRIS object")
   check(player.metaData.title==="Title" && player.metaData.albumTitle==="Album","metadata")
   check(player.metaData.contributingArtist[0]==="Artist","artist array")

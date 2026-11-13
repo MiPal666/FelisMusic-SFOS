@@ -21,6 +21,11 @@ Page {
                 onClicked: backend.navigateRequested("about")
             }
             MenuItem {
+                text: qsTr("Outputs")
+                enabled: backend.ready
+                onClicked: backend.navigateRequested("outputs")
+            }
+            MenuItem {
                 text: qsTr("Account")
                 onClicked: backend.navigateRequested("account")
             }

@@ -1,5 +1,149 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-85 – diagnostika neúspěšného Cast LOAD
+
+Michal hlásí, že v 84 nejde přejít z hrajícího telefonu na reproduktor ani skupinu:
+po timeoutu se zachová původní výstup. S prázdnou frontou zvolení Castu uspěje,
+ale následné spuštění skladby timeoutuje. Rozlišujeme tedy připojení od načtení
+média; příčina audio timeoutu není dosud potvrzená. Změna Object.assign v 84
+nezasahovala do Python stream/LOAD cesty. Žádná další spekulativní změna timeoutů
+nebo podmínek úspěšného načtení zde neproběhla.
+
+Do stderr přidány krátké záznamy FelisMusic Cast: select.connect/connected,
+stream.begin/ready/failed, load.begin/state/confirmed/timeout, fallback.begin/ready
+a fáze selhání. Záznamy obsahují pouze explicitně povolené hodnoty: typ výjimky,
+booleany ACK/accepted/content_matches/has_session/direct/cancelled a normalizované
+stavy protokolu. Neobsahují text výjimky, URL, videoId, názvy skladeb/přijímačů,
+IP, cookies ani payloady. Existující ochrana proti výpisu pychromecast URL zůstává.
+
+Na telefonu zavřít běžící aplikaci a po instalaci spustit:
+`sailjail /usr/bin/harbour-felismusic 2>&1 | grep 'FelisMusic Cast'`
+Zkusit jeden timeout, předat tento výpis. Odliší problém získání URL, odeslání,
+ACK přijímače a skutečného stavu média. 85 je diagnostické sestavení; odstranění
+příčiny vyžaduje tato skutečná data z telefonu.
+
+Ověření: 479 testů; nový test kontroluje, že log zachytí potvrzený stav a nevypíše
+soukromou URL/token/title. Python syntaxe a diff kontrola prošly.
+
+Michal následně potvrdil 85 na Jolle: všechna vyzkoušená přepnutí mezi různými
+výstupy prošla bez zobrazené chyby. Timeout se při tomto testu nepodařilo
+reprodukovat, jeho původní příčina zůstává nepotvrzená. 85 změnilo diagnostiku,
+ne přehrávací algoritmus; úspěch testu se nevydává za prokázanou opravu timeoutu.
+Ověřený blok 82–85 lze uložit společně. Další krok je Michalův průchod ovládáním
+a designem; teprve po jeho návrzích UI úpravy a závěrečná RC kontrola.
+
+## Sestavení 0.1.0-84 – stav Castu na starším JS a překlad chyby
+
+Michal potvrdil ovládání 83 jako odpovídající představě, ale při přepínání se dál
+objevuje anglická obecná chyba operace. Jednorázové problémy přijímače Pracovna
+zatím považuje za samostatné pozorování, příčina není ověřená.
+
+cast_status během přepínání/staré generace kopíroval zachovaný stav přes
+Object.assign. Tento novější JS built-in nemusí být dostupný na telefonu.
+Nový regresní test spouští skutečný registerHandlers v kontextu bez Object.assign:
+před opravou TypeError, po kopii přes Object.keys zachová pozici/stav a aktualizuje
+jen volume/mute bez výjimky. Oprava konkrétní nekompatibility není zatím důkazem,
+že známe celý původ Michalovy chyby; potřebuje ověření 84 na telefonu.
+
+Český překlad obecné chyby byl chybně vložen do kontextu PlaybackBar namísto
+Backend. Přesunut a ověřen skutečným QTranslator nad zkompilovaným QM: Backend
+nyní vrací českou větu. Při vložení do staršího XML se nesmí předpokládat odsazení
+uzavíracího context; původní kontext Backend má jiné formátování.
+
+Ověření: 478 testů; syntaktická kontrola dotčeného QML a 455 hotových překladů.
+Zamykací obrazovka: SFOS určuje své ovládání; vlastní posuvník aplikace ani
+přesměrování fyzických tlačítek na Cast podle Michalova přání nepřidáváme.
+
+## Sestavení 0.1.0-83 – rychlé ovládání zvuku
+
+Michal přijal zkoušené funkce 82 na Jolle: jednou se nepodařilo přepnout do
+Pracovny, další pokus bez restartu aplikace/přijímače uspěl. Příčina nepotvrzena,
+dál pozorovat. Fyzická tlačítka telefonu podle jeho testu hlasitost Castu neřídí.
+
+České Outputs je nyní všude Zvukový výstup. Stránka obsahuje společnou spodní
+PlaybackBar s návratem klepnutím na skladbu do Fronty. SoundButton v této liště
+a TransportControls Fronty otevře společný QuickSoundPanel nad aktuální stránkou:
+aktuální výstup je odkaz na jeho výběr, slider hlasitosti, mute a Zavřít.
+Dlouhé podržení SoundButton přepíná mute rovnou. Panel zavře také klepnutí mimo
+něj, navigace a otevření panelu schová klávesnici hledání. Tím je rychlé ovládání
+dostupné i na hlavní stránce. Instalované vlastní SVG nevyžadují existenci
+konkrétní theme ikony reproduktoru.
+
+Cover má stále dvě systémové akce: Play/Pause a při Castu mute/unmute namísto
+Stop. Při lokálním přehrávání zůstane druhou akcí Stop. Nepřidáváme nepodporovanou
+třetí CoverAction. Odkaz: oficiální Sailfish Code Walkthrough / Application Cover.
+
+Hláška Application connection failed neoznačovala specificky síť/YTM; vychází
+z obecného Python.onError, který zahrnuje i výjimku jedné Python operace.
+Bez tracebacku nelze určit původ konkrétní Michalovy chyby. Pro již inicializovanou
+aplikaci nyní zní Jedna z operací aplikace selhala. Zkus akci zopakovat.
+Po 12 sekundách se skryje pouze tato nezměněná zpráva, nikoli pozdější chyba
+jiné operace. Při chybě inicializace zůstává původní pokyn restartovat.
+Nejde o prokázanou opravu příčiny jednorázové výjimky.
+
+Ověření: 477 testů; Qt5 načítá celý Backend se skutečným QtMultimedia a testuje
+novou chybovou zprávu i to, že timer nepřepíše novější chybu. QML syntaxe a český
+katalog ověřeny. Nový rychlý panel, spodní lišta a cover čekají na Michalův test
+83; předchozí potvrzení 82 je nenahrazuje.
+
+## Sestavení 0.1.0-82 – Cast, výstupy a hlasitost
+
+Navazuje na Michalem potvrzené 81 a commit 6f32323. Přeneseny kontrakty
+cast_discovery.py / cast_output.py / cast_streams a handoff z desktopu;
+přečteny testy Cast discovery, switch/return, příkazů, přímého resolveru a prefetch.
+Nové SFOS moduly cast_discovery/cast_transport/cast a QML OutputControl jsou
+oddělené od lokálního QtMultimedia; fronta a původ skladeb zůstávají společné.
+
+Výstupy jsou v hlavním i společném pulldown menu. Opt-in discovery zveřejňuje
+pouze metadata audio přijímačů/skupin; připojení vznikne až po výběru. Přepnutí
+zachová pozici/pauzu, skupina se zastaví před samostatným spuštěním člena.
+Načtení vyžaduje ACK, přesný content_id a odpovídající stav/session. Odmítnutý
+DirectCastURL má autentizovaný yt-dlp fallback; skutečný fallback URL/MIME se
+uchová pro konec skladby a obnovu. Připravuje se URL následníka, nikoli celý soubor.
+
+Stop i nové přehrání ruší staré generace. Příkazy jsou sériové a mimo UI;
+opožděný seek/volume/load/connection-loss nesmí ovlivnit novější generaci/výstup.
+Chyba cíle zastaví dotčený cíl před obnovou zdroje; nepotvrzený Stop cíle
+nedovolí automaticky znovu rozehrát druhý výstup. Ztráta spojení je latched,
+nepřepíná automaticky na reproduktor telefonu. Stejný výstup lze explicitně
+znovu vybrat. Stop ponechá volbu výstupu, další start aplikace je lokální.
+Při ukončení se cleanup řadí za rozpracované LOAD, aby pozdní ACK nezanechal
+hudbu běžet až po dříve odeslaném STOP.
+
+Návrat na telefon stahuje lokální skladbu, zatímco Cast může hrát dál. Po přípravě
+potvrdí pauzu přijímače, předá soubor nativnímu Audio a čeká na dekodér/seekable.
+Teprve pak se dokončí přepnutí a zastaví/odpojí Cast. Chyba lokální přípravy
+ponechá Cast; chyba dekodéru uvolní soubor a může obnovit původní poslech.
+Při návratu ze ztraceného/stopped výstupu se telefon sám nerozehraje.
+Prázdný Cast lze vrátit lokálně bez vymyšleného videoId nebo stahování.
+
+Lokálně slider/mute mění gain/mute této aplikace; systémová hlasitost SFOS
+zůstává další vrstvou. Na Castu mění skutečný receiver volume/mute. Amber.Mpris
+publikuje aktuální hlasitost a VolumeRequested směruje na stejnou funkci.
+Fyzická tlačítka hlasitosti Jolly nejsou globálně přesměrovaná; jejich předávání
+přes systém/MPRIS musí ověřit Michal na telefonu. Žádný zásah do PulseAudio/OHM.
+
+Build skript kontroluje manifest a doplní PyChromecast 14.1.1, zeroconf 0.154.0,
+protobuf 6.33.5, casttube 0.2.1 a ifaddr 0.2.0. zeroconf je ověřený source tarball
+s čistými Python soubory a COPYING, protobuf univerzální wheel. Hostitelské ELF
+se do Python payloadu nedostanou; Deno dál zůstává ARM64. Změna již existující
+verze obnoví celý bundle, aby nezůstaly staré soubory/duplicitní ZIP položky.
+RPM build manifest také kontroluje, takže starý vendor obsah neprojde potichu.
+
+Ověření: 477 automatických testů; 36 QML syntakticky v Qt5;
+450 dokončených překladů. Skutečný Qt5 spouští OutputControl a MPRIS s testovacími
+hráči: předání stavu, chybové a staré callbacky, volume/mute, návrat i výpadek.
+Python testuje ACK/fallback, rušení load/preparation, sériové příkazy, skupinu →
+člen, bezpečné zotavení, pozdní ztrátu starého spojení a cleanup při shutdown.
+Node ověřuje konec/opakování Castu bez lokální URI ve stejné frontě.
+Izolovaný Python bez site-packages importoval všechny nové závislosti ze stage;
+protobuf skutečně 6.33.5 s Python implementací (nikoli hostitelské 7.x).
+SDK/RPM a skutečná zařízení tím nejsou otestována; scénáře pro Jollu jsou v README.
+
+Po ověření tohoto bloku následuje Michalův průchod ovládáním/designem a následné
+úpravy, pak závěrečná kontrola RC. Poznámka k prvnímu přihlášení/celému webu YTM
+zůstává odložená a zachovaná v DESKTOP_PARITY.md; přihlašování se zde nemění.
+
 ## Sestavení 0.1.0-81 – návrat ke zdroji skladby
 
 Michal potvrdil 80, commit `7a26c09`, a schválil realizaci návratu z Fronty

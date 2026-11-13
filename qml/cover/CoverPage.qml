@@ -85,8 +85,14 @@ CoverBackground {
             onTriggered: backend.togglePlayback()
         }
         CoverAction {
-            iconSource: "image://theme/icon-cover-cancel"
-            onTriggered: backend.stop()
+            iconSource: backend.castSelected
+                ? (backend.outputs.muted ? Qt.resolvedUrl("muted.svg") : Qt.resolvedUrl("sound.svg"))
+                : "image://theme/icon-cover-cancel"
+            onTriggered: {
+                if (!backend.castSelected) backend.stop()
+                else if (!backend.outputs.busy && !backend.outputs.disconnected)
+                    backend.outputs.setMuted(!backend.outputs.muted)
+            }
         }
     }
 }

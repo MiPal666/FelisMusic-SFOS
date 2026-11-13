@@ -64,6 +64,7 @@ class Controller:
         self._browse_pinned = set()
         self._browse_next = {}
         self._files = {}
+        self._outputs = None
         self._prefetch = None
         self._threads = set()
 
@@ -868,6 +869,7 @@ class Controller:
         raise ValueError("Artist subscription change unverified")
 
     def import_webview(self, request_id):
+        if self._outputs is not None:self._outputs.close();self._outputs=None
         with self._lock:
             self._tokens["rating"] += 1
             self._cancel_rating_reads()
@@ -945,7 +947,69 @@ class Controller:
             job, self._prefetch = self._prefetch, None
         self._discard_prefetch(job)
 
+    def _output_event(self, event, payload):
+        with self._lock:
+            if not self._closed:self.send(event,payload)
+
+    def _resolve_stream(self, video_id, cancelled, direct=True):
+        from .audio import resolve_stream
+        with ExitStack() as resources:
+            credentials = {}
+            if self.store.path.exists():
+                try:credentials = resources.enter_context(self.store.playback_credentials())
+                except SessionError:pass
+            return resolve_stream(video_id,cancelled=cancelled,deno_path=self.runtime/"bin/deno",direct=direct,**credentials)
+
+    def outputs(self):
+        with self._lock:
+            if self._closed:return None
+            if self._outputs is None:
+                from .cast import CastManager
+                import logging
+                logger=logging.getLogger("pychromecast")
+                logger.addHandler(logging.NullHandler());logger.propagate=False
+                self._outputs=CastManager(self._output_event,self._resolve_stream,
+                    lambda vid:self._resolve_stream(vid,lambda:False,direct=False))
+            return self._outputs
+
+    def scan_outputs(self):
+        manager=self.outputs()
+        if manager:manager.refresh()
+
+    def select_output(self, device_id, song, request_id):
+        manager=self.outputs()
+        if not manager:return
+        if device_id=="local":
+            def prepare(cancelled):
+                result=self._prepare_track(song["videoId"],cancelled)
+                with self._lock:
+                    if cancelled():result.path.unlink(missing_ok=True);raise PreparationCancelled()
+                    self._files[result.uri]=result.path
+                return result
+            manager.return_local(request_id,prepare if song.get("videoId") else None,self.release)
+        else:manager.select(device_id,song,request_id)
+
+    def commit_output(self, request_id, position, paused, active, play_request):
+        if self._outputs:self._outputs.commit(request_id,position,paused,active,play_request)
+
+    def local_output_ready(self, request_id):
+        if self._outputs:self._outputs.local_ready(request_id)
+
+    def abort_output(self, request_id):
+        if self._outputs:self._outputs.abort(request_id)
+
+    def cast_play(self, song, request_id):
+        self.stop(cancel_refill=False)
+        manager=self.outputs()
+        if manager:manager.play(song,request_id)
+
+    def cast_command(self, name, value=None):
+        if self._outputs:self._outputs.command(name,value)
+
     def prefetch(self, video_id):
+        if self._outputs is not None and self._outputs.active:
+            self._outputs.prefetch(video_id)
+            return
         with self._lock:
             if self._closed:
                 return
@@ -979,6 +1043,7 @@ class Controller:
             thread.start()
 
     def stop(self, *, cancel_refill=True):
+        if self._outputs is not None:self._outputs.stop()
         with self._lock:
             self._play_cancel.set()
             self._tokens["play"] += 1
@@ -1044,6 +1109,7 @@ class Controller:
 
     def logout(self):
         self.stop()
+        if self._outputs is not None:self._outputs.close();self._outputs=None
         with self._lock:
             self._tokens["account"] += 1
             self._tokens["search"] += 1
@@ -1082,6 +1148,7 @@ class Controller:
             self.send("account_error", {"code": "LOGOUT_FAILED"})
 
     def shutdown(self):
+        if self._outputs is not None:self._outputs.close();self._outputs=None
         with self._lock:
             self._closed = True
             self._play_cancel.set()
@@ -1253,6 +1320,30 @@ def logout():
     _controller.logout()
 
 
+def scan_outputs():
+    _controller.scan_outputs()
+
+
+def select_output(device_id, song, request_id):
+    _controller.select_output(device_id, song, request_id)
+
+
+def commit_output(request_id, position, paused, active, play_request):
+    _controller.commit_output(request_id, position, paused, active, play_request)
+
+
+def local_output_ready(request_id):
+    _controller.local_output_ready(request_id)
+
+
+def cast_play(song, request_id):
+    _controller.cast_play(song, request_id)
+
+
+def cast_command(name, value=None):
+    _controller.cast_command(name, value)
+
+
 def shutdown():
     if _controller is not None:
         _controller.shutdown()
@@ -1268,3 +1359,7 @@ def load_artist_shuffle(browse_id, order, request_id):
 
 def load_upload_mix(radio_id, browse_id, title, request_id):
     _controller.load_upload_mix(radio_id, browse_id, title, request_id)
+
+
+def abort_output(request_id):
+    _controller.abort_output(request_id)

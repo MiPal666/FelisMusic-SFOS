@@ -8,6 +8,7 @@ import "Origin.js" as Origin
 
 Item {
     id: backend
+    signal soundControlsRequested()
     signal playbackSeeked(int milliseconds)
     signal loginSucceeded()
     signal loginFailed()
@@ -141,12 +142,19 @@ Item {
     property alias searchResults: allSearchResults
     readonly property bool searchShowsCollections: searchResultType === "albums" || searchResultType === "artists"
     property alias searchCollections: collectionSearchResults
-    readonly property bool paused: audio.playbackState === Audio.PausedState
-    readonly property bool playing: audio.playbackState === Audio.PlayingState
-    readonly property bool hasSource: audio.source.toString().length > 0
-    readonly property int position: audio.position
-    readonly property int duration: audio.duration
-    readonly property bool seekable: audio.seekable
+    property alias outputs: outputControl
+    readonly property bool outputBusy: outputControl.busy
+    readonly property bool castSelected: outputControl.castSelected
+    readonly property bool paused: castSelected ? outputControl.status.state === "PAUSED" : audio.playbackState === Audio.PausedState
+    readonly property bool playing: castSelected ? outputControl.status.state === "PLAYING" : audio.playbackState === Audio.PlayingState
+    readonly property bool hasSource: castSelected ? !!outputControl.status.hasSource : audio.source.toString().length > 0
+    readonly property int position: castSelected ? (outputControl.status.position || 0) : audio.position
+    readonly property int duration: castSelected ? (outputControl.status.duration || 0) : audio.duration
+    readonly property bool seekable: castSelected ? hasSource && duration > 0 : audio.seekable
+    readonly property real outputVolume: outputControl.volume
+    function setOutputVolume(value) { outputControl.setVolume(value) }
+    OutputControl { id: outputControl; backend: outputControl.parent; python: py; localAudio: audio }
+
     property int _searchRequest: 0
     property int _playRequest: 0
     property string _uri: ""
@@ -1230,7 +1238,10 @@ Item {
         clearSource()
         currentSong = Queue.snapshot([song])[0]
         preparing = true
-        py.call("felismusic.controller.play", [song.videoId, _playRequest])
+        if (castSelected)
+            py.call("felismusic.controller.cast_play", [currentSong, _playRequest])
+        else
+            py.call("felismusic.controller.play", [song.videoId, _playRequest])
     }
 
     function stop() {
@@ -1251,38 +1262,45 @@ Item {
 
     // MPRIS Play and Pause are separate, idempotent commands.
     function remotePlay() {
-        if (ready && !mixBusy && !preparing && !waitingForRadio && !waitingForSource && !playing)
+        if (ready && !outputBusy && !mixBusy && !preparing && !waitingForRadio && !waitingForSource && !playing)
             togglePlayback()
     }
 
     function remotePause() {
         if (!ready)
             return
-        if (preparing || waitingForRadio || waitingForSource)
+        if (outputBusy || preparing || waitingForRadio || waitingForSource)
             stop()
-        else if (playing)
-            audio.pause()
+        else if (playing) {
+            if (castSelected) outputControl.command("pause")
+            else audio.pause()
+        }
     }
 
     function togglePlayback() {
+        if (outputBusy) return
         if (waitingForRadio || waitingForSource) {
             stop()
             return
         }
         if (preparing)
             return
-        if (playing)
-            audio.pause()
-        else if (hasSource)
-            audio.play()
+        if (playing) {
+            if (castSelected) outputControl.command("pause")
+            else audio.pause()
+        } else if (hasSource) {
+            if (castSelected) outputControl.command("play")
+            else audio.play()
+        }
         else if (currentSong.videoId)
             playQueueIndex(queueIndex)
     }
 
     function seek(milliseconds) {
-        if (audio.seekable) {
+        if (!outputBusy && seekable) {
             var target = Math.round(milliseconds)
-            audio.seek(target)
+            if (castSelected) outputControl.command("seek", target)
+            else audio.seek(target)
             playbackSeeked(target)
         }
     }
@@ -1812,16 +1830,18 @@ Item {
     }
 
     function handleEnd() {
-        if (!_autoAdvance || !_uri.length || audio.source.toString() !== _uri)
+        if (!_autoAdvance || (!castSelected && (!_uri.length || audio.source.toString() !== _uri)))
             return
         var mode = (sourceLoading && repeatMode === 1) || (queueRemovalPending && repeatMode === 2) ? 0 : repeatMode
         var index = Queue.afterEnd(_queueSnapshot, queueIndex, _autoAdvance,
-                                  audio.source.toString(), _uri, _playOrder, mode)
+                                  castSelected ? "cast" : audio.source.toString(), castSelected ? "cast" : _uri, _playOrder, mode)
         if (queueRemovalPending && index === queueIndex)
             index = -1
         _autoAdvance = false
-        if (index === queueIndex && index >= 0)
-            restartCompletedSource()
+        if (index === queueIndex && index >= 0) {
+            if (castSelected) prepareSong(currentSong)
+            else restartCompletedSource()
+        }
         else if (index >= 0)
             playQueueIndex(index)
         else if (sourceLoading) {
@@ -1883,14 +1903,29 @@ Item {
     Audio {
         id: audio
         autoPlay: false
+        volume: outputControl.localVolume
+        muted: outputControl.localMuted
+        onSeekableChanged: { if (seekable && outputControl.localCandidate) outputControl.finishLocal() }
+        onDurationChanged: { if (outputControl.localCandidate) outputControl.finishLocal() }
         onStatusChanged: {
-            if (status === Audio.EndOfMedia)
+            if (outputControl.localCandidate && (status === Audio.Loaded || status === Audio.Buffered))
+                outputControl.finishLocal()
+            if (!backend.castSelected && !outputControl.busy && status === Audio.EndOfMedia)
                 backend.handleEnd()
         }
         onError: {
+            if (outputControl.localCandidate) { outputControl.localFailed(); return }
             backend.stop()
             backend.errorMessage = qsTr("Could not play this track.")
         }
+    }
+
+    Timer {
+        id: bridgeNotice
+        objectName: "bridge-operation-notice"
+        property string message: ""
+        interval: 12000
+        onTriggered: { if (backend.errorMessage === message) backend.errorMessage = "" }
     }
 
     Python {
@@ -1907,12 +1942,22 @@ Item {
             backend.catalogFailed({request: backend._catalogRequest})
             backend.contentFailed({request: backend._contentRequest})
             backend.preparing = false
-            backend.errorMessage = qsTr("Application connection failed. Restart FelisMusic.")
+            // A Python call can fail while the bridge and other operations still
+            // work. Reserve the restart instruction for failed initialization.
+            backend.errorMessage = backend.ready
+                ? qsTr("An application operation failed. Try the action again.")
+                : qsTr("Application connection failed. Restart FelisMusic.")
+            if (backend.ready) {
+                bridgeNotice.message = backend.errorMessage
+                bridgeNotice.restart()
+            }
         }
         Component.onCompleted: {
+            outputControl.registerHandlers()
             setHandler("login_ready", function(result) {
                 if (result.request !== backend._loginRequest)
                     return
+                outputControl.reset()
                 backend.loginBusy = false
                 backend.accountBusy = false
                 backend.accountName = result.account_name

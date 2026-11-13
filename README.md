@@ -7,7 +7,84 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-81** adds Go to source to queue track menus and track
+Current build **0.1.0-85** completes Cast outputs, application/receiver volume
+and mute, quick sound controls, and filtered Cast diagnostics (builds 82–85).
+Michal confirmed all attempted output switches in 85 on the Jolla with no displayed
+error. The earlier timeout could not be reproduced; its cause remains unconfirmed.
+Build 85 added diagnostics rather than changing the playback algorithm.
+
+Diagnostic records use the `FelisMusic Cast` prefix and exclude stream URLs,
+tokens, device/track names, exception text and media payloads. If the timeout
+returns, close the existing app and run on the phone:
+`sailjail /usr/bin/harbour-felismusic 2>&1 | grep 'FelisMusic Cast'`.
+Automated checks: 479 tests. Next is Michal’s controls/design review, resulting
+UI adjustments and the final RC validation.
+
+Build **0.1.0-84** fixes a Cast status update that depended on
+Object.assign during handoffs. It now copies the retained transport state using
+older JS primitives; a regression test fails before and passes after the change
+with Object.assign unavailable. The Czech generic-operation error is also moved
+to the correct Backend translation context and checked with QTranslator.
+Michal accepted 83's sound controls; verification that 84 removes the observed
+handoff message is still pending. No extra lock-screen volume UI or hardware-key
+interception is added. Automated checks: 478 tests.
+
+Build **0.1.0-83** adds quick sound controls to the compact player and
+Queue transport: tap the speaker for volume/mute and a direct output-selection
+link, or hold it to toggle mute immediately. The overlay is available on the
+Library home page too. Outputs now has its own compact player with the usual
+Queue shortcut; its Czech label is **Zvukový výstup**.
+
+The cover retains two actions: Play/Pause plus mute/unmute on Cast, or the
+existing Stop locally. Phone volume keys do not change Cast volume in Michal’s
+82 test. That test generally worked; one Pracovna handoff failed then succeeded
+without restarting anything, with no confirmed cause yet.
+
+An initialized app now reports a Python-call exception as a failed operation,
+not as proof that the whole application connection is dead. The generic notice
+expires after 12 seconds without clearing a newer error. This is not a diagnosis
+or proven fix of the original exception. Initialization errors retain the restart
+instruction. Automated checks: 477 tests; device validation of 83 remains pending.
+
+Build **0.1.0-82** adds **Outputs** in the Library pull-down and the
+shared page menu. Opening Outputs starts opt-in discovery of Cast audio receivers
+and speaker groups. Select a receiver or **This phone** to transfer the current
+song, position and pause state. Discovery alone never launches a receiver.
+Stop keeps the selected output; a new application launch starts on the phone.
+
+Cast uses direct stream URLs, authenticated yt-dlp fallback and URL prefetch,
+not downloaded files served by the phone. Queue navigation, repeat, source
+continuation and MPRIS playback controls share the existing queue. Commands run
+in the background with generation checks; stale loads, commands and end events
+cannot revive stopped playback. A failed handoff keeps or restores the previous
+output when confirmed safe. Unconfirmed target cleanup does not restart another
+output automatically. Connection loss stops automatic progression and never
+starts the phone speaker on its own. Returning to the phone prepares local audio
+while Cast continues, then transfers playback after the native decoder is ready.
+
+The Outputs slider/mute controls per-application gain locally and actual receiver
+volume/mute on Cast. The phone system volume still affects local playback.
+MPRIS Volume requests use the same routing. Hardware volume keys controlling Cast
+have **not** been verified and depend on the system forwarding those requests;
+they are not intercepted globally.
+
+The build script adds pinned portable Cast dependencies to an older runtime bundle
+automatically. No phone pip/venv is required. Isolated imports also verify the
+bundled pure-Python zeroconf and protobuf, without host native extensions.
+Automated checks are recorded in MIGRATION.md; **build 82 still needs an RPM
+build and real Jolla/receiver/group tests**. Suggested phone checks:
+
+1. Outputs discovery, individual receiver and group selection; refresh and cancel.
+2. Transfer a playing and paused song at a known position, including group → member.
+3. Next/previous, seek, Stop/restart, repeat one/all and mix continuation on Cast.
+4. Receiver slider/mute, phone application slider/mute, MPRIS/headset controls;
+   separately check what the physical phone volume keys control.
+5. Return to the phone while playing/paused/stopped; a stopped/lost output must
+   not unexpectedly start the phone speaker.
+6. Stop during switching, missing receiver/Wi-Fi loss, explicit selection after
+   recovery, and closing the application during a pending load.
+
+Build **0.1.0-81** adds Go to source to queue track menus and track
 Information. Each occurrence retains its own origin, including manually inserted
 songs. Matching pages are reused; otherwise the collection, section, sorting or
 search query/scope/filter is reopened. A located row is scrolled into view and
@@ -21,7 +98,7 @@ bounded to five automatic continuation requests; manual loading can continue.
 
 Build 81 passes 443 tests, real Qt focus/pagination checks, syntax of all 34 QML
 files and compilation of 428 finished translations. Michal confirmed build 81
-working on the Jolla. Cast and volume remain deferred until last.
+working on the Jolla. Cast and volume follow in build 82.
 
 Build **0.1.0-80** adds current-song artwork to the Lipstick cover,
 retained during playback, pause and Stop. The bundled FelisMusic logo appears

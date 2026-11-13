@@ -28,7 +28,7 @@ const track = n => ({videoId:String(n).padStart(11,'0'), title:'Song '+n,
 const songs = queue.snapshot(Array.from({length:8},(_,i)=>track(i)));
 const calls = [], rows = Array.from(songs), current = songs[2];
 let now = 100000, source = 'file:///current.m4a';
-const state = {radioOrigin:{destination:"mix",generated:true},sourceUploaded:false,sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},
+const state = {castSelected:false,outputBusy:false,radioOrigin:{destination:"mix",generated:true},sourceUploaded:false,sourceLoading:false, waitingForSource:false, releaseSource(){}, sourceMatches(){return false;},
     Queue:queue, qsTr:text=>text, Date:{now:()=>now},
     ready:true, radioActive:true, _radioArmed:true, refillBusy:false, mixBusy:false,
     waitingForRadio:false, _mixRequest:0, _mixSeed:{}, errorMessage:"", radioMessage:'', _refillRequest:0, _refillNextAt:0,
@@ -302,4 +302,15 @@ assert.equal(state.enqueueSong(track(9),true),true);
 assert.equal(state.currentSong.videoId,track(9).videoId);
 assert.equal(state.repeatMode,0);
 assert.equal(calls.filter(c=>c[0]==='prepare').length,0);
+''')
+
+    def test_cast_end_advances_and_repeats_without_local_file(self):
+        self.check_js('''
+state.castSelected=true;state._uri='';state.audio.source='';
+state.handleEnd();assert.equal(state.queueIndex,3);
+assert.equal(calls.at(-1)[0],'prepare');
+state.preparing=false;state._autoAdvance=true;state.repeatMode=2;
+state.handleEnd();assert.equal(state.queueIndex,3);
+assert.equal(calls.at(-1)[0],'prepare');
+assert.equal(calls.filter(c=>c[0]==='replay').length,0);
 ''')

@@ -10,6 +10,12 @@ ApplicationWindow {
     allowedOrientations: defaultAllowedOrientations
     Backend { id: bridge }
     SystemPlayer { backend: bridge }
+    QuickSoundPanel {
+        id: quickSound
+        parent: app.contentItem
+        backend: bridge
+        orientation: pageStack.currentPage ? pageStack.currentPage.orientation : Orientation.Portrait
+    }
     Rectangle {
         parent: app.contentItem
         anchors.centerIn: parent
@@ -36,7 +42,7 @@ ApplicationWindow {
     function navigate(destination) {
         var routes = {library: "MainPage.qml", search: "SearchPage.qml",
                       queue: "QueuePage.qml", account: "AccountPage.qml", navigation: "NavigationPage.qml",
-                      about: "AboutPage.qml", uploads: "CatalogPage.qml", playlists: "LibraryPage.qml",
+                      outputs: "OutputsPage.qml", about: "AboutPage.qml", uploads: "CatalogPage.qml", playlists: "LibraryPage.qml",
                       songs: "CatalogPage.qml", albums: "CatalogPage.qml", artists: "CatalogPage.qml",
                       profiles: "CatalogPage.qml", podcasts: "CatalogPage.qml", liked: "CatalogPage.qml", history: "CatalogPage.qml", mixes: "CatalogPage.qml"}
         if (!routes.hasOwnProperty(destination))
@@ -132,7 +138,11 @@ ApplicationWindow {
 
     Connections {
         target: bridge
-        onNavigateRequested: app.navigate(destination)
+        onSoundControlsRequested: {
+            quickSound.opened = !quickSound.opened
+            if (quickSound.opened) Qt.inputMethod.hide()
+        }
+        onNavigateRequested: { quickSound.close(); app.navigate(destination) }
         onOpenResultRequested: app.openResult(item)
         onSourceReturnRequested: app.restoreSource(origin)
     }

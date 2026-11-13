@@ -92,3 +92,33 @@ class AudioTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CastStreamTests(unittest.TestCase):
+    def test_direct_cast_url_is_preserved_for_receiver_fallback(self):
+        from felismusic.direct_audio import DirectCastURL
+        url=DirectCastURL('https://r.googlevideo.com/a','ojvldIzbaMo')
+        with patch('felismusic.direct_audio.resolve_cast_url',return_value=url),patch.dict(sys.modules,{'yt_dlp':None}):
+            result=audio.resolve_stream('ojvldIzbaMo')
+        self.assertIs(result[0],url)
+
+    def test_authenticated_url_fallback_never_downloads_audio(self):
+        seen={}
+        class Downloader:
+            def __init__(self,options):seen['options']=options
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def extract_info(self,url,download):
+                seen['download']=download
+                return {'url':'https://r.googlevideo.com/a','ext':'webm'}
+        with patch.dict(sys.modules,{'yt_dlp':types.SimpleNamespace(YoutubeDL=Downloader)}):
+            result=audio.resolve_stream('ojvldIzbaMo',direct=False,cookie_file='/private/cookies',auth_headers={'Authorization':'private'},deno_path='/runtime/deno')
+        self.assertEqual(result,('https://r.googlevideo.com/a','audio/webm'))
+        self.assertFalse(seen['download'])
+        self.assertEqual(seen['options']['cookiefile'],'/private/cookies')
+        self.assertEqual(seen['options']['http_headers'],{'Authorization':'private'})
+
+    def test_cancelled_cast_request_does_not_resolve_or_fallback(self):
+        with patch('felismusic.direct_audio.resolve_cast_url') as resolve,patch.dict(sys.modules,{'yt_dlp':None}):
+            with self.assertRaises(audio.PreparationCancelled):audio.resolve_stream('ojvldIzbaMo',cancelled=lambda:True)
+        resolve.assert_not_called()

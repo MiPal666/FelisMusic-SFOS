@@ -22,7 +22,7 @@ function available(destination, backend) {
         return true
     if (!backend.ready || backend.accountBusy)
         return false
-    if (destination === "search")
+    if (destination === "search" || destination === "outputs")
         return true
     return ["liked", "playlists", "songs", "albums", "artists", "mixes", "history", "uploads", "profiles", "podcasts"].indexOf(destination) >= 0
         && backend.accountName.length > 0

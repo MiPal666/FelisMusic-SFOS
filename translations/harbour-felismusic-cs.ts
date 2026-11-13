@@ -95,6 +95,10 @@
         <source>Could not open the link.</source>
         <translation>Odkaz se nepodařilo otevřít.</translation>
     </message>
+    <message>
+      <source>An application operation failed. Try the action again.</source>
+      <translation>Jedna z operací aplikace selhala. Zkus akci zopakovat.</translation>
+    </message>
 </context>
   <context>
     <name>PlaybackBar</name>
@@ -255,6 +259,10 @@
     </message>
       <message><source>About</source><translation>O aplikaci</translation></message>
       <message><source>Account</source><translation>Účet</translation></message>
+    <message>
+      <source>Outputs</source>
+      <translation>Zvukový výstup</translation>
+    </message>
   </context>
   <context>
     <name>PlaylistPage</name>
@@ -1212,6 +1220,10 @@
       <source>Mixes for you</source>
       <translation>Mixy pro vás</translation>
     </message>
+    <message>
+      <source>Outputs</source>
+      <translation>Zvukový výstup</translation>
+    </message>
   </context>
   <context>
     <name>AccountPage</name>
@@ -1640,4 +1652,109 @@
         <translation>Skladba není v načtené části. Pro další hledání načti další položky.</translation>
     </message>
 </context>
+  <context>
+    <name>OutputControl</name>
+    <message>
+      <source>This phone</source>
+      <translation>Tento telefon</translation>
+    </message>
+    <message>
+      <source>Could not change output. The previous output was kept.</source>
+      <translation>Výstup se nepodařilo přepnout. Původní výstup zůstal zachován.</translation>
+    </message>
+    <message>
+      <source>Could not change output. Playback was stopped.</source>
+      <translation>Výstup se nepodařilo přepnout. Přehrávání bylo zastaveno.</translation>
+    </message>
+    <message>
+      <source>Could not play on the selected Cast output.</source>
+      <translation>Na vybraném Cast výstupu se nepodařilo spustit přehrávání.</translation>
+    </message>
+    <message>
+      <source>Cast connection lost. Select an output to continue.</source>
+      <translation>Spojení s Castem bylo přerušeno. Pro pokračování vyber výstup.</translation>
+    </message>
+    <message>
+      <source>The Cast command failed. Check the output connection.</source>
+      <translation>Příkaz pro Cast selhal. Zkontroluj spojení s výstupem.</translation>
+    </message>
+  </context>
+  <context>
+    <name>OutputsPage</name>
+    <message>
+      <source>Outputs</source>
+      <translation>Zvukový výstup</translation>
+    </message>
+    <message>
+      <source>Changing output…</source>
+      <translation>Přepínání výstupu…</translation>
+    </message>
+    <message>
+      <source>Current output: %1</source>
+      <translation>Aktuální výstup: %1</translation>
+    </message>
+    <message>
+      <source>This phone</source>
+      <translation>Tento telefon</translation>
+    </message>
+    <message>
+      <source>Speaker group</source>
+      <translation>Skupina reproduktorů</translation>
+    </message>
+    <message>
+      <source>Cast speaker</source>
+      <translation>Cast reproduktor</translation>
+    </message>
+    <message>
+      <source>Could not discover Cast devices. Check Wi-Fi and refresh.</source>
+      <translation>Cast zařízení se nepodařilo vyhledat. Zkontroluj Wi-Fi a obnov seznam.</translation>
+    </message>
+    <message>
+      <source>No Cast speakers found. Connect to the same network and refresh.</source>
+      <translation>Žádné Cast reproduktory nenalezeny. Připoj se ke stejné síti a obnov seznam.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Zrušit</translation>
+    </message>
+    <message>
+      <source>Volume</source>
+      <translation>Hlasitost</translation>
+    </message>
+    <message>
+      <source>Application volume</source>
+      <translation>Hlasitost aplikace</translation>
+    </message>
+    <message>
+      <source>Mute</source>
+      <translation>Ztlumit</translation>
+    </message>
+    <message>
+      <source>Volume controls the selected Cast receiver.</source>
+      <translation>Hlasitost ovládá vybraný Cast přijímač.</translation>
+    </message>
+    <message>
+      <source>This sets the application volume. The phone’s system volume still applies.</source>
+      <translation>Nastavuje hlasitost aplikace. Stále platí také systémová hlasitost telefonu.</translation>
+    </message>
+  </context>
+  <context>
+    <name>QuickSoundPanel</name>
+    <message>
+      <source>Sound output</source>
+      <translation>Zvukový výstup</translation>
+    </message>
+    <message>
+      <source>Volume</source>
+      <translation>Hlasitost</translation>
+    </message>
+    <message>
+      <source>Mute</source>
+      <translation>Ztlumit</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Zavřít</translation>
+    </message>
+  </context>
 </TS>

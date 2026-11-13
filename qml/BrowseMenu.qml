@@ -53,10 +53,16 @@ PullDownMenu {
 
     MenuLabel { text: "FelisMusic " + fcmVersion }
     MenuItem {
+        text: qsTr("Outputs")
+        enabled: backend.ready
+        onClicked: backend.navigateRequested("outputs")
+    }
+    MenuItem {
         text: qsTr("Account")
         enabled: menu.currentDestination !== "account"
         onClicked: menu.backend.navigateRequested("account")
     }
+    Item { width: parent.width; height: Theme.paddingLarge }
     MenuItem {
         text: qsTr("Clear queue")
         visible: menu.showClearQueue

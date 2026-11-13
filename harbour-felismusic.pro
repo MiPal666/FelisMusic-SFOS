@@ -83,3 +83,16 @@ qml_cover.files += icons/172x172/harbour-felismusic.png
 
 qml_root.files += qml/Origin.js qml/SourceFocus.qml
 DISTFILES += qml/Origin.js qml/SourceFocus.qml
+
+# Cast transport and native output controls.
+qml_root.files += qml/OutputControl.qml
+qml_pages.files += qml/pages/OutputsPage.qml
+python.files += python/felismusic/cast.py python/felismusic/cast_discovery.py python/felismusic/cast_transport.py
+DISTFILES += qml/OutputControl.qml qml/pages/OutputsPage.qml python/felismusic/cast.py python/felismusic/cast_discovery.py python/felismusic/cast_transport.py
+
+qml_root.files += qml/SoundButton.qml qml/QuickSoundPanel.qml
+qml_cover.files += qml/cover/sound.svg qml/cover/muted.svg
+DISTFILES += qml/SoundButton.qml qml/QuickSoundPanel.qml qml/cover/sound.svg qml/cover/muted.svg
+
+python.files += python/felismusic/cast_diagnostics.py
+DISTFILES += python/felismusic/cast_diagnostics.py

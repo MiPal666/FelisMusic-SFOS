@@ -107,7 +107,7 @@ const queue=vm.createContext({});
 vm.runInContext(fs.readFileSync(process.argv[1],'utf8').replace(/^\.pragma library\s*\n/,''),queue);
 const calls=[], rows=[];
 const track=n=>({videoId:String(n).padStart(11,'0'),title:'Song '+n});
-const state={sourceViewClosed:false,_sourceContext:{},_sourceOffset:0,_catalogRequest:1,_contentRequest:0,_playlistRequest:0,Queue:queue,ready:true,qsTr:s=>s,sourceLoading:false,waitingForSource:false,
+const state={castSelected:false,outputBusy:false,sourceViewClosed:false,_sourceContext:{},_sourceOffset:0,_catalogRequest:1,_contentRequest:0,_playlistRequest:0,Queue:queue,ready:true,qsTr:s=>s,sourceLoading:false,waitingForSource:false,
  _queueViewOrder:[0,1],_sourceLane:'',_sourceRequest:-1,sourceMessage:'',mixBusy:false,radioActive:false,_radioArmed:false,
  _refillRequest:0,_refillNextAt:0,refillBusy:false,waitingForRadio:false,radioMessage:'',
  _playRequest:0,_autoAdvance:true,_uri:'file:///current',hasSource:true,preparing:false,

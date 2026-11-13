@@ -45,3 +45,30 @@ class VendorTests(unittest.TestCase):
             install(archive, root / "installed")
             self.assertTrue((root / "installed/python/example-1.dist-info/licenses/LICENSE").exists())
             self.assertEqual((root / "installed/bin/deno").stat().st_mode & 0o777, 0o755)
+
+    def test_zeroconf_source_keeps_python_and_license_without_host_extensions(self):
+        import tarfile
+        from prepare_vendor import add_zeroconf_source
+        source=io.BytesIO()
+        with tarfile.open(fileobj=source,mode='w:gz') as archive:
+            for name in ('src/zeroconf/__init__.py','src/zeroconf/core.so','COPYING','PKG-INFO'):
+                member=tarfile.TarInfo('zeroconf-1/'+name);member.size=4
+                archive.addfile(member,io.BytesIO(b'data'))
+        target=io.BytesIO()
+        with zipfile.ZipFile(target,'w') as archive:add_zeroconf_source(archive,source.getvalue(),'1')
+        with zipfile.ZipFile(target) as archive:
+            self.assertIn('python/zeroconf/__init__.py',archive.namelist())
+            self.assertIn('licenses/zeroconf/COPYING',archive.namelist())
+            self.assertFalse(any(name.endswith('.so') for name in archive.namelist()))
+
+    def test_runtime_manifest_detects_missing_cast_dependencies(self):
+        import json
+        from prepare_vendor import PACKAGES, runtime_current
+        with tempfile.TemporaryDirectory() as folder:
+            bundle=Path(folder)/'runtime.zip'
+            packages={name:{'version':version} for name,version in PACKAGES.items()}
+            for complete in (False,True):
+                data=dict(packages)
+                if not complete:data.pop('PyChromecast')
+                with zipfile.ZipFile(bundle,'w') as archive:archive.writestr('runtime-info.json',json.dumps({'packages':data}))
+                self.assertEqual(runtime_current(bundle),complete)

@@ -129,3 +129,38 @@ def prepare_audio(video_id, directory, *, cancelled=None, log=None,
         # Preserve cancellation if yt-dlp wrapped a progress-hook exception.
         check()
         raise
+
+
+def resolve_stream(video_id, *, cancelled=None, deno_path=None, cookie_file=None,
+                   auth_headers=None, direct=True):
+    """Desktop Cast stream path: URL only, never proxy a local cache file."""
+    from .direct_audio import resolve_cast_url
+    from urllib.parse import urlsplit
+    def check():
+        if cancelled and cancelled(): raise PreparationCancelled()
+    if not isinstance(video_id,str) or not re.fullmatch(r"[A-Za-z0-9_-]{11}",video_id):
+        raise ValueError("Invalid video ID")
+    check()
+    if direct:
+        try:
+            url=resolve_cast_url(video_id);check()
+            return url,"audio/mp4"
+        except PreparationCancelled: raise
+        except Exception: check()
+    from yt_dlp import YoutubeDL
+    options={"format":"140/bestaudio[ext=m4a]/bestaudio","quiet":True,"no_warnings":True,
+             "noplaylist":True,"skip_download":True,"socket_timeout":10,"retries":1,
+             "logger":_QuietLogger()}
+    if deno_path is not None: options["js_runtimes"]={"deno":{"path":str(deno_path)}}
+    if cookie_file is not None: options["cookiefile"]=str(cookie_file)
+    if auth_headers is not None: options["http_headers"]=dict(auth_headers)
+    with YoutubeDL(options) as ydl:
+        info=ydl.extract_info("https://music.youtube.com/watch?v="+video_id,download=False)
+        check()
+        url=info.get("url") or ""
+        parsed=urlsplit(url)
+        if parsed.scheme!="https" or not (parsed.hostname or "").endswith(".googlevideo.com"):
+            raise ValueError("Unexpected stream URL")
+        mime={"mp3":"audio/mpeg","webm":"audio/webm","opus":"audio/ogg","ogg":"audio/ogg"}.get(info.get("ext"),"audio/mp4")
+    check()
+    return url,mime
