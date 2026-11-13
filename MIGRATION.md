@@ -1,5 +1,25 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-113 – O aplikaci a nápověda RC1
+
+O aplikaci: ikona, FelisMusic, označení RC1, přesné číslo sestavení fcmVersion,
+autor Michal Kasík (MiPal666), licence GPL-3.0-or-later, tlačítka Nápověda
+a autorovy projekty na GitHubu a krátké poděkování použitým technologiím.
+Samostatná URL SFOS repozitáře nebyla v checkoutu ani připojeném vyhledávání
+potvrzena, proto se nevymýšlí odkaz na projekt/issues ani neodkazuje na chyby desktopu.
+Označení RC1 zatím nemění RPM verzi ani nevytváří release/tag.
+
+Nápověda nahradila provizorní text osmi stručnými částmi: přihlášení,
+navigace/nabídky, přehrávání/fronta, playlisty/výběr, hledání/nahrané, mixy,
+výstupy/Cast a postup při potížích včetně užitečných údajů pro hlášení.
+Text vychází ze současných akcí SFOS; ověřeno chování spodní lišty, reproduktoru,
+fronty a přihlášení. Obě stránky mají bezpečné okraje podle orientace a clip,
+spodní přehrávač zůstává dostupný. Obsah přeložen do češtiny, anglické zdroje.
+Diagnostické logy zůstávají nyní beze změny. Všech 557 regresních testů,
+kontrola QML, sestavení 571 dokončených překladů a git diff --check prošly.
+Michal schválil O aplikaci a Nápovědu v 113 na telefonu; začíná testování
+RC1 při skutečném používání.
+
 ## Sestavení 0.1.0-112 – přihlášení při startu a návrat do Knihovny
 
 Po dokončení úvodní kontroly uložené session se při nepřihlášeném stavu

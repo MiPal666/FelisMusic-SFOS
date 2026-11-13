@@ -1486,7 +1486,47 @@
     <message><source>About</source><translation>O aplikaci</translation></message>
     <message><source>YouTube Music player for Sailfish OS</source><translation>Přehrávač YouTube Music pro Sailfish OS</translation></message>
     <message><source>License</source><translation>Licence</translation></message>
-  </context>
+      <message>
+        <source>RC1 · Release candidate</source>
+        <translation>RC1 · Kandidát na vydání</translation>
+    </message>
+    <message>
+        <source>Your music, the Sailfish way.</source>
+        <translation>Tvoje hudba po sailfishovsku.</translation>
+    </message>
+    <message>
+        <source>A native YouTube Music player for Sailfish OS. Browse your library, manage playlists, discover mixes and listen on your phone or Google Cast speakers.</source>
+        <translation>Nativní přehrávač YouTube Music pro Sailfish OS. Procházej knihovnu, spravuj playlisty, objevuj mixy a poslouchej na telefonu nebo reproduktorech Google Cast.</translation>
+    </message>
+    <message>
+        <source>Build</source>
+        <translation>Sestavení</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation>Autor</translation>
+    </message>
+    <message>
+        <source>RC1 is ready for everyday testing. If something goes wrong, please include the build number and the steps that led to it.</source>
+        <translation>RC1 je připravená k testování při běžném používání. Pokud narazíš na problém, přilož číslo sestavení a postup, který k němu vedl.</translation>
+    </message>
+    <message>
+        <source>Quick help</source>
+        <translation>Stručná nápověda</translation>
+    </message>
+    <message>
+        <source>Projects on GitHub</source>
+        <translation>Projekty na GitHubu</translation>
+    </message>
+    <message>
+        <source>Built with</source>
+        <translation>Použité technologie</translation>
+    </message>
+    <message>
+        <source>Qt / Sailfish Silica, PyOtherSide, Python, ytmusicapi, yt-dlp, GStreamer and Google Cast. Thanks to their authors and everyone testing FelisMusic.</source>
+        <translation>Qt / Sailfish Silica, PyOtherSide, Python, ytmusicapi, yt-dlp, GStreamer a Google Cast. Díky jejich autorům i všem, kteří FelisMusic testují.</translation>
+    </message>
+</context>
 <context>
     <name>SearchOptions</name>
     <message>
@@ -1805,7 +1845,71 @@
       <source>Help is being prepared here.</source>
       <translation>Tady připravujeme nápovědu.</translation>
     </message>
-  </context>
+      <message>
+        <source>Sign in</source>
+        <translation>Přihlášení</translation>
+    </message>
+    <message>
+        <source>On the Account page, choose Sign in and finish signing in with Google. After verification, Library opens automatically. Your saved sign-in is checked at the next launch. Search is also available without signing in.</source>
+        <translation>Na stránce Účet zvol Přihlásit se a dokonči přihlášení přes Google. Po ověření se automaticky otevře Knihovna. Při dalším spuštění se zkontroluje uložené přihlášení. Hledání je dostupné i bez přihlášení.</translation>
+    </message>
+    <message>
+        <source>Find your way</source>
+        <translation>Ovládání a nabídky</translation>
+    </message>
+    <message>
+        <source>Pull down from the top for page actions, Refresh and Go to… Use Go to… to switch sections. Tap the three dots beside a song or collection, or hold its row, to open its actions. Swipe back to return.</source>
+        <translation>Stažením nabídky od horního okraje otevřeš akce stránky, Obnovit a Přejít na… Přes Přejít na… přepínáš sekce. Nabídku skladby nebo kolekce otevřeš třemi tečkami na jejím řádku nebo podržením řádku. Tažením zpět se vrátíš.</translation>
+    </message>
+    <message>
+        <source>Playback and queue</source>
+        <translation>Přehrávání a fronta</translation>
+    </message>
+    <message>
+        <source>Tap a song to play from that point in the list. Tap the song title in the bottom player to open Queue. There you can seek, change shuffle or repeat, and rearrange or remove queued songs. Go to source opens the original list when available.</source>
+        <translation>Klepnutím na skladbu spustíš přehrávání od daného místa v seznamu. Klepnutím na název ve spodní liště otevřeš Frontu. V ní můžeš posouvat přehrávání, měnit náhodné přehrávání či opakování a přesouvat nebo odebírat skladby. Přejít ke zdroji otevře původní seznam, pokud je dostupný.</translation>
+    </message>
+    <message>
+        <source>Playlists and selection</source>
+        <translation>Playlisty a výběr skladeb</translation>
+    </message>
+    <message>
+        <source>Use a song’s menu to add it to a playlist, play it next or add it to the end of Queue. To work with several songs, choose Select songs or Select all in the pull-down menu. Editing and deletion are available for playlists you own.</source>
+        <translation>V nabídce skladby ji můžeš přidat do playlistu, přehrát jako další nebo zařadit na konec Fronty. Pro práci s více skladbami zvol v pulldownu Vybrat skladby nebo Vybrat vše. Úpravy a mazání jsou dostupné u tvých vlastních playlistů.</translation>
+    </message>
+    <message>
+        <source>Search and uploaded music</source>
+        <translation>Hledání a nahraná hudba</translation>
+    </message>
+    <message>
+        <source>In Search, choose the catalogue, library or uploaded music and then the result type. Uploaded music contains the songs you previously uploaded to YouTube Music. Named counts show how many results have loaded; a partial-list message means loading did not finish.</source>
+        <translation>V Hledání vyber katalog, knihovnu nebo nahranou hudbu a potom typ výsledků. Nahrané obsahuje skladby, které jsi dříve nahrál do YouTube Music. Pojmenované počty ukazují načtené výsledky; hláška o části seznamu znamená, že se načítání nedokončilo.</translation>
+    </message>
+    <message>
+        <source>Mixes</source>
+        <translation>Mixy</translation>
+    </message>
+    <message>
+        <source>Mixes for you contains recommendations from YouTube Music. Start mix in a song or collection menu creates a mix from that source. Dynamic mixes can add more recommendations as you listen.</source>
+        <translation>Mixy pro vás obsahují doporučení z YouTube Music. Spustit mix v nabídce skladby nebo kolekce vytvoří mix podle zvoleného zdroje. Dynamické mixy mohou během poslechu doplňovat další doporučení.</translation>
+    </message>
+    <message>
+        <source>Sound output and Cast</source>
+        <translation>Zvukový výstup a Cast</translation>
+    </message>
+    <message>
+        <source>Open Sound output to choose this phone, a Cast speaker or a speaker group. Cast devices must be reachable on the same network; Refresh searches again. The speaker icon in the bottom player opens volume controls; hold it to mute. On the phone, system volume also applies. With Cast, use the in-app controls for receiver volume.</source>
+        <translation>Ve Zvukovém výstupu zvol telefon, reproduktor Cast nebo skupinu reproduktorů. Zařízení Cast musí být dostupná ve stejné síti; Obnovit je vyhledá znovu. Ikona reproduktoru ve spodní liště otevře hlasitost, podržením ztlumíš zvuk. Na telefonu platí i systémová hlasitost. Hlasitost Castu ovládej v aplikaci.</translation>
+    </message>
+    <message>
+        <source>If something goes wrong</source>
+        <translation>Když se něco nedaří</translation>
+    </message>
+    <message>
+        <source>Check your connection and try Refresh on the affected page. Some YouTube Music results have no artist link, or an artist offers only albums and singles. To report an RC1 problem, include the build from About, exact steps, phone/OS, phone or Cast output, and a screenshot or relevant log. Do not share passwords or sign-in cookies.</source>
+        <translation>Zkontroluj připojení a na dotčené stránce zkus Obnovit. Některé výsledky YouTube Music nemají odkaz na interpreta nebo interpret nabízí jen alba a singly. Při hlášení problému RC1 přilož sestavení z O aplikaci, přesný postup, telefon a verzi OS, použitý výstup (telefon/Cast) a screenshot nebo příslušný log. Nesdílej hesla ani přihlašovací cookies.</translation>
+    </message>
+</context>
   <context>
     <name>NavigationPanel</name>
     <message>

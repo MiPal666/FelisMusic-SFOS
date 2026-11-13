@@ -452,3 +452,9 @@ platná session ponechá Knihovnu. Ověřený login se vrací přímo do Knihovn
 (podle desktopového úspěšného přihlášení), bez mezikroku na Účtu a s čekáním
 na dokončení nativních přechodů. Ověřování/retry/volné Hledání zachováno.
 Michal potvrdil funkčnost 112 na telefonu; 557 testů a kontrola QML prošly.
+
+113: nativní O aplikaci a krátká CZ/EN nápověda pro testování RC1, přesné
+číslo RPM sestavení zachováno. Odkazy/identita podle desktopového About;
+GitHub vede na autorovy projekty, protože SFOS URL zatím není potvrzena.
+Obsah ovládání odpovídá SFOS. Michal schválil obě stránky v 113 na telefonu a zahajuje testování RC1
+při běžném používání; 557 testů, QML a překlady prošly.

@@ -7,9 +7,18 @@ Page {
     PageWatermark { }
     objectName: "felismusic-about"
     property var backend
+    readonly property real cutoutDepth: Screen.hasCutouts ? Math.max(0, Screen.topCutout.y + Screen.topCutout.height) : 0
     allowedOrientations: Orientation.All
     SilicaFlickable {
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: player.top
+        anchors.topMargin: page.orientation === Orientation.Portrait ? page.cutoutDepth : 0
+        anchors.leftMargin: page.orientation === Orientation.Landscape ? page.cutoutDepth : 0
+        anchors.rightMargin: page.orientation === Orientation.LandscapeInverted ? page.cutoutDepth : 0
+        anchors.bottomMargin: page.orientation === Orientation.PortraitInverted ? page.cutoutDepth : 0
+        clip: true
         contentHeight: content.height
         BrowseMenu { backend: page.backend; currentDestination: "about" }
         Column {
@@ -17,21 +26,84 @@ Page {
             width: parent.width
             spacing: Theme.paddingLarge
             PageHeader { title: qsTr("About") }
+            Image {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(Theme.itemSizeHuge, parent.width - 2 * Theme.horizontalPageMargin)
+                height: width
+                source: Qt.resolvedUrl("../cover/harbour-felismusic.png")
+                fillMode: Image.PreserveAspectFit
+            }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                text: "FelisMusic " + fcmVersion
-                wrapMode: Text.Wrap
+                text: "FelisMusic"
+                horizontalAlignment: Text.AlignHCenter
+                font.pixelSize: Theme.fontSizeExtraLarge
                 color: Theme.highlightColor
             }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                text: qsTr("YouTube Music player for Sailfish OS")
+                text: qsTr("RC1 · Release candidate")
+                horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.highlightColor
             }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                text: qsTr("Your music, the Sailfish way.")
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
+                horizontalAlignment: Text.AlignHCenter
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                text: qsTr("A native YouTube Music player for Sailfish OS. Browse your library, manage playlists, discover mixes and listen on your phone or Google Cast speakers.")
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
+            }
+            DetailItem { label: qsTr("Build"); value: fcmVersion }
+            DetailItem { label: qsTr("Author"); value: "Michal Kasík (MiPal666)" }
             DetailItem { label: qsTr("License"); value: "GPL-3.0-or-later" }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                text: qsTr("RC1 is ready for everyday testing. If something goes wrong, please include the build number and the steps that led to it.")
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Quick help")
+                onClicked: backend.navigateRequested("help")
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Projects on GitHub")
+                onClicked: Qt.openUrlExternally("https://github.com/MiPal666")
+            }
+            SectionHeader { text: qsTr("Built with") }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                text: qsTr("Qt / Sailfish Silica, PyOtherSide, Python, ytmusicapi, yt-dlp, GStreamer and Google Cast. Thanks to their authors and everyone testing FelisMusic.")
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
+            }
+            Item { width: 1; height: Theme.paddingLarge }
         }
         VerticalScrollDecorator { }
     }
+    PlaybackBar { id: player; width: parent.width; anchors.bottom: parent.bottom; backend: page.backend }
 }

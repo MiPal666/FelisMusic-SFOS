@@ -7,7 +7,16 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-112** opens Account after the initial saved-session check
+Current build **0.1.0-113** supplies the RC1 About page and concise native help
+in English/Czech. About includes the app icon, RC1 label, exact build identity,
+author/license, help and the author’s GitHub projects. Help covers sign-in,
+menus, playback/queue, playlists/selection, search/uploads, mixes, sound/Cast and
+useful bug reports. Both pages use safe cutout margins and keep the player
+accessible. RC1 is a test label; the RPM retains its exact 0.1.0 build identity.
+Diagnostic verbosity is unchanged. Michal approved the About/help pages on the phone and is starting everyday
+RC1 usage testing. All 557 tests, QML checks and 571 Czech translations passed.
+
+Build **0.1.0-112** opens Account after the initial saved-session check
 when signed out. A verified saved account stays on Library. Successful Google
 sign-in returns directly to the existing Library root after the native page
 stack settles; Login clears/stops its WebView without a competing pop to Account.
