@@ -1,5 +1,14 @@
 # FelisMusic pro Sailfish OS
 
+## Sestavení 0.1.0-114 – české texty hledání
+
+Chybějící položky v překladovém kontextu SearchPage byly příčinou anglického
+placeholderu. Doplněno Hledat v YouTube Music, Hledaný text a Žádné výsledky
+nenalezeny. QML ani funkční logika se nemění. Michal nehlásí další funkční
+problémy po běžném používání RC1. Mute na coveru upřesnil jako omyl, dlouhé
+názvy zatím ponecháváme bez zásahu/rolování. Michal nainstaloval a zkontroloval 114 na telefonu, překlady schválil.
+Souhlasil také s ponecháním současného zobrazení dlouhých názvů.
+
 ## Sestavení 0.1.0-113 – O aplikaci a nápověda RC1
 
 O aplikaci: ikona, FelisMusic, označení RC1, přesné číslo sestavení fcmVersion,

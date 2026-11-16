@@ -19,6 +19,21 @@ implementaci nebo celý soubor souvisejících desktopových akcí.
 **Částečně / jinak** = základ existuje, ale zůstává konkrétní funkční rozdíl.
 **Chybí** = příslušná funkce není v aktuální SFOS aplikaci zapojena.
 
+## Poznatky z běžného používání RC1 (2026-11-14 až 2026-11-16)
+
+Michal po běžném používání nehlásí další funkční problém.
+
+- [x] Hledání: v 114 doplněn chybějící český překlad „Search YouTube Music“
+  na „Hledat v YouTube Music“. Kontrola stejné stránky doplnila také
+  „Search text“ → „Hledaný text“ a „No results found.“ → „Žádné výsledky nenalezeny.“
+  Michal nainstaloval a ověřil 114 na telefonu; překlady schváleny.
+- [x] Dlouhé názvy: screenshot potvrzuje plynulé mizení textu na pravém okraji;
+  týká se všech typů položek, nejen alb. Michalovi osobně nevadí. Doporučeno
+  zatím ponechat současný vzhled bez rolování textu; Michal souhlasil.
+  Případnou další úpravu řešit samostatně. V 114 zobrazení názvů zůstává beze změny.
+- [x] Cover/mute: Michal 2026-11-16 upřesnil, že šlo o jeho omyl.
+  Není hlášenou regresí; bez změn coveru.
+
 ## Poslech a fronta
 
 | Funkce desktopu | SFOS | Poznámka |

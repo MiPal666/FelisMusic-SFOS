@@ -576,6 +576,9 @@
         <source>Search in</source>
         <translation>Kde hledat</translation>
     </message>
+    <message><source>Search YouTube Music</source><translation>Hledat v YouTube Music</translation></message>
+    <message><source>Search text</source><translation>Hledaný text</translation></message>
+    <message><source>No results found.</source><translation>Žádné výsledky nenalezeny.</translation></message>
 </context>
   <context>
     <name>TrackActions</name>

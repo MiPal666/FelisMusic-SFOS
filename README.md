@@ -7,7 +7,14 @@ instructions in [AGENTS.md](AGENTS.md) preserve this workflow.
 Current feature coverage and remaining differences are listed in
 [DESKTOP_PARITY.md](DESKTOP_PARITY.md).
 
-Current build **0.1.0-113** supplies the RC1 About page and concise native help
+Current build **0.1.0-114** fills three missing Czech Search-page translations:
+“Search YouTube Music”, “Search text” and “No results found.” No search logic or
+list layout changes. Michal reports no functional issues during everyday RC1
+use and withdrew the cover mute report as a misunderstanding. Long titles
+remain unchanged pending any separate UI decision. Michal installed and checked build 114 on the phone; the Czech texts are approved.
+He agreed to keep the current long-title layout.
+
+Build **0.1.0-113** supplies the RC1 About page and concise native help
 in English/Czech. About includes the app icon, RC1 label, exact build identity,
 author/license, help and the author’s GitHub projects. Help covers sign-in,
 menus, playback/queue, playlists/selection, search/uploads, mixes, sound/Cast and
