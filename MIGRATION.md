@@ -1,5 +1,29 @@
 # FelisMusic pro Sailfish OS
 
+## Vydání 1.0.0-1 – příprava stabilní verze
+
+Na Michalovu žádost po bezproblémovém běžném používání a schválení 114 měníme
+verzi na 1.0.0-1. Odstraněno RC1 z O aplikaci i Nápovědy a jejich překladů;
+O aplikaci odkazuje přímo na potvrzený veřejný repozitář
+https://github.com/MiPal666/FelisMusic-SFOS a jeho Issues. Identita aplikace
+cz.feliscatus/felismusic zůstává, uložená data se záměrně nemažou. Michal ověřil upgrade a zachované přihlášení na telefonu.
+
+README nově slouží uživatelům, doplněno README.cs.md, CHANGELOG.md, COPYRIGHT,
+THIRD_PARTY.md a manifest verzí/hashů připraveného vendor payloadu. Původní
+README je zachováno v docs/DEVELOPMENT_HISTORY.md. Stávající úplný text GPLv3
+v LICENSE zůstává; označení GPL-3.0-or-later je stejné jako dosud. Závislosti
+mají vlastní licenční soubory, které install_vendor zachovává v RPM.
+RPM nově přibaluje i veřejné README/changelog/přehled komponent a copyright.
+
+Funkční logika přehrávání, přihlášení, knihovny ani logování se nemění.
+Automatické ověření: 557 regresních testů, QML, 575 dokončených překladů
+a ověření stabilních popisků v QM, parsování RPM spec (1.0.0-1), relativní
+odkazy veřejných dokumentů i shoda dependency manifestu s vendor prošly.
+Pokus o build v tomto Worku skončil na nepřístupném Docker socketu SDK;
+Michal následně RPM sestavil, nainstaloval a schválil: číslo verze, odkazy
+v O aplikaci i zachované přihlášení jsou v pořádku.
+GitHub repozitář byl jen přečten; žádný push, tag nebo release nebyl proveden.
+
 ## Sestavení 0.1.0-114 – české texty hledání
 
 Chybějící položky v překladovém kontextu SearchPage byly příčinou anglického

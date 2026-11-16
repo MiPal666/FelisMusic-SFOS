@@ -1,0 +1,93 @@
+# FelisMusic pro Sailfish OS
+
+[English](README.md) | **Čeština**
+
+![Ikona FelisMusic](icons/172x172/harbour-felismusic.png)
+
+**Tvoje knihovna YouTube Music na Sailfish OS, včetně Chromecast Audio a skupin
+reproduktorů Google Cast.** Nativní aplikace Silica pro poslech na telefonu,
+Bluetooth sluchátkách nebo reproduktorech Cast.
+
+## Funkce
+
+- Hledání v katalogu YouTube Music, knihovně a nahrané hudbě.
+- Oblíbené skladby, playlisty, alba, interpreti, mixy, profily, podcasty a historie.
+- Vytváření a úpravy vlastních playlistů, přidávání, odebírání a přesouvání skladeb.
+- Fronta, náhodné přehrávání, opakování a mixy s doporučeními.
+- Přepínání mezi telefonem a reproduktory či skupinami Cast.
+- Ovládání z coveru, zamykací obrazovky a Bluetooth sluchátek.
+- Nativní nabídky Sailfish OS, přihlášení přes Google, české a anglické rozhraní.
+
+## Instalace 1.0.0
+
+Po publikaci stáhni `harbour-felismusic-1.0.0-1.aarch64.rpm` z
+[Releases](https://github.com/MiPal666/FelisMusic-SFOS/releases).
+Zavři běžící aplikaci, otevři RPM na telefonu a potvrď instalaci.
+Případně v adresáři se staženým RPM spusť:
+
+```sh
+sudo pkcon install-local harbour-felismusic-1.0.0-1.aarch64.rpm
+```
+
+Balíček je pro **aarch64**. Vývojová sestavení byla ověřena na **Jolla Phone 2026
+se Sailfish OS 5.2.0.22**, včetně lokálního přehrávání, Castu, Bluetooth ovládání
+a uloženého přihlášení. Jiné telefony ani starší Sailfish OS zatím ověřené nejsou.
+Python 3.11 nebo novější a potřebné systémové komponenty řeší závislosti RPM.
+Python knihovny aplikace a ARM64 Deno jsou přibalené; na telefonu není potřeba
+virtuální prostředí ani ruční instalace přes pip.
+
+## První spuštění
+
+1. Bez přihlášení se otevře **Účet**. Zvol **Přihlásit se** a dokonči přihlášení přes Google.
+2. Po ověření se automaticky otevře **Knihovna**. Při dalším startu se kontroluje uložené přihlášení.
+3. V horní nabídce najdeš akce stránky a **Přejít na…**. Krátká **Nápověda** je v nabídce Knihovny.
+4. Klepnutím na skladbu spustíš poslech; klepnutím na název ve spodní liště otevřeš **Frontu**.
+5. Ve **Zvukovém výstupu** zvol telefon nebo reproduktor/skupinu Cast ve stejné síti.
+
+Hledání funguje i bez přihlášení. Osobní knihovna vyžaduje ověřený účet.
+Dostupnost služby a přehratelného obsahu závisí na YouTube Music.
+
+## Poznámky
+
+- Dlouhé názvy na konci řádku plynule mizí; automatické rolování není zapnuté.
+- Někteří interpreti nabízejí pouze alba/singly nebo výsledku chybí odkaz na interpreta.
+- Na telefonu platí hlasitost aplikace i systému; hlasitost Castu ovládej v aplikaci.
+- Nahrané jsou skladby již nahrané do YouTube Music; aplikace sama soubory nenahrává.
+- Jde o nezávislého klienta, nikoli oficiální aplikaci Googlu nebo YouTube.
+
+## Hlášení chyb
+
+Do [Issues](https://github.com/MiPal666/FelisMusic-SFOS/issues) přilož verzi/sestavení
+z **O aplikaci**, telefon a verzi Sailfish OS, přesný postup, očekávané a skutečné
+chování a použitý výstup (telefon/Cast). Pomůže screenshot nebo příslušný log.
+Nezveřejňuj hesla, soubory relace, cookies ani adresy streamů.
+
+## Sestavení ze zdrojů
+
+Nainstaluj Sailfish SDK s aarch64 targetem a v kořeni repozitáře spusť:
+
+```sh
+bash tools/build-rpm.sh
+```
+
+Výchozí target je `SailfishOS-5.1.0.11-aarch64.default`; změnit jej můžeš přes
+`FELISMUSIC_SDK_TARGET`, cestu k `sfdk` přes `FELISMUSIC_SFDK`. První sestavení
+stáhne na hostiteli pevné verze závislostí z PyPI a Deno z upstream vydání.
+Výsledné RPM bude v `RPMS/`. Přehled přibalených knihoven: [THIRD_PARTY.md](THIRD_PARTY.md).
+Generované knihovny a binární soubory se do Gitu nepřidávají.
+
+Hostitelské regresní testy (Python/Node, Qt testy navíc vyžadují PyQt5 a Qt nástroje):
+
+```sh
+python3 -m unittest discover -s tests
+```
+
+Vývojové podklady: [migrace](MIGRATION.md), [reference desktopu](DESKTOP_REFERENCE.md),
+[srovnání funkcí](DESKTOP_PARITY.md), [historie sestavení](docs/DEVELOPMENT_HISTORY.md).
+[Desktopová verze](https://github.com/MiPal666/FelisMusic-Desktop) je samostatný projekt.
+
+## Licence
+
+Copyright © 2026 Michal Kasík (MiPal666). FelisMusic je pod licencí
+**GPL-3.0-or-later**, viz [LICENSE](LICENSE) a [COPYRIGHT](COPYRIGHT).
+Přibalené komponenty mají vlastní licence, viz [THIRD_PARTY.md](THIRD_PARTY.md).

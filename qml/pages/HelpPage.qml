@@ -25,7 +25,7 @@ Page {
             id: content
             width: parent.width
             spacing: Theme.paddingLarge
-            PageHeader { title: qsTr("Help"); description: "FelisMusic · RC1" }
+            PageHeader { title: qsTr("Help"); description: "FelisMusic " + fcmVersion }
             SectionHeader { text: qsTr("Sign in") }
             Label {
                 x: Theme.horizontalPageMargin
@@ -100,7 +100,7 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                text: qsTr("Check your connection and try Refresh on the affected page. Some YouTube Music results have no artist link, or an artist offers only albums and singles. To report an RC1 problem, include the build from About, exact steps, phone/OS, phone or Cast output, and a screenshot or relevant log. Do not share passwords or sign-in cookies.")
+                text: qsTr("Check your connection and try Refresh on the affected page. Some YouTube Music results have no artist link, or an artist offers only albums and singles. To report a problem, include the build from About, exact steps, phone/OS, phone or Cast output, and a screenshot or relevant log. Do not share passwords or sign-in cookies.")
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall

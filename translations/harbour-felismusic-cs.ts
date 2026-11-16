@@ -1490,8 +1490,8 @@
     <message><source>YouTube Music player for Sailfish OS</source><translation>Přehrávač YouTube Music pro Sailfish OS</translation></message>
     <message><source>License</source><translation>Licence</translation></message>
       <message>
-        <source>RC1 · Release candidate</source>
-        <translation>RC1 · Kandidát na vydání</translation>
+        <source>Stable release</source>
+        <translation>Stabilní vydání</translation>
     </message>
     <message>
         <source>Your music, the Sailfish way.</source>
@@ -1510,16 +1510,16 @@
         <translation>Autor</translation>
     </message>
     <message>
-        <source>RC1 is ready for everyday testing. If something goes wrong, please include the build number and the steps that led to it.</source>
-        <translation>RC1 je připravená k testování při běžném používání. Pokud narazíš na problém, přilož číslo sestavení a postup, který k němu vedl.</translation>
+        <source>If something goes wrong, please include the build number and the steps that led to it when reporting the issue.</source>
+        <translation>Pokud narazíš na problém, při hlášení chyby přilož číslo sestavení a postup, který k němu vedl.</translation>
     </message>
     <message>
         <source>Quick help</source>
         <translation>Stručná nápověda</translation>
     </message>
     <message>
-        <source>Projects on GitHub</source>
-        <translation>Projekty na GitHubu</translation>
+        <source>Project on GitHub</source>
+        <translation>Projekt na GitHubu</translation>
     </message>
     <message>
         <source>Built with</source>
@@ -1529,6 +1529,7 @@
         <source>Qt / Sailfish Silica, PyOtherSide, Python, ytmusicapi, yt-dlp, GStreamer and Google Cast. Thanks to their authors and everyone testing FelisMusic.</source>
         <translation>Qt / Sailfish Silica, PyOtherSide, Python, ytmusicapi, yt-dlp, GStreamer a Google Cast. Díky jejich autorům i všem, kteří FelisMusic testují.</translation>
     </message>
+    <message><source>Report an issue</source><translation>Nahlásit chybu</translation></message>
 </context>
 <context>
     <name>SearchOptions</name>
@@ -1909,8 +1910,8 @@
         <translation>Když se něco nedaří</translation>
     </message>
     <message>
-        <source>Check your connection and try Refresh on the affected page. Some YouTube Music results have no artist link, or an artist offers only albums and singles. To report an RC1 problem, include the build from About, exact steps, phone/OS, phone or Cast output, and a screenshot or relevant log. Do not share passwords or sign-in cookies.</source>
-        <translation>Zkontroluj připojení a na dotčené stránce zkus Obnovit. Některé výsledky YouTube Music nemají odkaz na interpreta nebo interpret nabízí jen alba a singly. Při hlášení problému RC1 přilož sestavení z O aplikaci, přesný postup, telefon a verzi OS, použitý výstup (telefon/Cast) a screenshot nebo příslušný log. Nesdílej hesla ani přihlašovací cookies.</translation>
+        <source>Check your connection and try Refresh on the affected page. Some YouTube Music results have no artist link, or an artist offers only albums and singles. To report a problem, include the build from About, exact steps, phone/OS, phone or Cast output, and a screenshot or relevant log. Do not share passwords or sign-in cookies.</source>
+        <translation>Zkontroluj připojení a na dotčené stránce zkus Obnovit. Některé výsledky YouTube Music nemají odkaz na interpreta nebo interpret nabízí jen alba a singly. Při hlášení problému přilož sestavení z O aplikaci, přesný postup, telefon a verzi OS, použitý výstup (telefon/Cast) a screenshot nebo příslušný log. Nesdílej hesla ani přihlašovací cookies.</translation>
     </message>
 </context>
   <context>

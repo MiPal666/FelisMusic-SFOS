@@ -1,9 +1,10 @@
 Name:       harbour-felismusic
 Summary:    Native YouTube Music player for Sailfish OS
-Version:    0.1.0
-Release:    114
+Version:    1.0.0
+Release:    1
 Group:      Qt/Qt
 License:    GPL-3.0-or-later
+URL:        https://github.com/MiPal666/FelisMusic-SFOS
 Source0:    %{name}-%{version}.tar.bz2
 Requires:   amber-qml-plugin-mpris
 Requires:   sailfishsilica-qt5
@@ -29,7 +30,7 @@ BuildRequires: qt5-qttools-linguist
 %global __provides_exclude_from ^%{_datadir}/%{name}/(python|vendor/python)/.*$
 
 %description
-Development version with native Silica search, own WebView sign-in, direct
+YouTube Music player with native Silica search, Google WebView sign-in, direct
 audio with yt-dlp fallback, playback controls, seeking and cover actions.
 Python libraries and ARM64 Deno are bundled; no development venv is required.
 
@@ -49,7 +50,8 @@ lrelease -nounfinished translations/%{name}-cs.ts -qm %{buildroot}%{_datadir}/%{
 desktop-file-install --delete-original --dir %{buildroot}%{_datadir}/applications %{buildroot}%{_datadir}/applications/*.desktop
 
 %files
-%license LICENSE
+%license LICENSE COPYRIGHT
+%doc README.md README.cs.md CHANGELOG.md THIRD_PARTY.md
 %{_bindir}/%{name}
 %{_datadir}/%{name}
 %{_datadir}/applications/%{name}.desktop

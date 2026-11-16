@@ -132,3 +132,6 @@ DISTFILES += qml/ArtistCollectionMenu.qml
 
 qml_root.files += qml/ListCounts.js qml/ListCount.qml
 DISTFILES += qml/ListCounts.js qml/ListCount.qml
+
+# Public release documentation, also available to rpmbuild.
+DISTFILES += README.cs.md CHANGELOG.md COPYRIGHT THIRD_PARTY.md docs/DEPENDENCIES-1.0.0.json

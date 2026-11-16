@@ -1,11 +1,11 @@
 # Funkční srovnání SFOS a desktopu
 
-Stav 2026-11-13: **85 na Jolle: všechna Michalem vyzkoušená přepnutí mezi různými
-výstupy prošla bez zobrazené chyby**. Rychlé ovládání zvuku, český název a lišta
-na Výstupech přijaty v 83. Fyzická tlačítka Jolly Cast neovládají.
-Dřívější timeout 84 se v 85 nereprodukoval; příčina nepotvrzená, diagnostika
-zůstává připravená. **86 samostatné přihlášení Google a nativní dokončení Michal otestoval a přijal**. 485 automatických testů. Další krok: Michalův průchod
-ovládáním/designem, následné UI úpravy a závěrečná kontrola RC.
+Stav 2026-11-16: **příprava stabilního vydání 1.0.0-1**. Michal dokončil
+průchod ovládáním i testování RC1 běžným používáním a schválil sestavení 114.
+Označení RC je odstraněno z aktuální aplikace, doplněny veřejné CZ/EN podklady
+pro GitHub. Michal schválil finální RPM 1.0.0-1 na telefonu včetně verze, odkazů a
+zachovaného přihlášení.
+Historické telefonní zkoušky a konkrétní rozdíly jsou zaznamenané níže.
 Desktopový checkout **1.0.1**; [DESKTOP_REFERENCE.md](DESKTOP_REFERENCE.md).
 
 Dohodnutý plán zahrnuje zbývající desktopové funkce uvedené níže, přizpůsobené
@@ -473,3 +473,8 @@ Michal potvrdil funkčnost 112 na telefonu; 557 testů a kontrola QML prošly.
 GitHub vede na autorovy projekty, protože SFOS URL zatím není potvrzena.
 Obsah ovládání odpovídá SFOS. Michal schválil obě stránky v 113 na telefonu a zahajuje testování RC1
 při běžném používání; 557 testů, QML a překlady prošly.
+
+1.0.0-1: příprava stabilního vydání na Michalovu žádost; bez změn přehrávání
+a dalších funkčních smluv. O aplikaci a Nápověda bez RC, skutečný projekt/Issues,
+veřejné README CZ/EN a licenční přehled přibalených komponent. Telefonní test
+nového RPM prošel; připraveno k publikaci.

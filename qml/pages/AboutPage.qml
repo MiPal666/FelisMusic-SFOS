@@ -44,7 +44,7 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                text: qsTr("RC1 · Release candidate")
+                text: qsTr("Stable release")
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
@@ -75,7 +75,7 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                text: qsTr("RC1 is ready for everyday testing. If something goes wrong, please include the build number and the steps that led to it.")
+                text: qsTr("If something goes wrong, please include the build number and the steps that led to it when reporting the issue.")
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
@@ -88,8 +88,13 @@ Page {
             }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Projects on GitHub")
-                onClicked: Qt.openUrlExternally("https://github.com/MiPal666")
+                text: qsTr("Project on GitHub")
+                onClicked: Qt.openUrlExternally("https://github.com/MiPal666/FelisMusic-SFOS")
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Report an issue")
+                onClicked: Qt.openUrlExternally("https://github.com/MiPal666/FelisMusic-SFOS/issues")
             }
             SectionHeader { text: qsTr("Built with") }
             Label {
