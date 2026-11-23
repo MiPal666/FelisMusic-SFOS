@@ -491,6 +491,8 @@
     </message>
       <message><source>Loading the rest…</source><translation>Načítám zbytek…</translation></message>
     <message><source>Loading the rest… You can already play.</source><translation>Načítám zbytek… Už můžeš přehrávat.</translation></message>
+    <message><source>Could not save the rating.</source><translation>Hodnocení se nepodařilo uložit.</translation></message>
+    <message><source>Could not check the rating. Open song information to try again.</source><translation>Hodnocení se nepodařilo zjistit. Pro opakování otevři Informace o skladbě.</translation></message>
 </context>
   <context>
     <name>SearchPage</name>
@@ -2140,5 +2142,11 @@
     <message><source>Loaded other results: %1</source><translation>Načteno ostatních výsledků: %1</translation></message>
     <message><source>Results: %1</source><translation>Výsledky: %1</translation></message>
     <message><source>Loaded results: %1</source><translation>Načteno výsledků: %1</translation></message>
+</context>
+<context>
+    <name>TransportControls</name>
+    <message><source>Like song</source><translation>To se mi líbí</translation></message>
+    <message><source>Dislike song</source><translation>To se mi nelíbí</translation></message>
+    <message><source>Clear rating</source><translation>Zrušit hodnocení</translation></message>
 </context>
 </TS>

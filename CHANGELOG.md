@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2-1
+
+- Like or dislike the current song directly from the playback queue. Tap the
+  highlighted button again to clear the rating.
+- The queue's heart indicator updates when YouTube Music confirms the change.
+
 ## 1.0.0
 
 First stable Sailfish OS release, prepared from the phone-tested 0.1.0-114 build.

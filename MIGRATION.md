@@ -1,5 +1,40 @@
 # FelisMusic pro Sailfish OS
 
+## Rozpracováno 2026-11-23 – rychlé hodnocení ve Frontě
+
+Michal schválil zadání v2 a závazný GIMP návrh: jediný řádek hlasitost,
+like, předchozí, Play/Pause, další, Stop, dislike. Přidány dva monochromní SVG
+symboly, nativní IconButton a responsivní mezery/šířky; ostatní ovládání zachováno.
+Backend.toggleCurrentSongRating zachytí prostou kopii právě hrané skladby,
+přepne aktivní like/dislike na INDIFFERENT a použije dosavadní rateSong.
+Ověřeno v přibaleném ytmusicapi 1.12.3: INDIFFERENT volá like/removelike.
+
+Žádné optimistické přepisování stavu: až potvrzený výsledek použije existující
+applySongRatings, které aktualizuje cache, metadata právě hrané skladby,
+všechny její výskyty ve Frontě a srdíčka. Zápis blokuje další rating požadavky;
+opožděná odpověď je vázána na request/videoId. UNKNOWN není nehodnoceno:
+ručičky jsou do ověření neaktivní, používá se stávající čtení při změně skladby,
+bez nového periodického dotazování. U epizod/neschváleného účtu se nehodnotí.
+Při chybě se zachová předchozí stav, zpráva je v existujícím prostoru Fronty;
+nezdařené čtení lze opakovat přes původní Informace o skladbě.
+
+563 testů prošlo, včetně všech šesti přechodů, duplicitních srdíček,
+přeskočení skladby během zápisu, chyby, blokování kliknutí, Qt vazeb a šířek
+360/480/930/1600. Kontrola QML a překladů prošla. Cover, SystemPlayer/MPRIS,
+TrackInfoPage a Python API beze změn.
+
+Plný SDK build v tomto Worku nedostal přístup k Docker socketu. Testovací RPM
+v dist/queue-rating bylo sestaveno rpmbuild z původního ověřeného ARM64 RPM:
+shodná binárka, Python/vendor payload, požadavky a provides; přesně šest
+změněných souborů: Backend.qml, TransportControls.qml, QueuePage.qml,
+thumb-up.svg, thumb-down.svg a český QM. Kontrola RPM digestů i shody souborů
+se zdroji prošla. Původní RPM je uchováno jako original-1.0.0-1.aarch64.rpm.
+Tento přebalený balíček má původní verzi. Michal sestavil 1.0.0-2 přímo přes SDK
+a na Jolle ověřil funkčnost hodnocení. Pro 1.0.0-3 jsou obě ručičky o 22 %
+menší uvnitř původní plochy SVG. Rozložení i dotykové plochy zůstávají stejné.
+Kontrola vzhledu na Jolle předchází commitu, tagu a publikaci.
+
+
 ## Vydání 1.0.0-1 – příprava stabilní verze
 
 Na Michalovu žádost po bezproblémovém běžném používání a schválení 114 měníme

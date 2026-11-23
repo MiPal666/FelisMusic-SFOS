@@ -11,7 +11,7 @@ from test_replay import ROOT, NODE, qml_function
 class RatingQmlTests(unittest.TestCase):
     def check_js(self, assertions):
         functions = "\n".join(qml_function(name) for name in
-                              ("ratingFor", "loadRating", "forgetRatingLookup", "applySongRating", "applySongRatings", "rememberLikedRatings", "finishRatingLookup", "rateSong", "finishRating", "resetSongAccountState"))
+                              ("ratingFor", "loadRating", "forgetRatingLookup", "applySongRating", "applySongRatings", "rememberLikedRatings", "finishRatingLookup", "rateSong", "toggleCurrentSongRating", "finishRating", "resetSongAccountState"))
         script = """
 const assert = require('node:assert/strict'), vm = require('node:vm');
 const calls = [];
@@ -213,3 +213,62 @@ assert.equal(state.likedRevision,3);
         source=(ROOT/'qml/pages/TrackInfoPage.qml').read_text()
         self.assertIn('visible: page.ratingSupported && backend.canRateSongs',source)
         self.assertIn('readonly property bool librarySupported: ["upload_song", "episode"].indexOf(information.kind) < 0',source)
+
+    def test_player_toggle_all_six_transitions_are_confirmed_and_update_duplicate_hearts(self):
+        self.check_js('''
+state.canRateSongs=true;
+const transitions=[['INDIFFERENT','LIKE','LIKE'],['INDIFFERENT','DISLIKE','DISLIKE'],
+ ['LIKE','LIKE','INDIFFERENT'],['LIKE','DISLIKE','DISLIKE'],
+ ['DISLIKE','LIKE','LIKE'],['DISLIKE','DISLIKE','INDIFFERENT']];
+for(const [before,wanted,after] of transitions) {
+ state.songRatings={};state.ratingAction={};queue.length=0;
+ const song={videoId:'abcdefghijk',kind:'song',playable:true,likeStatus:before};
+ state.currentSong=Queue.snapshot([song])[0];state._queueSnapshot=Queue.snapshot([song,song]);
+ queue.push({...song},{...song});
+ const count=calls.length;
+ state.toggleCurrentSongRating(wanted);state.toggleCurrentSongRating(wanted);
+ assert.equal(calls.length,count+1);
+ assert.deepEqual(calls.at(-1)[1],[song.videoId,after,state._ratingRequest]);
+ assert.equal(state.ratingFor(state.currentSong),before,'no premature success');
+ state.finishRating({request:state._ratingRequest,videoId:song.videoId,rating:after},false);
+ assert.equal(state.ratingFor(state.currentSong),after);
+ for(const row of [...queue,...state._queueSnapshot]) {
+  assert.equal(row.likeStatus,after);assert.equal(state.ratingFor(row)==='LIKE',after==='LIKE');
+ }
+}
+''')
+
+    def test_player_toggle_keeps_original_target_across_skip_and_rejects_stale_reply(self):
+        self.check_js('''
+state.canRateSongs=true;
+const a={videoId:'abcdefghijk',kind:'song',playable:true,likeStatus:'INDIFFERENT'};
+const b={videoId:'12345678901',kind:'song',playable:true,likeStatus:'DISLIKE'};
+queue.push({...a},{...a},{...b});state._queueSnapshot=Queue.snapshot([a,a,b]);state.currentSong={...a};
+state.toggleCurrentSongRating('LIKE');const request=state._ratingRequest;
+state.currentSong={...b};state.position=42000;state.playing=true;
+state.toggleCurrentSongRating('LIKE');assert.equal(calls.length,1);
+state.finishRating({request:request-1,videoId:a.videoId,rating:'LIKE'},false);
+state.finishRating({request,videoId:b.videoId,rating:'LIKE'},false);
+assert.equal(state.ratingAction.pending,true);assert.equal(queue[0].likeStatus,'INDIFFERENT');
+state.finishRating({request,videoId:a.videoId,rating:'LIKE'},false);
+assert.equal(state.currentSong.videoId,b.videoId);assert.equal(state.currentSong.likeStatus,'DISLIKE');
+assert.equal(queue[0].likeStatus,'LIKE');assert.equal(queue[1].likeStatus,'LIKE');
+assert.equal(queue[2].likeStatus,'DISLIKE');assert.equal(state.position,42000);assert.equal(state.playing,true);
+state.toggleCurrentSongRating('DISLIKE');assert.equal(calls.at(-1)[1][1],'INDIFFERENT');
+state.finishRating({request:state._ratingRequest,videoId:b.videoId},true);
+assert.equal(state.currentSong.likeStatus,'DISLIKE');assert.equal(state.ratingAction.failed,true);
+state.toggleCurrentSongRating('DISLIKE');assert.equal(calls.at(-1)[1][1],'INDIFFERENT');
+''')
+
+    def test_player_toggle_unknown_unsupported_and_signed_out_do_not_write(self):
+        self.check_js('''
+state.canRateSongs=true;
+for(const song of [{},null,{videoId:'abcdefghijk',playable:false,likeStatus:'LIKE'},
+ {kind:'episode',videoId:'abcdefghijk',playable:true,likeStatus:'LIKE'},
+ {videoId:'abcdefghijk',playable:true,likeStatus:'UNKNOWN'}]) {
+ state.currentSong=song;state.toggleCurrentSongRating('LIKE');
+}
+state.currentSong={videoId:'abcdefghijk',playable:true,likeStatus:'LIKE'};
+state.toggleCurrentSongRating('UNKNOWN');state.canRateSongs=false;state.toggleCurrentSongRating('LIKE');
+assert.equal(calls.length,0);
+''')

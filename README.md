@@ -14,19 +14,20 @@ phone, Bluetooth headphones or a Cast receiver.
 - Browse liked songs, playlists, albums, artists, mixes, profiles, podcasts and history.
 - Create and edit your own playlists; add, remove and reorder songs.
 - Manage the playback queue, shuffle and repeat; start mixes and recommendations.
+- Like or dislike the current song from the queue. Tap the active rating again to clear it.
 - Switch between phone playback and Cast speakers or speaker groups.
 - Control playback from the app cover, lock screen and Bluetooth media controls.
 - Native pull-down and context menus, Google sign-in, English and Czech UI.
 
-## Install 1.0.0
+## Install 1.0.2-1
 
-Download `harbour-felismusic-1.0.0-1.aarch64.rpm` from
+Download `harbour-felismusic-1.0.2-1.aarch64.rpm` from
 [Releases](https://github.com/MiPal666/FelisMusic-SFOS/releases) once published.
 Close the running app, open the RPM on your phone and confirm installation.
 Alternatively, in the directory containing the downloaded RPM:
 
 ```sh
-sudo pkcon install-local harbour-felismusic-1.0.0-1.aarch64.rpm
+sudo pkcon install-local harbour-felismusic-1.0.2-1.aarch64.rpm
 ```
 
 The current package targets **aarch64**. Development builds were tested on the
@@ -74,7 +75,11 @@ The default SDK target is `SailfishOS-5.1.0.11-aarch64.default`; override it wit
 `FELISMUSIC_SDK_TARGET`. Set `FELISMUSIC_SFDK` if `sfdk` is not in its default SDK
 location. The helper prepares pinned runtime dependencies on the build host
 (network access to PyPI and upstream Deno releases is needed initially), then
-builds the RPM under `RPMS/`. See [THIRD_PARTY.md](THIRD_PARTY.md) for the payload
+increments the RPM `Release` in the spec before building the package under
+`RPMS/`. A failed SDK build still uses that number.
+For a release build that uses the version and release from the spec as written,
+run `bash tools/build-rpm.sh --release`.
+See [THIRD_PARTY.md](THIRD_PARTY.md) for the payload
 inventory. Generated runtime files are not committed to Git.
 
 For host-side regression tests (Python/Node; Qt tests also need PyQt5 and Qt tools):

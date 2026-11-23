@@ -11,6 +11,13 @@ Page {
     property bool selectingSongs: false
     property var selectedSongIndices: []
     property int selectionSaveRequest: -1
+    readonly property bool currentRatingTarget: backend.ratingAction.videoId === backend.currentSong.videoId
+    readonly property var currentRatingLookup: backend.ratingLookups[backend.currentSong.videoId] || ({})
+    readonly property string ratingMessage: currentRatingTarget && backend.ratingAction.failed
+        ? qsTr("Could not save the rating.")
+        : backend.ratingFor(backend.currentSong) === "UNKNOWN" && currentRatingLookup.failed
+            ? qsTr("Could not check the rating. Open song information to try again.") : ""
+
     readonly property bool selectionActionsReady: backend.canRateSongs && !backend.mixBusy && backend.queue.count > 0
     allowedOrientations: Orientation.All
 
@@ -323,7 +330,7 @@ Page {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * x
             visible: text.length > 0
-            text: backend.errorMessage || backend.sourceMessage || backend.radioMessage
+            text: backend.errorMessage || page.ratingMessage || backend.sourceMessage || backend.radioMessage
             color: Theme.highlightColor
             font.pixelSize: Theme.fontSizeSmall
             wrapMode: Text.Wrap

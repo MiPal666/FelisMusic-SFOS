@@ -135,3 +135,6 @@ DISTFILES += qml/ListCounts.js qml/ListCount.qml
 
 # Public release documentation, also available to rpmbuild.
 DISTFILES += README.cs.md CHANGELOG.md COPYRIGHT THIRD_PARTY.md docs/DEPENDENCIES-1.0.0.json
+
+qml_navigation_icons.files += qml/images/thumb-up.svg qml/images/thumb-down.svg
+DISTFILES += qml/images/thumb-up.svg qml/images/thumb-down.svg

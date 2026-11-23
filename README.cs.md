@@ -14,19 +14,20 @@ Bluetooth sluchátkách nebo reproduktorech Cast.
 - Oblíbené skladby, playlisty, alba, interpreti, mixy, profily, podcasty a historie.
 - Vytváření a úpravy vlastních playlistů, přidávání, odebírání a přesouvání skladeb.
 - Fronta, náhodné přehrávání, opakování a mixy s doporučeními.
+- Hodnocení aktuální skladby přímo z Fronty. Opětovným klepnutím na aktivní palec hodnocení zrušíš.
 - Přepínání mezi telefonem a reproduktory či skupinami Cast.
 - Ovládání z coveru, zamykací obrazovky a Bluetooth sluchátek.
 - Nativní nabídky Sailfish OS, přihlášení přes Google, české a anglické rozhraní.
 
-## Instalace 1.0.0
+## Instalace 1.0.2-1
 
-Po publikaci stáhni `harbour-felismusic-1.0.0-1.aarch64.rpm` z
+Po publikaci stáhni `harbour-felismusic-1.0.2-1.aarch64.rpm` z
 [Releases](https://github.com/MiPal666/FelisMusic-SFOS/releases).
 Zavři běžící aplikaci, otevři RPM na telefonu a potvrď instalaci.
 Případně v adresáři se staženým RPM spusť:
 
 ```sh
-sudo pkcon install-local harbour-felismusic-1.0.0-1.aarch64.rpm
+sudo pkcon install-local harbour-felismusic-1.0.2-1.aarch64.rpm
 ```
 
 Balíček je pro **aarch64**. Vývojová sestavení byla ověřena na **Jolla Phone 2026
@@ -73,7 +74,11 @@ bash tools/build-rpm.sh
 Výchozí target je `SailfishOS-5.1.0.11-aarch64.default`; změnit jej můžeš přes
 `FELISMUSIC_SDK_TARGET`, cestu k `sfdk` přes `FELISMUSIC_SFDK`. První sestavení
 stáhne na hostiteli pevné verze závislostí z PyPI a Deno z upstream vydání.
-Výsledné RPM bude v `RPMS/`. Přehled přibalených knihoven: [THIRD_PARTY.md](THIRD_PARTY.md).
+Skript před sestavením zvýší číslo `Release` v RPM spec souboru. Číslo se použije
+i při neúspěchu sestavení v SDK. Výsledné RPM bude v `RPMS/`.
+Pro finální balíček sestavený s verzí a číslem vydání ze spec souboru spusť
+`bash tools/build-rpm.sh --release`.
+Přehled přibalených knihoven je v [THIRD_PARTY.md](THIRD_PARTY.md).
 Generované knihovny a binární soubory se do Gitu nepřidávají.
 
 Hostitelské regresní testy (Python/Node, Qt testy navíc vyžadují PyQt5 a Qt nástroje):

@@ -1412,6 +1412,17 @@ Item {
         if (!failed) applySongRating(result.videoId, result.rating)
     }
 
+    function toggleCurrentSongRating(wanted) {
+        if (!canRateSongs || ratingAction.pending || !currentSong || !currentSong.playable
+                || ["LIKE", "DISLIKE"].indexOf(wanted) < 0)
+            return
+        // Freeze the target at the click; completion must never rate the next song.
+        var song = Queue.snapshot([currentSong])[0]
+        var previous = ratingFor(song)
+        if (previous === "UNKNOWN") return
+        rateSong(song, previous === wanted ? "INDIFFERENT" : wanted)
+    }
+
     function rateSong(song, rating) {
         if (!canRateSongs || ratingAction.pending || !song || !song.playable
                 || ["song", "video", "upload_song"].indexOf(song.kind || "song") < 0
