@@ -19,15 +19,15 @@ phone, Bluetooth headphones or a Cast receiver.
 - Control playback from the app cover, lock screen and Bluetooth media controls.
 - Native pull-down and context menus, Google sign-in, English and Czech UI.
 
-## Install 1.0.2-1
+## Install 1.0.3-1
 
-Download `harbour-felismusic-1.0.2-1.aarch64.rpm` from
+Download `harbour-felismusic-1.0.3-1.aarch64.rpm` from
 [Releases](https://github.com/MiPal666/FelisMusic-SFOS/releases) once published.
 Close the running app, open the RPM on your phone and confirm installation.
 Alternatively, in the directory containing the downloaded RPM:
 
 ```sh
-sudo pkcon install-local harbour-felismusic-1.0.2-1.aarch64.rpm
+sudo pkcon install-local harbour-felismusic-1.0.3-1.aarch64.rpm
 ```
 
 The current package targets **aarch64**. Development builds were tested on the
@@ -47,6 +47,18 @@ Deno are bundled; no phone virtual environment or manual pip installation is nee
 
 Search is also available without signing in. Personal library operations require
 a verified account. Service availability and playable content depend on YouTube Music.
+
+## Update yt-dlp
+
+Open **About → Update yt-dlp** to check for a newer stable version. About shows
+the version currently in use. After a successful download, close and reopen
+FelisMusic to use the update. If the version is already current or the update
+fails, the app reports the result and continues using its current version.
+
+At startup, FelisMusic compares the installed RPM and downloaded versions
+locally and uses the newest copy it can load. For identical versions it uses
+the RPM copy. Updates are stored in the app's data directory and require no
+administrator access.
 
 ## Notes
 

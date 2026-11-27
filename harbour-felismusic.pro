@@ -100,6 +100,8 @@ python.files += python/felismusic/artist_diagnostics.py
 DISTFILES += python/felismusic/artist_diagnostics.py
 python.files += python/felismusic/cast_diagnostics.py
 DISTFILES += python/felismusic/cast_diagnostics.py
+python.files += python/felismusic/ytdlp_update.py
+DISTFILES += python/felismusic/ytdlp_update.py
 
 # Library hub artwork and placeholder help page.
 qml_pages.files += qml/pages/HelpPage.qml

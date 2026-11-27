@@ -44,6 +44,17 @@ Item {
     property bool loginBusy: false
     property int _loginRequest: 0
     property bool ready: false
+    property string ytdlpVersion: ""
+    property string ytdlpUpdatePhase: "idle"
+    property string pendingYtdlpVersion: ""
+    readonly property bool canUpdateYtdlp: ready && ytdlpVersion !== ""
+        && ytdlpUpdatePhase !== "updating" && ytdlpUpdatePhase !== "restart"
+
+    function updateYtdlp() {
+        if (!canUpdateYtdlp) return
+        ytdlpUpdatePhase = "updating"
+        py.call("felismusic.controller.update_ytdlp", [])
+    }
     property bool accountBusy: true
     property bool searchBusy: false
     property bool hasSearched: false
@@ -2139,11 +2150,16 @@ Item {
                     backend.errorMessage = qsTr("Could not prepare this track. Check the connection and sign-in.")
                 }
             })
+            setHandler("ytdlp_update", function(result) {
+                backend.pendingYtdlpVersion = result.phase === "restart" ? result.version : ""
+                backend.ytdlpUpdatePhase = result.phase
+            })
             addImportPath(pythonImportPath)
             importModule("felismusic.controller", function() {
                 py.call("felismusic.controller.initialize", [], function(result) {
                     backend.ready = result.ready
                     if (backend.ready) {
+                        backend.ytdlpVersion = result.ytdlp_version
                         py.call("felismusic.controller.check_account", [])
                     } else {
                         backend.accountBusy = false

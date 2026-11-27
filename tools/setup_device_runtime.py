@@ -18,7 +18,8 @@ import zipfile
 
 
 DENO_VERSION = "2.9.0"
-PACKAGES = ("yt-dlp[default]==2026.10.26", "ytmusicapi==1.12.3")
+YTDLP_VERSION = "2026.11.23"
+PACKAGES = (f"yt-dlp[default]=={YTDLP_VERSION}", "ytmusicapi==1.12.3")
 BASE = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "cz.feliscatus/felismusic/runtime"
 
 

@@ -13,12 +13,12 @@ import sys
 import urllib.request
 import zipfile
 
-from setup_device_runtime import DENO_VERSION, unpack_deno
+from setup_device_runtime import DENO_VERSION, YTDLP_VERSION, unpack_deno
 
 ROOT = Path(__file__).resolve().parents[1]
 # Pure Python wheels. Optional native yt-dlp extras are not needed for AAC audio.
 PACKAGES = {
-    "yt-dlp": "2026.10.26", "yt-dlp-ejs": "0.8.0", "ytmusicapi": "1.12.3",
+    "yt-dlp": YTDLP_VERSION, "yt-dlp-ejs": "0.8.0", "ytmusicapi": "1.12.3",
     "requests": "2.34.2", "urllib3": "2.8.0", "certifi": "2026.10.23",
     "charset-normalizer": "3.5.2", "idna": "3.20",
 }

@@ -96,6 +96,16 @@ Page {
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.secondaryColor
             }
+            SectionHeader { text: qsTr("Updating yt-dlp") }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                text: qsTr("If songs fail to play, open About → Update yt-dlp. When the app says the new version is ready, close and reopen FelisMusic to use the update.")
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
+            }
             SectionHeader { text: qsTr("If something goes wrong") }
             Label {
                 x: Theme.horizontalPageMargin

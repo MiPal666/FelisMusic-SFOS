@@ -2,12 +2,12 @@
 
 FelisMusic itself is GPL-3.0-or-later; see [LICENSE](LICENSE) and
 [COPYRIGHT](COPYRIGHT). Dependencies keep their own licenses. The following
-inventory is taken from the metadata in the ARM64 runtime prepared for 1.0.0.
+inventory describes the dependencies bundled in the ARM64 RPM.
 The full component license files, including additional notices, are authoritative.
 
 | Component | Bundled version | License declared by upstream |
 | --- | --- | --- |
-| [yt-dlp](https://pypi.org/project/yt-dlp/2026.10.26/) | 2026.10.26 | Unlicense |
+| [yt-dlp](https://pypi.org/project/yt-dlp/2026.11.23/) | 2026.11.23 | Unlicense |
 | [yt-dlp-ejs](https://pypi.org/project/yt-dlp-ejs/0.8.0/) | 0.8.0 | Unlicense AND MIT AND ISC |
 | [ytmusicapi](https://pypi.org/project/ytmusicapi/1.12.3/) | 1.12.3 | MIT |
 | [requests](https://pypi.org/project/requests/2.34.2/) | 2.34.2 | Apache-2.0 |

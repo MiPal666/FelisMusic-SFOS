@@ -1,0 +1,106 @@
+"""Regression checks for private updates and the RPM fallback."""
+
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+from felismusic import ytdlp_update
+
+
+def wheel(package, version, requirements=""):
+    output = BytesIO()
+    filename = f"{package}-{version}-py3-none-any.whl"
+    with ZipFile(output, "w") as archive:
+        archive.writestr(f"{package}/__init__.py", "")
+        archive.writestr(f"{package}-{version}.dist-info/METADATA", requirements)
+    data = output.getvalue()
+    url = f"https://files.pythonhosted.org/{filename}"
+    release = {"info": {"version": version}, "urls": [
+        {"filename": filename, "url": url, "digests": {"sha256": sha256(data).hexdigest()}}
+    ]}
+    return release, url, data
+
+
+class YtdlpUpdateTests(unittest.TestCase):
+    def test_failed_update_preserves_previous_copy_and_retry_publishes_pair(self):
+        release, url, data = wheel("yt_dlp", "2026.11.23",
+                                   "Requires-Dist: yt-dlp-ejs==0.8.0; extra == 'default'\n")
+        solver, solver_url, solver_data = wheel("yt_dlp_ejs", "0.8.0")
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            previous = root / ("2026.10.26-" + "a" * 32)
+            previous.mkdir()
+            (previous / "marker").write_text("working")
+            with patch.object(ytdlp_update, "release_metadata", side_effect=[release, solver] * 2), \
+                 patch.object(ytdlp_update, "urlopen", side_effect=lambda requested, **_: BytesIO(
+                     {url: data, solver_url: solver_data}[requested])), \
+                 patch.object(ytdlp_update, "validate_update", side_effect=[OSError(), None]):
+                with self.assertRaises(OSError):
+                    ytdlp_update.install_update(root, root, "2026.10.26", lambda: False)
+                self.assertEqual(list(root.iterdir()), [previous])
+                self.assertEqual(ytdlp_update.install_update(
+                    root, root, "2026.10.26", lambda: False), "2026.11.23")
+            published, = root.glob("2026.11.23-*")
+            self.assertTrue((published / "yt_dlp" / "__init__.py").is_file())
+            self.assertTrue((published / "yt_dlp_ejs" / "__init__.py").is_file())
+            self.assertEqual((previous / "marker").read_text(), "working")
+
+    def test_active_version_at_least_as_new_does_not_download(self):
+        release = {"info": {"version": "2026.11.9"}}
+        with patch.object(ytdlp_update, "release_metadata", return_value=release), \
+             patch.object(ytdlp_update, "unpack_wheel") as download:
+            self.assertIsNone(ytdlp_update.install_update(None, None, "2026.11.23", lambda: False))
+            download.assert_not_called()
+
+    def test_startup_prefers_newer_update_then_matching_or_newer_rpm(self):
+        script = """
+import sys
+from pathlib import Path
+sys.path[0:0] = sys.argv[1:3]
+from felismusic.ytdlp_update import load_version
+assert load_version(Path(sys.argv[2]), Path(sys.argv[3])) == sys.argv[4]
+import yt_dlp
+assert Path(yt_dlp.__file__).parents[1] == Path(sys.argv[5])
+"""
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            rpm, updates = root / "rpm", root / "updates"
+            updates.mkdir()
+            self.make_package(rpm, "2026.11.23")
+            tie = updates / ("2026.11.23-" + "a" * 32)
+            self.make_package(tie, "2026.11.23")
+            newer = updates / ("2026.12.1-" + "b" * 32)
+            self.make_package(newer, "2026.12.1")
+            newer_rpm = root / "new-rpm"
+            self.make_package(newer_rpm, "2026.12.2")
+            for packages, expected, source in (
+                (rpm, "2026.12.1", newer),
+                (newer_rpm, "2026.12.2", newer_rpm),
+                (rpm, "2026.11.23", rpm),
+            ):
+                subprocess.run([sys.executable, "-I", "-B", "-c", script,
+                                str(Path(ytdlp_update.__file__).parents[1]),
+                                str(packages), str(updates), expected, str(source)], check=True)
+                if packages == newer_rpm:
+                    (newer / "yt_dlp/__init__.py").write_text("raise ImportError('corrupt update')")
+
+    @staticmethod
+    def make_package(root, version):
+        for name, code in {
+            "yt_dlp/__init__.py": "class YoutubeDL: pass",
+            "yt_dlp/version.py": f"__version__ = {version!r}",
+            "yt_dlp/extractor/youtube/_base.py": "INNERTUBE_CLIENTS = {}",
+            "yt_dlp_ejs/__init__.py": "",
+            "yt_dlp_ejs/yt/solver.py": "def core(): return 'core'\ndef lib(): return 'lib'",
+            f"yt_dlp-{version}.dist-info/METADATA": f"Name: yt-dlp\nVersion: {version}\n",
+        }.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(code)

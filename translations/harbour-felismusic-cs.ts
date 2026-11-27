@@ -1508,8 +1508,32 @@
         <translation>Sestavení</translation>
     </message>
     <message>
-        <source>Author</source>
-        <translation>Autor</translation>
+        <source>Created by Michal Kasík (MiPal) with help from Klára (AI).</source>
+        <translation>Vytvořil Michal Kasík (MiPal) s pomocí Kláry (AI).</translation>
+    </message>
+    <message>
+        <source>yt-dlp version in use: %1</source>
+        <translation>Používaná verze yt-dlp: %1</translation>
+    </message>
+    <message>
+        <source>Update yt-dlp</source>
+        <translation>Aktualizovat yt-dlp</translation>
+    </message>
+    <message>
+        <source>Updating yt-dlp…</source>
+        <translation>Probíhá aktualizace yt-dlp…</translation>
+    </message>
+    <message>
+        <source>Version %1 is ready. Close and reopen FelisMusic.</source>
+        <translation>Nová verze %1 je připravena. Zavři a znovu spusť FelisMusic.</translation>
+    </message>
+    <message>
+        <source>You already have the latest version (%1).</source>
+        <translation>Už používáš nejnovější verzi (%1).</translation>
+    </message>
+    <message>
+        <source>Update failed. FelisMusic is still using version %1.</source>
+        <translation>Aktualizace se nezdařila. FelisMusic dál používá verzi %1.</translation>
     </message>
     <message>
         <source>If something goes wrong, please include the build number and the steps that led to it when reporting the issue.</source>
@@ -1906,6 +1930,14 @@
     <message>
         <source>Open Sound output to choose this phone, a Cast speaker or a speaker group. Cast devices must be reachable on the same network; Refresh searches again. The speaker icon in the bottom player opens volume controls; hold it to mute. On the phone, system volume also applies. With Cast, use the in-app controls for receiver volume.</source>
         <translation>Ve Zvukovém výstupu zvol telefon, reproduktor Cast nebo skupinu reproduktorů. Zařízení Cast musí být dostupná ve stejné síti; Obnovit je vyhledá znovu. Ikona reproduktoru ve spodní liště otevře hlasitost, podržením ztlumíš zvuk. Na telefonu platí i systémová hlasitost. Hlasitost Castu ovládej v aplikaci.</translation>
+    </message>
+    <message>
+        <source>Updating yt-dlp</source>
+        <translation>Aktualizace yt-dlp</translation>
+    </message>
+    <message>
+        <source>If songs fail to play, open About → Update yt-dlp. When the app says the new version is ready, close and reopen FelisMusic to use the update.</source>
+        <translation>Pokud se skladby nedaří přehrát, otevři O aplikaci → Aktualizovat yt-dlp. Když aplikace oznámí, že je nová verze připravená, FelisMusic zavři a znovu spusť. Tím se aktualizace použije.</translation>
     </message>
     <message>
         <source>If something goes wrong</source>

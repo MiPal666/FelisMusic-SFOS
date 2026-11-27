@@ -1,0 +1,155 @@
+"""Install a private yt-dlp update without changing the running interpreter."""
+
+from email.parser import BytesParser
+from hashlib import sha256
+from importlib import import_module, invalidate_caches
+from importlib.metadata import distributions
+from io import BytesIO
+import json
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
+from urllib.request import urlopen
+from uuid import uuid4
+from zipfile import ZipFile
+
+
+_STABLE_VERSION = r"[0-9]{1,4}(?:\.[0-9]{1,4}){2}"
+_UPDATE_DIRECTORY = re.compile(rf"({_STABLE_VERSION})-[0-9a-f]{{32}}")
+
+
+def version_key(version):
+    if not re.fullmatch(_STABLE_VERSION, version):
+        raise ValueError("Expected a stable version")
+    return tuple(map(int, version.split(".")))
+
+
+def bundled_version(packages):
+    return next(distributions(name="yt-dlp", path=[str(packages)])).version
+
+
+def load_version(packages, updates):
+    bundled = version_key(bundled_version(packages))
+    candidates = []
+    try:
+        for path in updates.iterdir():
+            match = _UPDATE_DIRECTORY.fullmatch(path.name)
+            if match and path.is_dir():
+                key = version_key(match[1])
+                if key > bundled:
+                    candidates.append((key, path))
+    except OSError:
+        pass
+
+    for key, path in sorted(candidates, reverse=True):
+        finders = sys.meta_path[:]
+        sys.path.insert(0, str(path))
+        invalidate_caches()
+        try:
+            module = import_module("yt_dlp")
+            version = import_module("yt_dlp.version").__version__
+            if (version_key(version) != key or not callable(module.YoutubeDL)
+                    or Path(module.__file__).resolve().parent.parent != path.resolve()):
+                raise ImportError("Invalid yt-dlp update")
+            from yt_dlp.extractor.youtube._base import INNERTUBE_CLIENTS
+            from yt_dlp_ejs.yt import solver
+            if (not Path(solver.__file__).resolve().is_relative_to(path.resolve() / "yt_dlp_ejs")
+                    or not (solver.core() and solver.lib())):
+                raise ImportError("Invalid yt-dlp solver update")
+            return version
+        except Exception:
+            sys.path.remove(str(path))
+            sys.meta_path[:] = finders
+            for name in list(sys.modules):
+                if name.split(".", 1)[0] in {"yt_dlp", "yt_dlp_ejs", "yt_dlp_plugins"}:
+                    sys.modules.pop(name, None)
+
+    from yt_dlp.version import __version__
+    return __version__
+
+
+def release_metadata(project, version=None):
+    suffix = "/" + version if version is not None else ""
+    with urlopen(f"https://pypi.org/pypi/{project}{suffix}/json", timeout=20) as response:
+        return json.load(response)
+
+
+def unpack_wheel(release, package, version, target):
+    filename = f"{package}-{version}-py3-none-any.whl"
+    wheel = next(item for item in release["urls"]
+                 if item["filename"] == filename and not item.get("yanked", False))
+    url = urlsplit(wheel["url"])
+    if url.scheme != "https" or url.netloc != "files.pythonhosted.org":
+        raise ValueError("Expected a PyPI wheel URL")
+    limit = 32 * 1024 * 1024
+    with urlopen(wheel["url"], timeout=25) as response:
+        data = response.read(limit + 1)
+    if len(data) > limit or sha256(data).hexdigest() != wheel["digests"]["sha256"]:
+        raise ValueError("Invalid wheel download")
+    metadata = f"{package}-{version}.dist-info"
+    with ZipFile(BytesIO(data)) as archive:
+        if sum(member.file_size for member in archive.infolist()) > 2 * limit:
+            raise ValueError("Wheel is too large")
+        for member in archive.infolist():
+            path = PurePosixPath(member.filename)
+            if path.is_absolute() or ".." in path.parts or not path.parts or "\\" in member.filename:
+                raise ValueError("Unsafe wheel path")
+            if member.is_dir() or path.parts[0] not in {package, metadata}:
+                continue
+            destination = target.joinpath(*path.parts)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(member) as source, destination.open("xb") as output:
+                shutil.copyfileobj(source, output)
+    return BytesParser().parsebytes((target / metadata / "METADATA").read_bytes())
+
+
+def validate_update(candidate, packages, deno, version):
+    # Import in a separate process and use the same Python and Deno as on the phone.
+    probe = """
+import sys
+from pathlib import Path
+sys.path[:0] = sys.argv[1:3]
+from yt_dlp import YoutubeDL
+from yt_dlp.version import __version__
+from yt_dlp.extractor.youtube._base import INNERTUBE_CLIENTS
+from yt_dlp.utils._jsruntime import DenoJsRuntime
+from yt_dlp_ejs.yt import solver
+runtime = DenoJsRuntime(sys.argv[3]).info
+if (__version__ != sys.argv[4]
+        or Path(sys.modules['yt_dlp'].__file__).resolve().parent.parent != Path(sys.argv[1]).resolve()
+        or not Path(solver.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve() / 'yt_dlp_ejs')
+        or not (runtime and runtime.supported and solver.core() and solver.lib())):
+    raise SystemExit(1)
+"""
+    subprocess.run(["/usr/bin/python3", "-I", "-B", "-c", probe,
+                    str(candidate), str(packages), str(deno), version],
+                   check=True, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def install_update(runtime, updates, current, cancelled):
+    release = release_metadata("yt-dlp")
+    version = release["info"]["version"]
+    if version_key(version) <= version_key(current):
+        return None
+    updates.mkdir(mode=0o700, parents=True, exist_ok=True)
+    packages = runtime / "python"
+    with TemporaryDirectory(prefix=".download-", dir=updates) as temporary:
+        candidate = Path(temporary) / "package"
+        metadata = unpack_wheel(release, "yt_dlp", version, candidate)
+        required_ejs = next(
+            match[1] for requirement in metadata.get_all("Requires-Dist", [])
+            if (match := re.match(r"yt-dlp-ejs\s*==\s*([0-9]+\.[0-9]+\.[0-9]+)\s*(?:;|$)", requirement))
+        )
+        # Keep the matching solver with the update if an RPM later changes its own.
+        ejs = release_metadata("yt-dlp-ejs", required_ejs)
+        unpack_wheel(ejs, "yt_dlp_ejs", required_ejs, candidate)
+        validate_update(candidate, packages, runtime / "bin/deno", version)
+        if not cancelled():
+            # Keep published paths immutable for other processes and lazy imports.
+            candidate.rename(updates / f"{version}-{uuid4().hex}")
+            return version
+    return None

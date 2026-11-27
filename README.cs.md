@@ -19,15 +19,15 @@ Bluetooth sluchátkách nebo reproduktorech Cast.
 - Ovládání z coveru, zamykací obrazovky a Bluetooth sluchátek.
 - Nativní nabídky Sailfish OS, přihlášení přes Google, české a anglické rozhraní.
 
-## Instalace 1.0.2-1
+## Instalace 1.0.3-1
 
-Po publikaci stáhni `harbour-felismusic-1.0.2-1.aarch64.rpm` z
+Po publikaci stáhni `harbour-felismusic-1.0.3-1.aarch64.rpm` z
 [Releases](https://github.com/MiPal666/FelisMusic-SFOS/releases).
 Zavři běžící aplikaci, otevři RPM na telefonu a potvrď instalaci.
 Případně v adresáři se staženým RPM spusť:
 
 ```sh
-sudo pkcon install-local harbour-felismusic-1.0.2-1.aarch64.rpm
+sudo pkcon install-local harbour-felismusic-1.0.3-1.aarch64.rpm
 ```
 
 Balíček je pro **aarch64**. Vývojová sestavení byla ověřena na **Jolla Phone 2026
@@ -47,6 +47,18 @@ virtuální prostředí ani ruční instalace přes pip.
 
 Hledání funguje i bez přihlášení. Osobní knihovna vyžaduje ověřený účet.
 Dostupnost služby a přehratelného obsahu závisí na YouTube Music.
+
+## Aktualizace yt-dlp
+
+V **O aplikaci → Aktualizovat yt-dlp** můžeš ověřit, jestli je dostupná novější
+stabilní verze. Na stejné stránce vidíš právě používanou verzi. Po úspěšném
+stažení FelisMusic zavři a znovu spusť. Pokud už máš aktuální verzi nebo se
+aktualizace nezdaří, aplikace to oznámí a dál používá dosavadní verzi.
+
+Při startu FelisMusic lokálně porovná verzi z RPM a staženou verzi a použije
+nejnovější kopii, kterou dokáže načíst. Při shodě použije kopii z RPM.
+Aktualizace se ukládají do datového adresáře aplikace a stačí běžná uživatelská
+oprávnění.
 
 ## Poznámky
 

@@ -30,7 +30,7 @@ class DownloadTests(unittest.TestCase):
                 SETUP.main()
             download.assert_not_called()
             self.assertIn("ytmusicapi==1.12.3", run.call_args_list[0].args[0])
-            self.assertNotIn("yt-dlp[default]==2026.10.26", run.call_args_list[0].args[0])
+            self.assertNotIn(f"yt-dlp[default]=={SETUP.YTDLP_VERSION}", run.call_args_list[0].args[0])
             self.assertFalse((Path(temporary) / "bin/deno").exists())
 
     def test_mismatch_keeps_existing_file(self):

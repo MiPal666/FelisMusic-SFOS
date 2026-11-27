@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3-1
+
+- Bundle yt-dlp 2026.11.23 to fix local playback fallback for tracks that failed
+  with “Requested format is not available”.
+- About displays the active yt-dlp version and lets users install an update
+  between RPM releases. A successful update takes effect after reopening the app.
+
 ## 1.0.2-1
 
 - Like or dislike the current song directly from the playback queue. Tap the

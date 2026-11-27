@@ -10,11 +10,11 @@ from time import sleep
 
 from .audio import prepare_audio, PreparationCancelled
 from .session import SessionStore, SessionError, ImportCancelled
-from .paths import cache_directory
+from .paths import cache_directory, data_directory
 from .webview_profile import finish_pending_reset, request_reset
 from . import library as library_models
 from . import browsing, artist_compat
-from . import searching
+from . import searching, ytdlp_update
 
 
 _ARTIST_SUBSCRIPTION_VERIFY_DELAYS = (0.0, 0.5, 1.5, 3.0, 5.0, 5.0)
@@ -51,6 +51,8 @@ class Controller:
         self.cache.chmod(0o700)
         self._lock = RLock()
         self._closed = False
+        self.ytdlp_version = ""
+        self._ytdlp_phase = "idle"
         self._play_cancel = Event()
         self._artist_subscription_cancel = Event()
         self._playlist_create_pending = False
@@ -941,6 +943,25 @@ class Controller:
                 result.path.unlink(missing_ok=True)
             raise
 
+    def update_ytdlp(self):
+        def work(token):
+            try:
+                version = ytdlp_update.install_update(
+                    self.runtime, data_directory() / "yt-dlp", self.ytdlp_version,
+                    lambda: not self._current("ytdlp", token))
+                phase = "restart" if version else "current"
+            except Exception:
+                version, phase = None, "failed"
+            with self._lock:
+                if self._current("ytdlp", token):
+                    self._ytdlp_phase = phase
+                    self.send("ytdlp_update", {"phase": phase, "version": version or self.ytdlp_version})
+
+        with self._lock:
+            if self.ytdlp_version and not self._closed and self._ytdlp_phase not in ("updating", "restart"):
+                self._ytdlp_phase = "updating"
+                self._start("ytdlp", work)
+
     def _discard_prefetch(self, job):
         if job is None:
             return
@@ -1178,7 +1199,7 @@ _controller = None
 def initialize():
     global _controller
     if _controller is not None:
-        return {"ready": True}
+        return {"ready": True, "ytdlp_version": _controller.ytdlp_version}
     import sys
     import os
     sys.dont_write_bytecode = True
@@ -1194,13 +1215,18 @@ def initialize():
     try:
         finish_pending_reset()
         import ytmusicapi
-        import yt_dlp
-    except (ImportError, OSError):
+        version = ytdlp_update.load_version(packages, data_directory() / "yt-dlp")
+    except (ImportError, OSError, StopIteration, ValueError):
         return {"ready": False}
     import pyotherside
     _controller = Controller(pyotherside.send, runtime=runtime)
+    _controller.ytdlp_version = version
     pyotherside.atexit(_controller.shutdown)
-    return {"ready": True}
+    return {"ready": True, "ytdlp_version": version}
+
+
+def update_ytdlp():
+    _controller.update_ytdlp()
 
 
 def search(query, request_id, search_filter="songs", search_scope=None):

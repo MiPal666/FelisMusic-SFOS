@@ -70,8 +70,55 @@ Page {
                 color: Theme.secondaryColor
             }
             DetailItem { label: qsTr("Build"); value: fcmVersion }
-            DetailItem { label: qsTr("Author"); value: "Michal Kasík (MiPal666)" }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                text: qsTr("Created by Michal Kasík (MiPal) with help from Klára (AI).")
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
+            }
             DetailItem { label: qsTr("License"); value: "GPL-3.0-or-later" }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                visible: backend.ytdlpVersion !== ""
+                text: qsTr("yt-dlp version in use: %1").arg(backend.ytdlpVersion)
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                enabled: backend.canUpdateYtdlp
+                text: qsTr("Update yt-dlp")
+                onClicked: backend.updateYtdlp()
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                visible: text !== ""
+                text: {
+                    switch (backend.ytdlpUpdatePhase) {
+                    case "updating":
+                        return qsTr("Updating yt-dlp…")
+                    case "restart":
+                        return qsTr("Version %1 is ready. Close and reopen FelisMusic.").arg(backend.pendingYtdlpVersion)
+                    case "current":
+                        return qsTr("You already have the latest version (%1).").arg(backend.ytdlpVersion)
+                    case "failed":
+                        return qsTr("Update failed. FelisMusic is still using version %1.").arg(backend.ytdlpVersion)
+                    default:
+                        return ""
+                    }
+                }
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.highlightColor
+            }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
