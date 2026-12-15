@@ -11,7 +11,7 @@ from time import sleep
 from .audio import prepare_audio, PreparationCancelled
 from .session import SessionStore, SessionError, ImportCancelled
 from .paths import cache_directory, data_directory
-from .webview_profile import finish_pending_reset, request_reset
+from .webview_profile import acquire_profile_lock, finish_pending_reset, request_reset
 from .auth_temporary import cleanup_stale_auth
 from . import library as library_models
 from . import browsing, artist_compat
@@ -1195,10 +1195,11 @@ class Controller:
 
 
 _controller = None
+_profile_lock = None
 
 
 def initialize():
-    global _controller
+    global _controller, _profile_lock
     if _controller is not None:
         return {"ready": True, "ytdlp_version": _controller.ytdlp_version}
     import sys
@@ -1213,16 +1214,22 @@ def initialize():
         return {"ready": False}
     # No home venv, pip, .pth execution or startup downloads.
     sys.path.insert(0, str(packages))
+    descriptor = None
     try:
+        descriptor = acquire_profile_lock()
         cleanup_stale_auth()
-        finish_pending_reset()
+        store = SessionStore()
+        finish_pending_reset(store.logout)
         browser_login.protect_own_profile()
         import ytmusicapi
         version = ytdlp_update.load_version(packages, data_directory() / "yt-dlp")
-    except (ImportError, OSError, StopIteration, ValueError, browser_login.LoginProbeError):
+    except (ImportError, OSError, StopIteration, ValueError, SessionError, browser_login.LoginProbeError):
+        if descriptor is not None:
+            os.close(descriptor)
         return {"ready": False}
+    _profile_lock = descriptor  # retain until process exit, including Gecko shutdown
     import pyotherside
-    _controller = Controller(pyotherside.send, runtime=runtime)
+    _controller = Controller(pyotherside.send, runtime=runtime, store=store)
     _controller.ytdlp_version = version
     pyotherside.atexit(_controller.shutdown)
     return {"ready": True, "ytdlp_version": version}
