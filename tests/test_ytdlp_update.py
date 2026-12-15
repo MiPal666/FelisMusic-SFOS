@@ -67,14 +67,15 @@ class YtdlpUpdateTests(unittest.TestCase):
                                "        self.info = None\n")
             self.assertEqual(subprocess.run(args + ["2026.12.12"]).returncode, 13)
 
-    def test_metadata_failure_reports_stage_and_safe_reason(self):
+    def test_metadata_failure_reports_stage_and_type(self):
         log = StringIO()
         with patch.object(ytdlp_update, "release_metadata",
                           side_effect=ValueError("PyPI metadata is too large")), \
                 contextlib.redirect_stderr(log), self.assertRaises(ValueError):
             ytdlp_update.install_update(None, None, "2026.11.23", lambda: False)
         self.assertIn('"stage": "yt_dlp_metadata"', log.getvalue())
-        self.assertIn('"reason": "metadata_limit"', log.getvalue())
+        self.assertIn('"error_type": "ValueError"', log.getvalue())
+        self.assertNotIn("PyPI metadata is too large", log.getvalue())
 
     def test_diagnostics_do_not_print_exception_message_or_command(self):
         log = StringIO()
@@ -84,7 +85,7 @@ class YtdlpUpdateTests(unittest.TestCase):
                 7, ["PRIVATE_COMMAND"], stderr=b"PRIVATE_OUTPUT"))
             ytdlp_update.report_failure("yt_dlp_wheel", ValueError("PRIVATE_VALUE"))
         self.assertIn('"exit_code": 7', log.getvalue())
-        self.assertIn('"network_error_type": "str"', log.getvalue())
+        self.assertIn('"error_type": "URLError"', log.getvalue())
         self.assertNotIn("PRIVATE_", log.getvalue())
 
     def test_pypi_redirect_rejects_other_hosts_and_http(self):

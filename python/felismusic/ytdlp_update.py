@@ -15,7 +15,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 from uuid import uuid4
@@ -290,42 +290,12 @@ def validate_update(candidate, packages, deno, version):
                    check=True, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-# Only fixed stage names, exception types and numeric status codes are logged.
-# In particular, never print a URL, exception message, subprocess command or
-# stderr: those may contain proxy credentials or other local information.
-_SAFE_REASONS = {
-    "Expected a stable version": "invalid_version",
-    "Unexpected PyPI URL": "unexpected_url",
-    "PyPI metadata is too large": "metadata_limit",
-    "Expected a PyPI wheel URL": "unexpected_wheel_url",
-    "Invalid wheel download": "wheel_hash_or_size",
-    "Wheel is too large": "wheel_expanded_size",
-    "Unsafe wheel path": "unsafe_wheel_path",
-    "Invalid update directory": "invalid_directory",
-    "Update directory is not private": "directory_permissions",
-    "Untrusted update permissions": "file_permissions",
-    "Unexpected update directory entry": "unexpected_directory_entry",
-    "Unexpected update file": "unexpected_file",
-    "Extracted update is too large": "extracted_size",
-    "Update changed during verification": "changed_during_verification",
-    "Update changed during validation": "changed_during_validation",
-}
-
-
+# Keep a minimal production failure record; never log exception messages,
+# URLs, command arguments, or subprocess output.
 def report_failure(stage, error):
     detail = {"stage": stage, "error_type": type(error).__name__}
-    if isinstance(error, ValueError) and len(error.args) == 1 and isinstance(error.args[0], str):
-        reason = _SAFE_REASONS.get(error.args[0])
-        if reason:
-            detail["reason"] = reason
     if isinstance(error, HTTPError):
         detail["http_status"] = error.code
-    elif isinstance(error, URLError):
-        detail["network_error_type"] = type(error.reason).__name__
-        if isinstance(getattr(error.reason, "errno", None), int):
-            detail["errno"] = error.reason.errno
-        if isinstance(getattr(error.reason, "verify_code", None), int):
-            detail["verify_code"] = error.reason.verify_code
     elif isinstance(error, subprocess.CalledProcessError):
         detail["exit_code"] = error.returncode
     elif isinstance(error, OSError) and isinstance(error.errno, int):

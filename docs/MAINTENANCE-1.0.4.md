@@ -66,7 +66,7 @@ legacy plaintext. Never delete the secure journal manually to try to recover a
 session; doing so could orphan stored secrets. If the candidate will not start,
 use the verified previous RPM and report the failure before further cleanup.
 
-Update failures log a fixed stage, exception class and safe reason/status codes
+Update failures log only a fixed stage, exception class and numeric status codes
 (`FelisMusic yt-dlp update.failed`). No raw URL, exception message, subprocess
 command or subprocess stderr is logged. A terminal-only probe is not a substitute
 for testing the installed application under Sailjail.
@@ -77,3 +77,8 @@ and an isolated interpreter (-I -B) before initializing Qt or Secrets. No
 Sailjail permission change. Probe exit codes: 10 import, 11 version/origin,
 12 solver, 13 Deno, 14 unexpected validation error. Verify the actual installed
 launcher under Sailjail; host tests alone cannot establish sandbox compatibility.
+
+Device test on 2026-12-15 (build 1.0.4-3): in-app yt-dlp update succeeded
+under Sailjail; after reopening, the next update check reported the latest
+version. Temporary expanded diagnostics removed; minimal failure record retained.
+Final release RPM and remaining account/rollback gates still require verification.
