@@ -47,3 +47,26 @@ archives are available from each project’s download page; the build uses the
 pure Python distribution (or source for zeroconf). Deno’s link identifies its
 source tag. Changes to FelisMusic’s runtime dependencies should update this
 inventory and retain all upstream license notices.
+
+## Maintenance audit (2026-12-15)
+
+The Python package pins in `tools/prepare_vendor.py` and the Deno pin in
+`tools/setup_device_runtime.py` are the source inventory. Audit the actual
+built `vendor/runtime-info.json` before release, not the historical 1.0.0
+manifest. OSV/PyPI matching and upstream advisories are complementary; a
+clean database response is not proof of absence of vulnerabilities.
+
+* urllib3 2.8.0 is the fixed release for [CVE-2026-97688](https://nvd.nist.gov/vuln/detail/CVE-2026-97688).
+* protobuf 6.33.5 fixes the original [CVE-2026-0994](https://github.com/advisories/GHSA-7gcm-g887-7qv7).
+  A further JSON depth-enforcement issue was [reported](https://github.com/protocolbuffers/protobuf/issues/26432)
+  and [fixed upstream](https://github.com/protocolbuffers/protobuf/pull/27007).
+  Determine a compatible released fixed version and test Cast before changing the pin.
+* Deno 2.9.9 is an available [2.9-series update](https://github.com/denoland/deno/releases/tag/v2.9.9).
+  Prefer a tested update within the maintained 2.9 line; verify the ARM64
+  binary and JavaScript challenge solver on the device before release.
+* The vendor cache now rejects a missing or mismatched Deno version and
+  rebuilds when the Deno pin changes.
+
+Full live database matching for the complete built payload, and native
+ARM64/Secrets/Gecko/Cast smoke testing, remain release gates. No dependency
+version was changed solely on the basis of this preliminary review.
