@@ -190,7 +190,7 @@ assert not warnings,warnings
         script="""
 const vm=require('node:vm'),assert=require('node:assert/strict');
 const handlers={};
-const state={castSelected:true,deviceId:'speaker',busy:true,
+const state={castSelected:true,deviceId:'speaker',busy:true,disconnected:false,
  backend:{_playRequest:7,preparing:false},status:{state:'PAUSED',position:42000},
  python:{setHandler(name,callback){handlers[name]=callback}}};
 vm.createContext(state);
