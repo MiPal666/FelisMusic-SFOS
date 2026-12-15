@@ -46,7 +46,8 @@ def add_zeroconf_source(output, data, version):
 def runtime_current(path):
     try:
         with zipfile.ZipFile(path) as bundle:info=json.loads(bundle.read("runtime-info.json"))
-        return all(info.get("packages",{}).get(name,{}).get("version")==version for name,version in PACKAGES.items())
+        return (info.get("deno", {}).get("version") == DENO_VERSION
+                and all(info.get("packages",{}).get(name,{}).get("version")==version for name,version in PACKAGES.items()))
     except (OSError,ValueError,KeyError,zipfile.BadZipFile):return False
 
 
@@ -93,8 +94,9 @@ def main(update=False):
         with zipfile.ZipFile(existing) as previous:manifest=json.loads(previous.read("runtime-info.json"))
         # Adding new packages is incremental; replacing old versions rebuilds the
         # bundle so obsolete files and duplicate ZIP members cannot survive.
-        if any(name in manifest.get("packages", {}) and manifest["packages"][name]["version"] != version
-               for name, version in PACKAGES.items()):
+        if (manifest.get("deno", {}).get("version") != DENO_VERSION
+                or any(name in manifest.get("packages", {}) and manifest["packages"][name]["version"] != version
+                       for name, version in PACKAGES.items())):
             update=False
             manifest={"architecture":"aarch64", "python":"3.11", "packages":{}}
     else:update=False
