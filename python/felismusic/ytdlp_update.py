@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 from uuid import uuid4
@@ -303,30 +304,93 @@ if (__version__ != sys.argv[4]
                    check=True, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+# Only fixed stage names, exception types and numeric status codes are logged.
+# In particular, never print a URL, exception message, subprocess command or
+# stderr: those may contain proxy credentials or other local information.
+_SAFE_REASONS = {
+    "Expected a stable version": "invalid_version",
+    "Unexpected PyPI URL": "unexpected_url",
+    "PyPI metadata is too large": "metadata_limit",
+    "Expected a PyPI wheel URL": "unexpected_wheel_url",
+    "Invalid wheel download": "wheel_hash_or_size",
+    "Wheel is too large": "wheel_expanded_size",
+    "Unsafe wheel path": "unsafe_wheel_path",
+    "Invalid update directory": "invalid_directory",
+    "Update directory is not private": "directory_permissions",
+    "Untrusted update permissions": "file_permissions",
+    "Unexpected update directory entry": "unexpected_directory_entry",
+    "Unexpected update file": "unexpected_file",
+    "Extracted update is too large": "extracted_size",
+    "Update changed during verification": "changed_during_verification",
+    "Update changed during validation": "changed_during_validation",
+}
+
+
+def report_failure(stage, error):
+    detail = {"stage": stage, "error_type": type(error).__name__}
+    if isinstance(error, ValueError) and len(error.args) == 1 and isinstance(error.args[0], str):
+        reason = _SAFE_REASONS.get(error.args[0])
+        if reason:
+            detail["reason"] = reason
+    if isinstance(error, HTTPError):
+        detail["http_status"] = error.code
+    elif isinstance(error, URLError):
+        detail["network_error_type"] = type(error.reason).__name__
+        if isinstance(getattr(error.reason, "errno", None), int):
+            detail["errno"] = error.reason.errno
+        if isinstance(getattr(error.reason, "verify_code", None), int):
+            detail["verify_code"] = error.reason.verify_code
+    elif isinstance(error, subprocess.CalledProcessError):
+        detail["exit_code"] = error.returncode
+    elif isinstance(error, OSError) and isinstance(error.errno, int):
+        detail["errno"] = error.errno
+    try:
+        print("FelisMusic yt-dlp update.failed " + json.dumps(detail, sort_keys=True),
+              file=sys.stderr, flush=True)
+    except OSError:
+        pass
+
+
 def install_update(runtime, updates, current, cancelled):
-    release = release_metadata("yt-dlp")
-    version = release["info"]["version"]
-    if version_key(version) <= version_key(current):
+    stage = "yt_dlp_metadata"
+    try:
+        release = release_metadata("yt-dlp")
+        stage = "version_check"
+        version = release["info"]["version"]
+        if version_key(version) <= version_key(current):
+            return None
+        stage = "prepare_directory"
+        private_directory(updates, create=True)
+        packages = runtime / "python"
+        with TemporaryDirectory(prefix=".download-", dir=updates) as temporary:
+            candidate = Path(temporary) / "package"
+            stage = "yt_dlp_wheel"
+            metadata = unpack_wheel(release, "yt_dlp", version, candidate)
+            stage = "solver_requirement"
+            required_ejs = next(
+                match[1] for requirement in metadata.get_all("Requires-Dist", [])
+                if (match := re.match(r"yt-dlp-ejs\s*==\s*([0-9]+\.[0-9]+\.[0-9]+)\s*(?:;|$)", requirement))
+            )
+            # Keep the matching solver with the update if an RPM later changes its own.
+            stage = "solver_metadata"
+            ejs = release_metadata("yt-dlp-ejs", required_ejs)
+            stage = "solver_wheel"
+            unpack_wheel(ejs, "yt_dlp_ejs", required_ejs, candidate)
+            stage = "integrity_seal"
+            seal_update(candidate)
+            stage = "runtime_probe"
+            validate_update(candidate, packages, runtime / "bin/deno", version)
+            stage = "integrity_verify"
+            if not verify_integrity(candidate):
+                raise ValueError("Update changed during validation")
+            if not cancelled():
+                # Keep published paths immutable for other processes and lazy imports.
+                stage = "publish"
+                candidate.rename(updates / f"{version}-{uuid4().hex}")
+                stage = "prune"
+                prune_updates(updates)
+                return version
         return None
-    private_directory(updates, create=True)
-    packages = runtime / "python"
-    with TemporaryDirectory(prefix=".download-", dir=updates) as temporary:
-        candidate = Path(temporary) / "package"
-        metadata = unpack_wheel(release, "yt_dlp", version, candidate)
-        required_ejs = next(
-            match[1] for requirement in metadata.get_all("Requires-Dist", [])
-            if (match := re.match(r"yt-dlp-ejs\s*==\s*([0-9]+\.[0-9]+\.[0-9]+)\s*(?:;|$)", requirement))
-        )
-        # Keep the matching solver with the update if an RPM later changes its own.
-        ejs = release_metadata("yt-dlp-ejs", required_ejs)
-        unpack_wheel(ejs, "yt_dlp_ejs", required_ejs, candidate)
-        seal_update(candidate)
-        validate_update(candidate, packages, runtime / "bin/deno", version)
-        if not verify_integrity(candidate):
-            raise ValueError("Update changed during validation")
-        if not cancelled():
-            # Keep published paths immutable for other processes and lazy imports.
-            candidate.rename(updates / f"{version}-{uuid4().hex}")
-            prune_updates(updates)
-            return version
-    return None
+    except Exception as error:
+        report_failure(stage, error)
+        raise

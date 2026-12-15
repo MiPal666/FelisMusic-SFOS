@@ -65,3 +65,8 @@ the secure state or logout tombstone deliberately takes precedence over any
 legacy plaintext. Never delete the secure journal manually to try to recover a
 session; doing so could orphan stored secrets. If the candidate will not start,
 use the verified previous RPM and report the failure before further cleanup.
+
+Update failures log a fixed stage, exception class and safe reason/status codes
+(`FelisMusic yt-dlp update.failed`). No raw URL, exception message, subprocess
+command or subprocess stderr is logged. A terminal-only probe is not a substitute
+for testing the installed application under Sailjail.

@@ -1,9 +1,10 @@
 """Regression checks for private updates and the RPM fallback."""
 
+import contextlib
 import fcntl
 import os
 from hashlib import sha256
-from io import BytesIO
+from io import BytesIO, StringIO
 from pathlib import Path
 import subprocess
 import sys
@@ -11,6 +12,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
+from urllib.error import URLError
 from urllib.request import Request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
@@ -32,6 +34,26 @@ def wheel(package, version, requirements=""):
 
 
 class YtdlpUpdateTests(unittest.TestCase):
+    def test_metadata_failure_reports_stage_and_safe_reason(self):
+        log = StringIO()
+        with patch.object(ytdlp_update, "release_metadata",
+                          side_effect=ValueError("PyPI metadata is too large")), \
+                contextlib.redirect_stderr(log), self.assertRaises(ValueError):
+            ytdlp_update.install_update(None, None, "2026.11.23", lambda: False)
+        self.assertIn('"stage": "yt_dlp_metadata"', log.getvalue())
+        self.assertIn('"reason": "metadata_limit"', log.getvalue())
+
+    def test_diagnostics_do_not_print_exception_message_or_command(self):
+        log = StringIO()
+        with contextlib.redirect_stderr(log):
+            ytdlp_update.report_failure("yt_dlp_metadata", URLError("PRIVATE_PROXY_SECRET"))
+            ytdlp_update.report_failure("runtime_probe", subprocess.CalledProcessError(
+                7, ["PRIVATE_COMMAND"], stderr=b"PRIVATE_OUTPUT"))
+            ytdlp_update.report_failure("yt_dlp_wheel", ValueError("PRIVATE_VALUE"))
+        self.assertIn('"exit_code": 7', log.getvalue())
+        self.assertIn('"network_error_type": "str"', log.getvalue())
+        self.assertNotIn("PRIVATE_", log.getvalue())
+
     def test_pypi_redirect_rejects_other_hosts_and_http(self):
         handler = ytdlp_update.PyPIRedirectHandler()
         request = Request("https://pypi.org/pypi/yt-dlp/json")
