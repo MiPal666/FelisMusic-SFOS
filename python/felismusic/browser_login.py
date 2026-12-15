@@ -15,8 +15,14 @@ import shutil
 import sqlite3
 import stat
 import sys
-import tempfile
 import time
+
+# The separate tools/probe_login.py remains a read-only diagnostic.
+if __package__:
+    from .auth_temporary import private_auth_temporary
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from felismusic.auth_temporary import private_auth_temporary
 
 
 BROWSER_DATABASES = (
@@ -107,7 +113,7 @@ def copied_cookie_rows(path):
             raise LoginProbeError("BROWSER_DATABASE_DISAPPEARED")
         if sum(stamp[2] for stamp in before if stamp) > 128 * 1024 * 1024:
             raise LoginProbeError("BROWSER_DATABASE_TOO_LARGE")
-        with tempfile.TemporaryDirectory(prefix=".felismusic-login-") as temporary:
+        with private_auth_temporary("login") as temporary:
             snapshot = Path(temporary) / "cookies.sqlite"
             try:
                 for source, stamp, suffix in zip(sources, before, ("", "-wal")):

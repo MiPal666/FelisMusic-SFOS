@@ -12,6 +12,7 @@ from .audio import prepare_audio, PreparationCancelled
 from .session import SessionStore, SessionError, ImportCancelled
 from .paths import cache_directory, data_directory
 from .webview_profile import finish_pending_reset, request_reset
+from .auth_temporary import cleanup_stale_auth
 from . import library as library_models
 from . import browsing, artist_compat
 from . import searching, ytdlp_update, browser_login
@@ -1213,6 +1214,7 @@ def initialize():
     # No home venv, pip, .pth execution or startup downloads.
     sys.path.insert(0, str(packages))
     try:
+        cleanup_stale_auth()
         finish_pending_reset()
         browser_login.protect_own_profile()
         import ytmusicapi

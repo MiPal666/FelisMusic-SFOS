@@ -17,6 +17,7 @@ import time
 
 from . import browser_login
 from .paths import config_directory
+from .auth_temporary import private_auth_temporary
 
 
 class SessionError(Exception):
@@ -132,16 +133,14 @@ class SessionStore:
         if self.directory.is_symlink() or self.directory.stat().st_uid != os.getuid():
             raise SessionError("SESSION_DIRECTORY_NOT_PRIVATE")
         self.directory.chmod(0o700)
-        descriptor, temporary = tempfile.mkstemp(prefix=".session-", dir=str(self.directory))
-        try:
+        with private_auth_temporary("session", root=self.directory.parent / "auth-temporary") as directory:
+            descriptor, temporary = tempfile.mkstemp(prefix=".session-", dir=directory)
             with os.fdopen(descriptor, "w", encoding="utf-8") as output:
                 json.dump(record, output, ensure_ascii=False)
                 output.write("\n")
                 output.flush()
                 os.fsync(output.fileno())
             os.replace(temporary, self.path)
-        finally:
-            Path(temporary).unlink(missing_ok=True)
 
     def import_browser(self, *, home=None, authuser=0, cancelled=None):
         home = Path(home) if home is not None else Path.home()
@@ -219,7 +218,7 @@ class SessionStore:
         with self._lock:
             record = self._load()
         live = cookie_values(record)
-        with tempfile.TemporaryDirectory(prefix=".felismusic-ytdlp-login-") as temporary:
+        with private_auth_temporary("playback", root=self.directory.parent / "auth-temporary") as temporary:
             path = Path(temporary) / "cookies.txt"
             descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
             os.close(descriptor)
