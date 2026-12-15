@@ -20,6 +20,27 @@ from felismusic.session import SessionStore, SessionError, ImportCancelled
 from felismusic.session import default_directory, api_for
 
 
+class FakeSecrets:
+    def __init__(self):
+        self.values = {}
+        self.fail = None
+        self.corrupt_read = False
+
+    def __call__(self, op, key, data=None):
+        if self.fail == op:
+            raise OSError("synthetic storage failure")
+        if op == "store":
+            self.values[key] = data
+            return True
+        if op == "read":
+            value = self.values.get(key)
+            return b"mismatch" if self.corrupt_read and value is not None else value
+        if op == "delete":
+            self.values.pop(key, None)
+            return True
+        raise AssertionError("Unexpected RPC")
+
+
 class SessionTests(unittest.TestCase):
     def test_default_location_matches_felis_configuration_namespace(self):
         with patch.dict(os.environ, {"XDG_CONFIG_HOME": ""}), patch("felismusic.session.Path.home", return_value=Path("/test-home")):
@@ -42,7 +63,20 @@ class SessionTests(unittest.TestCase):
             ])
             database.commit()
         self.verifier = Mock(return_value="Test account")
-        self.store = SessionStore(self.root / "auth", verifier=self.verifier)
+        self.rpc = FakeSecrets()
+        self.store = SessionStore(self.root / "auth", verifier=self.verifier, rpc=self.rpc)
+
+    def legacy_record(self):
+        record = {"format": 1, "authuser": 0, "account_name": "Test account",
+                  "imported_at": int(time.time()),
+                  "cookies": browser_login.read_session(self.database, include_scope=True)}
+        self.store.directory.mkdir(mode=0o700, exist_ok=True)
+        self.store.path.write_text(json.dumps(record))
+        self.store.path.chmod(0o600)
+        return record
+
+    def active_id(self):
+        return json.loads(self.store.persistence.state_file.read_text())["active"]
 
     def imported(self):
         return self.store.import_browser(home=self.home)
@@ -55,21 +89,25 @@ class SessionTests(unittest.TestCase):
             os.umask(previous)
         self.assertEqual(result["status"], "IMPORTED_AND_VERIFIED")
         self.assertNotIn("cookies", result)
-        self.assertEqual(self.store.path.stat().st_mode & 0o777, 0o600)
+        self.assertFalse(self.store.path.exists())
+        self.assertEqual(self.store.persistence.state_file.stat().st_mode & 0o777, 0o600)
+        self.assertNotIn("synthetic-primary", self.store.persistence.state_file.read_text())
         self.assertEqual(self.store.directory.stat().st_mode & 0o777, 0o700)
-        self.assertEqual(list(self.store.directory.iterdir()), [self.store.path])
-        saved = json.loads(self.store.path.read_text())
+        self.assertEqual({item.name for item in self.store.directory.iterdir()},
+                         {"secure-session.json", "secure-session.lock"})
+        saved = self.store._load()
         self.assertEqual(saved["cookies"]["__Secure-3PAPISID"]["domain"], "music.youtube.com")
         self.assertEqual(saved["cookies"]["SID"]["expires"], 0)
 
     def test_failed_verification_preserves_existing_session(self):
         self.imported()
-        before = self.store.path.read_bytes()
+        before = self.store._load()
         self.verifier.side_effect = SessionError("OFFLINE")
         with self.assertRaisesRegex(SessionError, "OFFLINE"):
             self.imported()
-        self.assertEqual(self.store.path.read_bytes(), before)
-        self.assertEqual(list(self.store.directory.iterdir()), [self.store.path])
+        self.assertEqual(self.store._load(), before)
+        self.assertEqual({item.name for item in self.store.directory.iterdir()},
+                         {"secure-session.json", "secure-session.lock"})
 
     def test_failed_first_verification_saves_nothing(self):
         self.verifier.side_effect = SessionError("OFFLINE")
@@ -86,7 +124,7 @@ class SessionTests(unittest.TestCase):
             database.commit()
         with patch.dict(os.environ, {"XDG_CACHE_HOME": ""}):
             self.store.import_webview(home=self.home)
-        saved = json.loads(self.store.path.read_text())
+        saved = self.store._load()
         self.assertEqual(saved["cookies"]["__Secure-3PAPISID"]["value"], "synthetic-webview")
         self.assertEqual(own.stat().st_mode & 0o777, 0o600)
 
@@ -136,16 +174,17 @@ class SessionTests(unittest.TestCase):
 
     def test_atomic_replace_failure_preserves_previous_and_removes_temporary(self):
         self.imported()
-        before = self.store.path.read_bytes()
-        with patch("felismusic.session.os.replace", side_effect=OSError("synthetic disk failure")):
-            with self.assertRaises(OSError):
+        before = self.store._load()
+        with patch("felismusic.secure_session.os.replace", side_effect=OSError("synthetic disk failure")):
+            with self.assertRaisesRegex(SessionError, "SECURE_STORAGE_UNAVAILABLE"):
                 self.imported()
-        self.assertEqual(self.store.path.read_bytes(), before)
-        self.assertEqual(list(self.store.directory.iterdir()), [self.store.path])
+        self.assertEqual(self.store._load(), before)
+        self.assertEqual({item.name for item in self.store.directory.iterdir()},
+                         {"secure-session.json", "secure-session.lock"})
 
     def test_new_store_loads_saved_session_without_reading_browser(self):
         self.imported()
-        restored = SessionStore(self.store.directory, verifier=self.verifier)
+        restored = SessionStore(self.store.directory, verifier=self.verifier, rpc=self.rpc)
         with patch.object(browser_login, "read_session") as reader:
             result = restored.check_saved()
         reader.assert_not_called()
@@ -154,14 +193,14 @@ class SessionTests(unittest.TestCase):
 
     def test_cancel_during_verification_does_not_replace_session(self):
         self.imported()
-        before = self.store.path.read_bytes()
+        before = self.store._load()
         def verify(_record):
             self.store.cancel_import()
             return "Test account"
         self.store._verify = verify
         with self.assertRaises(ImportCancelled):
             self.imported()
-        self.assertEqual(self.store.path.read_bytes(), before)
+        self.assertEqual(self.store._load(), before)
 
     def test_logout_during_verification_cannot_resurrect_login(self):
         self.imported()
@@ -180,6 +219,8 @@ class SessionTests(unittest.TestCase):
         unrelated.write_text("keep")
         result = self.store.logout()
         self.assertFalse(result["credentials_saved"])
+        self.assertFalse(self.store.has_saved())
+        self.assertFalse(self.rpc.values)
         self.assertFalse(self.store.path.exists())
         self.assertEqual(self.database.read_bytes(), browser_before)
         self.assertEqual(unrelated.read_text(), "keep")
@@ -187,22 +228,22 @@ class SessionTests(unittest.TestCase):
 
     def test_expiry_does_not_delete_saved_session(self):
         self.imported()
-        record = json.loads(self.store.path.read_text())
+        record = self.store._load()
         record["cookies"]["__Secure-3PAPISID"]["expires"] = int(time.time()) - 1
-        self.store.path.write_text(json.dumps(record))
+        self.rpc.values[self.active_id()] = json.dumps(record).encode("utf-8")
         with self.assertRaisesRegex(SessionError, "SESSION_EXPIRED"):
             self.store.check_saved()
-        self.assertTrue(self.store.path.exists())
+        self.assertTrue(self.store.has_saved())
 
     def test_insecure_file_is_not_loaded(self):
-        self.imported()
+        self.legacy_record()
         self.store.path.chmod(0o644)
         with self.assertRaisesRegex(SessionError, "NOT_PRIVATE"):
             self.store.check_saved()
 
     def test_playback_jar_keeps_scope_and_is_removed_on_error(self):
         self.imported()
-        before = self.store.path.read_bytes()
+        before = self.store._load()
         helpers = types.ModuleType("ytmusicapi.helpers")
         helpers.initialize_headers = lambda: {"user-agent": "test-user-agent"}
         path = None
@@ -220,7 +261,68 @@ class SessionTests(unittest.TestCase):
                     self.assertEqual(domains["SID"], ".youtube.com")
                     raise RuntimeError("synthetic error")
         self.assertFalse(path.parent.exists())
+        self.assertEqual(self.store._load(), before)
+
+    def test_migration_removes_legacy_only_after_verified_store(self):
+        legacy = self.legacy_record()
+        self.assertEqual(self.store._load(), legacy)
+        self.assertFalse(self.store.path.exists())
+        self.assertEqual(len(self.rpc.values), 1)
+        self.assertEqual(json.loads(self.rpc.values[self.active_id()]), legacy)
+        self.assertNotIn("synthetic-primary", self.store.persistence.state_file.read_text())
+
+    def test_migration_store_failure_preserves_legacy_then_retries(self):
+        legacy = self.legacy_record()
+        before = self.store.path.read_bytes()
+        self.rpc.fail = "store"
+        with self.assertRaisesRegex(SessionError, "SECURE_STORAGE_UNAVAILABLE"):
+            self.store._load()
         self.assertEqual(self.store.path.read_bytes(), before)
+        self.rpc.fail = None
+        self.assertEqual(self.store._load(), legacy)
+        self.assertFalse(self.store.path.exists())
+
+    def test_migration_readback_mismatch_keeps_legacy_and_cleans_pending(self):
+        legacy = self.legacy_record()
+        before = self.store.path.read_bytes()
+        self.rpc.corrupt_read = True
+        with self.assertRaisesRegex(SessionError, "SECURE_STORAGE_UNAVAILABLE"):
+            self.store._load()
+        self.assertEqual(self.store.path.read_bytes(), before)
+        self.rpc.corrupt_read = False
+        self.assertEqual(self.store._load(), legacy)
+        self.assertEqual(len(self.rpc.values), 1)
+        self.assertFalse(self.store.path.exists())
+
+    def test_migration_interrupted_after_pointer_commit_recovers(self):
+        legacy = self.legacy_record()
+        with patch.object(self.store.persistence, "_remove_legacy", side_effect=OSError("synthetic")):
+            with self.assertRaisesRegex(SessionError, "SECURE_STORAGE_UNAVAILABLE"):
+                self.store._load()
+        self.assertTrue(self.store.path.exists())
+        self.assertEqual(self.store._load(), legacy)
+        self.assertFalse(self.store.path.exists())
+
+    def test_missing_active_secret_never_falls_back_to_legacy(self):
+        self.imported()
+        self.legacy_record()
+        self.rpc.values.clear()
+        with self.assertRaisesRegex(SessionError, "SECURE_STORAGE_UNAVAILABLE"):
+            self.store._load()
+        self.assertFalse(self.store.path.exists())
+
+    def test_logout_tombstone_prevents_resurrection_when_delete_fails(self):
+        self.imported()
+        self.rpc.fail = "delete"
+        with self.assertRaisesRegex(SessionError, "SECURE_STORAGE_UNAVAILABLE"):
+            self.store.logout()
+        self.assertFalse(self.store.has_saved())
+        self.legacy_record()
+        self.rpc.fail = None
+        with self.assertRaisesRegex(SessionError, "NO_SAVED_SESSION"):
+            self.store._load()
+        self.assertFalse(self.rpc.values)
+        self.assertFalse(self.store.path.exists())
 
     def test_cancelled_library_request_closes_response_and_skips_next_page(self):
         cancelled = False

@@ -27,6 +27,7 @@ class SourceControllerTests(unittest.TestCase):
         def context(**kwargs):
             self.private.append(kwargs);yield self.api
         store=SimpleNamespace(api=context,path=Path(self.temp.name)/'session',cancel_import=lambda:None)
+        store.has_saved = store.path.exists
         self.c=Controller(lambda event,data:self.events.append((event,data)),store=store,cache=Path(self.temp.name)/'cache')
         @contextmanager
         def public(**kwargs):yield self.api

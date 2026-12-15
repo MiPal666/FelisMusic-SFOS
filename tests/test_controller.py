@@ -26,6 +26,7 @@ class ControllerTests(unittest.TestCase):
         self.started = Event()
         self.store = SimpleNamespace(directory=self.root / "auth", path=self.root / "auth/session.json",
                                      cancel_import=Mock(), logout=Mock())
+        self.store.has_saved = self.store.path.exists
         def send(event, data):
             self.messages.append((event, data))
             if event == "audio_ready" or event == "search_ready":

@@ -36,6 +36,7 @@ class RemovalTransportTests(unittest.TestCase):
             @contextmanager
             def context(**kwargs):yield api
             store=SimpleNamespace(api=context,cancel_import=lambda:None,path=Path(temp)/'session')
+            store.has_saved = store.path.exists
             c=Controller(lambda event,data:events.append((event,data)),store=store,cache=Path(temp)/'cache')
             try:
                 c.remove_playlist_songs('PLmine',ITEMS,1)

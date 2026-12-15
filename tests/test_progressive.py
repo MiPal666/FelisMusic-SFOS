@@ -23,6 +23,7 @@ class ProgressiveControllerTests(unittest.TestCase):
         def api(**kwargs):
             yield object()
         store = SimpleNamespace(api=api, path=Path(self.temp.name) / 'session', cancel_import=lambda: None)
+        store.has_saved = store.path.exists
         def send(event, data):
             self.messages.append((event, data))
             self.first.set()

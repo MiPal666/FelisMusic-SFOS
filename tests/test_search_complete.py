@@ -132,6 +132,7 @@ class SearchControllerTests(unittest.TestCase):
         def context(**kwargs):
             self.auth.append(kwargs);yield self.api
         self.store=SimpleNamespace(path=Path(self.temp.name)/'session',api=context,cancel_import=lambda:None)
+        self.store.has_saved = self.store.path.exists
         def send(event,data):self.events.append((event,data));self.published.set()
         self.c=Controller(send,store=self.store,cache=Path(self.temp.name)/'cache')
     def join(self):

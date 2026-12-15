@@ -106,7 +106,7 @@ class Controller:
 
     @contextmanager
     def _api(self, *, cancelled=None):
-        if self.store.path.exists():
+        if self.store.has_saved():
             with self.store.api(**({"cancelled": cancelled} if cancelled else {})) as api:
                 yield api
         else:
@@ -931,11 +931,11 @@ class Controller:
         try:
             with ExitStack() as resources:
                 credentials = {}
-                if self.store.path.exists():
-                    try:
+                try:
+                    if self.store.has_saved():
                         credentials = resources.enter_context(self.store.playback_credentials())
-                    except SessionError:
-                        pass
+                except SessionError:
+                    pass
                 result = self.prepare(video_id, self.cache, cancelled=cancelled,
                                     deno_path=self.runtime / "bin/deno", **credentials)
             return result
@@ -987,9 +987,11 @@ class Controller:
         record('stream.credentials_begin')
         with ExitStack() as resources:
             credentials = {}
-            if self.store.path.exists():
-                try:credentials = resources.enter_context(self.store.playback_credentials())
-                except SessionError:pass
+            try:
+                if self.store.has_saved():
+                    credentials = resources.enter_context(self.store.playback_credentials())
+            except SessionError:
+                pass
             record('stream.credentials_ready')
             return resolve_stream(video_id,cancelled=cancelled,deno_path=self.runtime/"bin/deno",direct=direct,**credentials)
 

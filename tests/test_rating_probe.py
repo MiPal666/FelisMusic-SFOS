@@ -25,6 +25,7 @@ class RatingProbeTests(unittest.TestCase):
             yield self.api
         self.store = SimpleNamespace(api=context, path=Path(self.temp.name)/'session',
                                      cancel_import=Mock(), logout=Mock())
+        self.store.has_saved = self.store.path.exists
         self.c = Controller(lambda event, data: self.messages.append((event, data)),
                             store=self.store, cache=Path(self.temp.name)/'cache')
         self.c._api = Mock(side_effect=AssertionError('No anonymous fallback'))

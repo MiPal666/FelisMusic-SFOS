@@ -118,6 +118,7 @@ class OnDemandMixControllerTests(unittest.TestCase):
         def api(**kwargs):
             yield self.api
         self.store=SimpleNamespace(api=api,path=Path(self.temp.name)/'session',cancel_import=lambda:None,logout=lambda:None)
+        self.store.has_saved = self.store.path.exists
         def send(event,data):
             self.messages.append((event,data));self.first.set()
             if len(self.messages)>=2:self.second.set()

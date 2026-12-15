@@ -10,14 +10,13 @@ import http.cookiejar
 import json
 import os
 from pathlib import Path
-import stat
-import tempfile
 from threading import RLock
 import time
 
 from . import browser_login
 from .paths import config_directory
 from .auth_temporary import private_auth_temporary
+from .secure_session import SecureSessionPersistence, StorageError, _native_rpc
 
 
 class SessionError(Exception):
@@ -78,9 +77,10 @@ def verify_account(record):
 
 
 class SessionStore:
-    def __init__(self, directory=None, verifier=None):
+    def __init__(self, directory=None, verifier=None, rpc=_native_rpc):
         self.directory = Path(directory) if directory is not None else default_directory()
-        self.path = self.directory / "session.json"
+        self.persistence = SecureSessionPersistence(self.directory, self.validate_saved, rpc=rpc)
+        self.path = self.persistence.legacy_file  # migration source only
         self._verify = verifier or verify_account
         self._lock = RLock()
         self._generation = 0
@@ -111,36 +111,42 @@ class SessionStore:
                 raise SessionError("INVALID_SESSION")
         return record
 
+    @classmethod
+    def validate_saved(cls, record):
+        cls.validate(record)
+        if not isinstance(record.get("account_name"), str) or not record["account_name"]:
+            raise SessionError("INVALID_SESSION")
+        return record
+
+    @staticmethod
+    def _storage_error(error):
+        # Do not expose native or filesystem diagnostics.
+        code = "SESSION_FILE_NOT_PRIVATE" if str(error) == "SESSION_FILE_NOT_PRIVATE" else "SECURE_STORAGE_UNAVAILABLE"
+        return SessionError(code)
+
+    def has_saved(self):
+        with self._lock:
+            try:
+                return self.persistence.has_saved()
+            except (StorageError, OSError) as error:
+                raise self._storage_error(error) from None
+
     def _load(self):
         try:
-            metadata = self.path.lstat()
-            if not stat.S_ISREG(metadata.st_mode) or metadata.st_mode & 0o077 or metadata.st_uid != os.getuid():
-                raise SessionError("SESSION_FILE_NOT_PRIVATE")
-            if metadata.st_size > 512 * 1024:
-                raise SessionError("INVALID_SESSION")
-            record = self.validate(json.loads(self.path.read_text()))
-            if not isinstance(record.get("account_name"), str) or not record["account_name"]:
-                raise SessionError("INVALID_SESSION")
-            cookie_values(record)
-            return record
-        except FileNotFoundError:
-            raise SessionError("NO_SAVED_SESSION") from None
-        except (OSError, ValueError, TypeError):
-            raise SessionError("SESSION_READ_FAILED") from None
+            record = self.persistence.load()
+        except (StorageError, OSError) as error:
+            raise self._storage_error(error) from None
+        if record is None:
+            raise SessionError("NO_SAVED_SESSION")
+        self.validate_saved(record)
+        cookie_values(record)
+        return record
 
     def _save(self, record):
-        self.directory.mkdir(parents=True, mode=0o700, exist_ok=True)
-        if self.directory.is_symlink() or self.directory.stat().st_uid != os.getuid():
-            raise SessionError("SESSION_DIRECTORY_NOT_PRIVATE")
-        self.directory.chmod(0o700)
-        with private_auth_temporary("session", root=self.directory.parent / "auth-temporary") as directory:
-            descriptor, temporary = tempfile.mkstemp(prefix=".session-", dir=directory)
-            with os.fdopen(descriptor, "w", encoding="utf-8") as output:
-                json.dump(record, output, ensure_ascii=False)
-                output.write("\n")
-                output.flush()
-                os.fsync(output.fileno())
-            os.replace(temporary, self.path)
+        try:
+            self.persistence.save(record)
+        except (StorageError, OSError) as error:
+            raise self._storage_error(error) from None
 
     def import_browser(self, *, home=None, authuser=0, cancelled=None):
         home = Path(home) if home is not None else Path.home()
@@ -240,5 +246,8 @@ class SessionStore:
     def logout(self):
         with self._lock:
             self._generation += 1
-            self.path.unlink(missing_ok=True)
+            try:
+                self.persistence.clear()
+            except (StorageError, OSError) as error:
+                raise self._storage_error(error) from None
         return {"credentials_saved": False, "account_verified": False, "status": "SIGNED_OUT_OF_APP"}

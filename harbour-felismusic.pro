@@ -109,6 +109,8 @@ python.files += python/felismusic/ytdlp_update.py
 DISTFILES += python/felismusic/ytdlp_update.py
 python.files += python/felismusic/auth_temporary.py
 DISTFILES += python/felismusic/auth_temporary.py
+python.files += python/felismusic/secure_session.py
+DISTFILES += python/felismusic/secure_session.py
 
 # Library hub artwork and placeholder help page.
 qml_pages.files += qml/pages/HelpPage.qml

@@ -112,3 +112,5 @@ Vývojové podklady: [migrace](MIGRATION.md), [reference desktopu](DESKTOP_REFER
 Copyright © 2026 Michal Kasík (MiPal666). FelisMusic je pod licencí
 **GPL-3.0-or-later**, viz [LICENSE](LICENSE) a [COPYRIGHT](COPYRIGHT).
 Přibalené komponenty mají vlastní licence, viz [THIRD_PARTY.md](THIRD_PARTY.md).
+
+Od verze 1.0.4 se uložená relace migruje do Sailfish Secrets chráněných zámkem zařízení. Původní nešifrovaný soubor se odstraní až po ověřeném zápisu. Při návratu na 1.0.3 může být nutné se znovu přihlásit.

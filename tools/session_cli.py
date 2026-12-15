@@ -1,6 +1,7 @@
 """Phone test for the application's persistent session (no credentials in output)."""
 
 import argparse
+import ctypes
 import json
 import sys
 from felismusic.session import SessionStore, SessionError
@@ -15,6 +16,11 @@ def main():
     actions.add_argument("--logout", action="store_true")
     parser.add_argument("--authuser", type=int, choices=range(10), default=0)
     args = parser.parse_args()
+    try:
+        ctypes.CDLL(None).felismusic_secrets_rpc
+    except AttributeError:
+        print(json.dumps({"status": "SECURE_STORAGE_REQUIRES_NATIVE_APP"}))
+        return 1
     store = SessionStore()
     if args.import_webview:
         print("Verifying FelisMusic WebView session before saving...", flush=True)
@@ -39,7 +45,7 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except SessionError as error:
         print(json.dumps({"status": str(error)}))
         sys.exit(1)

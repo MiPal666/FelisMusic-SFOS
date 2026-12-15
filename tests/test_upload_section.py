@@ -79,6 +79,7 @@ class UploadSectionController(unittest.TestCase):
             @contextmanager
             def api(**kwargs):auth.append(kwargs);yield object()
             store=SimpleNamespace(api=api,path=Path(temp)/'session',cancel_import=lambda:None)
+            store.has_saved = store.path.exists
             def send(event,data):events.append((event,data));published.set()
             c=Controller(send,store=store,cache=Path(temp)/'cache')
             def pages(*args):

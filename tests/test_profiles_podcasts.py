@@ -98,6 +98,7 @@ class LibraryProfilePodcastTests(unittest.TestCase):
             @contextmanager
             def personal(**kwargs):calls.append(kwargs);yield api
             store=SimpleNamespace(api=personal,path=Path(temp)/'session',cancel_import=lambda:None)
+            store.has_saved = store.path.exists
             events=[];c=Controller(lambda event,data:events.append((event,data)),store=store,cache=Path(temp)/'cache')
             try:
                 with patch.object(c,'_api',side_effect=AssertionError('anonymous fallback')):

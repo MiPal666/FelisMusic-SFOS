@@ -23,6 +23,7 @@ class PrefetchTests(unittest.TestCase):
         self.started, self.gate, self.ready = Event(), Event(), Event()
         self.store = SimpleNamespace(path=self.root/'session.json',
                                      cancel_import=Mock(), logout=Mock())
+        self.store.has_saved = self.store.path.exists
         def send(event, data):
             self.messages.append((event,data))
             if event == 'audio_ready':
