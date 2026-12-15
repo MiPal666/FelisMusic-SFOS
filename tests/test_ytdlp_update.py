@@ -34,6 +34,39 @@ def wheel(package, version, requirements=""):
 
 
 class YtdlpUpdateTests(unittest.TestCase):
+    def test_validation_uses_sailjail_visible_native_launcher(self):
+        with patch.object(ytdlp_update.subprocess, "run") as run:
+            ytdlp_update.validate_update(Path("/candidate"), Path("/packages"),
+                                         Path("/deno"), "2026.12.12")
+        run.assert_called_once_with(
+            ["/usr/bin/harbour-felismusic", "--validate-ytdlp", "/candidate",
+             "/packages", "/deno", "2026.12.12"],
+            check=True, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def test_fixed_probe_accepts_matching_pair_and_rejects_mismatch(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            candidate, packages = root / "candidate", root / "packages"
+            self.make_package(candidate, "2026.12.12")
+            packages.mkdir()
+            runtime = candidate / "yt_dlp/utils/_jsruntime.py"
+            runtime.parent.mkdir()
+            runtime.write_text("class DenoJsRuntime:\n"
+                               "    def __init__(self, path):\n"
+                               "        self.info = type('Info', (), {'supported': True})()\n")
+            script = Path(ytdlp_update.__file__).with_name("ytdlp_probe.py")
+            args = [sys.executable, "-I", "-B", str(script), str(candidate),
+                    str(packages), "/deno"]
+            self.assertEqual(subprocess.run(args + ["2026.12.12"]).returncode, 0)
+            self.assertEqual(subprocess.run(args + ["2026.12.13"]).returncode, 11)
+            (candidate / "yt_dlp_ejs/yt/solver.py").write_text("def core(): return ''\ndef lib(): return ''")
+            self.assertEqual(subprocess.run(args + ["2026.12.12"]).returncode, 12)
+            (candidate / "yt_dlp_ejs/yt/solver.py").write_text("def core(): return 'core'\ndef lib(): return 'lib'")
+            runtime.write_text("class DenoJsRuntime:\n"
+                               "    def __init__(self, path):\n"
+                               "        self.info = None\n")
+            self.assertEqual(subprocess.run(args + ["2026.12.12"]).returncode, 13)
+
     def test_metadata_failure_reports_stage_and_safe_reason(self):
         log = StringIO()
         with patch.object(ytdlp_update, "release_metadata",

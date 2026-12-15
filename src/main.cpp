@@ -10,11 +10,25 @@
 #include <QUrl>
 #include <QScopedPointer>
 #include <sys/stat.h>
+#include <Python.h>
+#include <cstring>
 
 int main(int argc, char *argv[])
 {
     // Keep newly created Gecko databases and application files owner-only.
     ::umask(0077);
+    // Sailjail exposes our executable but not /usr/bin/python3. Run only
+    // the fixed, RPM-owned validation script in a fresh embedded interpreter.
+    if (argc > 1 && std::strcmp(argv[1], "--validate-ytdlp") == 0) {
+        if (argc != 6)
+            return 2;
+        char isolated[] = "-I";
+        char noBytecode[] = "-B";
+        char script[] = "/usr/share/harbour-felismusic/python/felismusic/ytdlp_probe.py";
+        char *pythonArgs[] = {argv[0], isolated, noBytecode, script,
+                              argv[2], argv[3], argv[4], argv[5], nullptr};
+        return Py_BytesMain(8, pythonArgs);
+    }
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
     app->setApplicationName(QStringLiteral("felismusic"));
     app->setOrganizationName(QStringLiteral("cz.feliscatus"));

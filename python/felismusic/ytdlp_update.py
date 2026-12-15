@@ -282,24 +282,10 @@ def unpack_wheel(release, package, version, target):
 
 
 def validate_update(candidate, packages, deno, version):
-    # Import in a separate process and use the same Python and Deno as on the phone.
-    probe = """
-import sys
-from pathlib import Path
-sys.path[:0] = sys.argv[1:3]
-from yt_dlp import YoutubeDL
-from yt_dlp.version import __version__
-from yt_dlp.extractor.youtube._base import INNERTUBE_CLIENTS
-from yt_dlp.utils._jsruntime import DenoJsRuntime
-from yt_dlp_ejs.yt import solver
-runtime = DenoJsRuntime(sys.argv[3]).info
-if (__version__ != sys.argv[4]
-        or Path(sys.modules['yt_dlp'].__file__).resolve().parent.parent != Path(sys.argv[1]).resolve()
-        or not Path(solver.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve() / 'yt_dlp_ejs')
-        or not (runtime and runtime.supported and solver.core() and solver.lib())):
-    raise SystemExit(1)
-"""
-    subprocess.run(["/usr/bin/python3", "-I", "-B", "-c", probe,
+    # The main executable is available in Sailjail; /usr/bin/python3 is not.
+    # This special mode runs a fixed RPM-owned script, with a fresh isolated
+    # interpreter, before initializing Qt, WebView or Secrets.
+    subprocess.run(["/usr/bin/harbour-felismusic", "--validate-ytdlp",
                     str(candidate), str(packages), str(deno), version],
                    check=True, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 

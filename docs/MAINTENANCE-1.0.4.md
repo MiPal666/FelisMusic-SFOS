@@ -23,7 +23,7 @@ Run in a separate checkout on the build host:
 
 ```sh
 python3 -B tools/prepare_vendor.py --update
-PYTHONPATH="$PWD/vendor/runtime.zip/python" python3 -B -c 'from importlib.metadata import version; import ytmusicapi; print(version("ytmusicapi"), ytmusicapi.__file__); assert version("ytmusicapi") == "1.12.3"'
+PYTHONPATH="$PWD/vendor/runtime.zip/python" python3 -B -c 'import os,zipfile,json,ytmusicapi; z=zipfile.ZipFile("vendor/runtime.zip"); assert json.loads(z.read("runtime-info.json"))["packages"]["ytmusicapi"]["version"] == "1.12.3"; assert "python/ytmusicapi-1.12.3.dist-info/METADATA" in z.namelist(); assert ytmusicapi.__file__.startswith(os.path.abspath("vendor/runtime.zip") + "/python/"); print(ytmusicapi.__file__)'
 PYTHONPATH="$PWD/vendor/runtime.zip/python" python3 -B -m unittest discover -s tests -v
 python3 -B tools/audit_vendor.py
 bash tools/build-rpm.sh --release
@@ -70,3 +70,10 @@ Update failures log a fixed stage, exception class and safe reason/status codes
 (`FelisMusic yt-dlp update.failed`). No raw URL, exception message, subprocess
 command or subprocess stderr is logged. A terminal-only probe is not a substitute
 for testing the installed application under Sailjail.
+
+Device diagnosis confirmed ENOENT for /usr/bin/python3 inside Sailjail. The
+native launcher now provides a fixed --validate-ytdlp mode using libpython
+and an isolated interpreter (-I -B) before initializing Qt or Secrets. No
+Sailjail permission change. Probe exit codes: 10 import, 11 version/origin,
+12 solver, 13 Deno, 14 unexpected validation error. Verify the actual installed
+launcher under Sailjail; host tests alone cannot establish sandbox compatibility.
