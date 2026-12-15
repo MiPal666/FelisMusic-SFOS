@@ -56,7 +56,11 @@ stažení FelisMusic zavři a znovu spusť. Pokud už máš aktuální verzi neb
 aktualizace nezdaří, aplikace to oznámí a dál používá dosavadní verzi.
 
 Při startu FelisMusic lokálně porovná verzi z RPM a staženou verzi a použije
-nejnovější kopii, kterou dokáže načíst. Při shodě použije kopii z RPM.
+nejnovější kopii, která projde kontrolou integrity a načtením. Při shodě použije
+kopii z RPM. Aktualizace stažené před verzí 1.0.4 nemají kontrolní manifest,
+proto se nenačtou; ověřenou kopii stáhni znovu volbou Aktualizovat yt-dlp.
+Zachovávají se dvě nejnovější ověřené kopie a všechny právě používané kopie;
+starší kopie bez manifestu zůstávají pro případ návratu na původní RPM.
 Aktualizace se ukládají do datového adresáře aplikace a stačí běžná uživatelská
 oprávnění.
 

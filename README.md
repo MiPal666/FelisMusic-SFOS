@@ -56,8 +56,12 @@ FelisMusic to use the update. If the version is already current or the update
 fails, the app reports the result and continues using its current version.
 
 At startup, FelisMusic compares the installed RPM and downloaded versions
-locally and uses the newest copy it can load. For identical versions it uses
-the RPM copy. Updates are stored in the app's data directory and require no
+locally and uses the newest copy that passes integrity and import checks.
+For identical versions it uses the RPM copy. Updates downloaded before 1.0.4
+have no integrity manifest and are not loaded; use Update yt-dlp to download
+a verified copy again. The two newest verified copies and any in-use copies
+are retained; legacy copies remain available for rollback to an older RPM.
+Updates are stored in the app's data directory and require no
 administrator access.
 
 ## Notes

@@ -1,6 +1,7 @@
 """Install a private yt-dlp update without changing the running interpreter."""
 
 from email.parser import BytesParser
+import fcntl
 from hashlib import sha256
 from importlib import import_module, invalidate_caches
 from importlib.metadata import distributions
@@ -109,8 +110,58 @@ def verify_integrity(root):
             return False
         expected = json.loads(data)
         return isinstance(expected, dict) and bool(expected) and expected == content_hashes(root)
-    except (OSError, ValueError, UnicodeError):
+    except (OSError, ValueError, RecursionError):
         return False
+
+
+# Keep the selected directory locked for the process lifetime: lazy imports
+# may still need files long after the initial import.
+_active_update_fds = []
+
+
+def lock_update(path, mode):
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(descriptor, mode)
+        current = path.lstat()
+        opened = os.fstat(descriptor)
+        if (current.st_dev, current.st_ino) != (opened.st_dev, opened.st_ino):
+            raise OSError("Update directory changed")
+        return descriptor
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
+def prune_updates(updates):
+    """Keep two verified releases and any in-use/legacy copies."""
+    try:
+        private_directory(updates)
+        candidates = sorted(
+            ((version_key(match[1]), path) for path in updates.iterdir()
+             if (match := _UPDATE_DIRECTORY.fullmatch(path.name))),
+            reverse=True)
+    except (OSError, ValueError):
+        return
+    retained = 0
+    for _, path in candidates:
+        if not verify_integrity(path):
+            # Legacy versions may be needed for rollback to an older RPM.
+            continue
+        retained += 1
+        if retained <= 2:
+            continue
+        try:
+            descriptor = lock_update(path, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            continue
+        try:
+            if verify_integrity(path):
+                shutil.rmtree(path)
+        except OSError:
+            pass
+        finally:
+            os.close(descriptor)
 
 
 def load_version(packages, updates):
@@ -128,7 +179,12 @@ def load_version(packages, updates):
         pass
 
     for key, path in sorted(candidates, reverse=True):
+        try:
+            descriptor = lock_update(path, fcntl.LOCK_SH)
+        except OSError:
+            continue
         if not verify_integrity(path):
+            os.close(descriptor)
             continue
         finders = sys.meta_path[:]
         sys.path.insert(0, str(path))
@@ -144,8 +200,10 @@ def load_version(packages, updates):
             if (not Path(solver.__file__).resolve().is_relative_to(path.resolve() / "yt_dlp_ejs")
                     or not (solver.core() and solver.lib())):
                 raise ImportError("Invalid yt-dlp solver update")
+            _active_update_fds.append(descriptor)
             return version
         except Exception:
+            os.close(descriptor)
             sys.path.remove(str(path))
             sys.meta_path[:] = finders
             for name in list(sys.modules):
@@ -269,5 +327,6 @@ def install_update(runtime, updates, current, cancelled):
         if not cancelled():
             # Keep published paths immutable for other processes and lazy imports.
             candidate.rename(updates / f"{version}-{uuid4().hex}")
+            prune_updates(updates)
             return version
     return None

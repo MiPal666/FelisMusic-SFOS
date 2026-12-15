@@ -1,5 +1,7 @@
 """Regression checks for private updates and the RPM fallback."""
 
+import fcntl
+import os
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -162,6 +164,37 @@ assert load_version(Path(sys.argv[2]), Path(sys.argv[3])) == "2026.11.23"
             subprocess.run([sys.executable, "-I", "-B", "-c", script,
                             str(Path(ytdlp_update.__file__).parents[1]),
                             str(rpm), str(updates)], check=True)
+
+    def test_pruning_preserves_two_latest_locked_and_legacy_updates(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            paths = [root / (f"2026.12.{n}-" + "a" * 32) for n in range(1, 5)]
+            for n, path in enumerate(paths, 1):
+                self.make_package(path, f"2026.12.{n}")
+                ytdlp_update.seal_update(path)
+            legacy = root / ("2026.11.1-" + "b" * 32)
+            legacy.mkdir()
+            descriptor = ytdlp_update.lock_update(paths[0], fcntl.LOCK_SH)
+            try:
+                ytdlp_update.prune_updates(root)
+                self.assertTrue(paths[0].exists())
+                self.assertFalse(paths[1].exists())
+                self.assertTrue(paths[2].exists())
+                self.assertTrue(paths[3].exists())
+                self.assertTrue(legacy.exists())
+            finally:
+                os.close(descriptor)
+            ytdlp_update.prune_updates(root)
+            self.assertFalse(paths[0].exists())
+            self.assertTrue(legacy.exists())
+
+    def test_malformed_manifest_falls_back(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.make_package(root, "2026.12.1")
+            ytdlp_update.seal_update(root)
+            (root / ytdlp_update._MANIFEST).write_text("[" * 2000 + "]" * 2000)
+            self.assertFalse(ytdlp_update.verify_integrity(root))
 
     @staticmethod
     def make_package(root, version):
