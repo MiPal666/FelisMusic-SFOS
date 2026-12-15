@@ -22,13 +22,16 @@ Do not merge, tag, publish RPMs or change the store listing without approval.
 Run in a separate checkout on the build host:
 
 ```sh
-python3 -B -m unittest discover -s tests -v
 python3 -B tools/prepare_vendor.py --update
+PYTHONPATH="$PWD/vendor/runtime.zip/python" python3 -B -c 'from importlib.metadata import version; import ytmusicapi; print(version("ytmusicapi"), ytmusicapi.__file__); assert version("ytmusicapi") == "1.12.3"'
+PYTHONPATH="$PWD/vendor/runtime.zip/python" python3 -B -m unittest discover -s tests -v
 python3 -B tools/audit_vendor.py
 bash tools/build-rpm.sh --release
 sha256sum RPMS/harbour-felismusic-1.0.4-1.aarch64.rpm
 ```
 
+Prepare the payload before running tests: parser fixtures depend on the exact
+bundled ytmusicapi version, not the host distribution's installed version.
 Stop and investigate any regression, OSV match or incomplete audit before building
 the release candidate. Qt tests may be skipped if the host Qt dependencies are
 missing; record skips. OSV checks exact Python versions from the payload manifest,
