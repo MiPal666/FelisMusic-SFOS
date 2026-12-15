@@ -1,5 +1,7 @@
 #include <sailfishapp.h>
 #include "felismusic_version.h"
+#include "sessionsecrets.h"
+#include <QCoreApplication>
 #include <QGuiApplication>
 #include <QQuickView>
 #include <QQmlContext>
@@ -24,6 +26,9 @@ int main(int argc, char *argv[])
     translation.load(resources.resolved(QUrl(QStringLiteral("translations/harbour-felismusic-")
                      + QLocale::system().name().left(2) + QStringLiteral(".qm"))).toLocalFile());
     app->installTranslator(&translation);
+    SessionSecrets secrets;
+    QObject::connect(app.data(), &QCoreApplication::aboutToQuit,
+                     &secrets, &SessionSecrets::shutdown);
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->rootContext()->setContextProperty(QStringLiteral("pythonImportPath"),
         resources.resolved(QUrl(QStringLiteral("python"))).toLocalFile());

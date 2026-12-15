@@ -1,6 +1,11 @@
 TARGET = harbour-felismusic
 CONFIG += sailfishapp_no_deploy_qml sailfishapp c++11
-SOURCES += src/main.cpp
+SOURCES += src/main.cpp src/sessionsecrets.cpp
+HEADERS += src/sessionsecrets.h
+CONFIG += link_pkgconfig
+PKGCONFIG += sailfishapp sailfishsecrets
+INCLUDEPATH += /usr/include/Sailfish
+QMAKE_LFLAGS += -Wl,--export-dynamic
 # RPM passes its full version-release as the single source of build identity.
 isEmpty(FELISMUSIC_VERSION): FELISMUSIC_VERSION = development
 version_header.input = $$PWD/src/felismusic_version.h.in
