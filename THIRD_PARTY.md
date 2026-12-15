@@ -73,3 +73,8 @@ clean database response is not proof of absence of vulnerabilities.
 Full live database matching for the complete built payload, and native
 ARM64/Secrets/Gecko/Cast smoke testing, remain release gates. Other dependency
 pins are unchanged pending exact-version advisory matching.
+
+Run `python3 -B tools/audit_vendor.py` on the build host after preparing
+`vendor/runtime.zip`. Exit 0 means no matching OSV records, 1 means findings
+requiring review, 2 means the check was incomplete. This queries Python packages
+only, not Deno or system dependencies. It sends package names and versions only.
