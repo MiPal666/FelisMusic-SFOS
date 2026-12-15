@@ -1,3 +1,5 @@
+// Python C API must precede Qt headers: Qt defines the slots macro.
+#include <Python.h>
 #include <sailfishapp.h>
 #include "felismusic_version.h"
 #include "sessionsecrets.h"
@@ -10,7 +12,6 @@
 #include <QUrl>
 #include <QScopedPointer>
 #include <sys/stat.h>
-#include <Python.h>
 #include <cstring>
 
 int main(int argc, char *argv[])
