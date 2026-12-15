@@ -32,7 +32,10 @@ def open_directory(path):
 
 
 def same_directory(path, descriptor):
-    current = path.lstat()
+    try:
+        current = path.lstat()
+    except FileNotFoundError:
+        return False
     opened = os.fstat(descriptor)
     return (current.st_dev, current.st_ino) == (opened.st_dev, opened.st_ino)
 
