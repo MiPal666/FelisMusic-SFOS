@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import stat
 import sys
 import tempfile
 import time
@@ -45,6 +46,26 @@ def own_profile_databases(home=None):
     candidates.extend(sorted(root.glob(".mozilla/*/cookies.sqlite")))
     return list(dict.fromkeys(path for path in candidates
                 if path.is_file() and path.resolve().is_relative_to(root.resolve())))
+
+
+def protect_own_profile(home=None):
+    """Tighten only this application's cookie DB and its SQLite sidecars."""
+    databases = own_profile_databases(home)
+    for database in databases:
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            path = Path(str(database) + suffix)
+            try:
+                descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            except FileNotFoundError:
+                continue
+            try:
+                info = os.fstat(descriptor)
+                if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1:
+                    raise LoginProbeError("COOKIE_FILE_NOT_PRIVATE")
+                os.fchmod(descriptor, 0o600)
+            finally:
+                os.close(descriptor)
+    return databases
 
 
 def cookie_rows(path, private_copy=False):

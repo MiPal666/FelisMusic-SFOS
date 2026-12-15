@@ -88,6 +88,32 @@ class SessionTests(unittest.TestCase):
             self.store.import_webview(home=self.home)
         saved = json.loads(self.store.path.read_text())
         self.assertEqual(saved["cookies"]["__Secure-3PAPISID"]["value"], "synthetic-webview")
+        self.assertEqual(own.stat().st_mode & 0o777, 0o600)
+
+    def test_cookie_permissions_only_change_own_profile(self):
+        own = self.home / ".cache/cz.feliscatus/felismusic/.mozilla/cookies.sqlite"
+        own.parent.mkdir(parents=True)
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            path = Path(str(own) + suffix)
+            path.touch()
+            path.chmod(0o644)
+        self.database.chmod(0o644)
+        with patch.dict(os.environ, {"XDG_CACHE_HOME": ""}):
+            self.assertEqual(browser_login.protect_own_profile(self.home), [own])
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            self.assertEqual(Path(str(own) + suffix).stat().st_mode & 0o777, 0o600)
+        self.assertEqual(self.database.stat().st_mode & 0o777, 0o644)
+
+    def test_cookie_sidecar_link_does_not_change_external_file(self):
+        own = self.home / ".cache/cz.feliscatus/felismusic/.mozilla/cookies.sqlite"
+        own.parent.mkdir(parents=True)
+        own.touch()
+        self.database.chmod(0o644)
+        Path(str(own) + "-wal").symlink_to(self.database)
+        with patch.dict(os.environ, {"XDG_CACHE_HOME": ""}):
+            with self.assertRaises(OSError):
+                browser_login.protect_own_profile(self.home)
+        self.assertEqual(self.database.stat().st_mode & 0o777, 0o644)
 
     def test_missing_own_webview_never_falls_back_to_system_browser(self):
         # A usable system-browser profile exists from setUp(), but it must not be used.

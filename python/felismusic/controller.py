@@ -14,7 +14,7 @@ from .paths import cache_directory, data_directory
 from .webview_profile import finish_pending_reset, request_reset
 from . import library as library_models
 from . import browsing, artist_compat
-from . import searching, ytdlp_update
+from . import searching, ytdlp_update, browser_login
 
 
 _ARTIST_SUBSCRIPTION_VERIFY_DELAYS = (0.0, 0.5, 1.5, 3.0, 5.0, 5.0)
@@ -1214,9 +1214,10 @@ def initialize():
     sys.path.insert(0, str(packages))
     try:
         finish_pending_reset()
+        browser_login.protect_own_profile()
         import ytmusicapi
         version = ytdlp_update.load_version(packages, data_directory() / "yt-dlp")
-    except (ImportError, OSError, StopIteration, ValueError):
+    except (ImportError, OSError, StopIteration, ValueError, browser_login.LoginProbeError):
         return {"ready": False}
     import pyotherside
     _controller = Controller(pyotherside.send, runtime=runtime)

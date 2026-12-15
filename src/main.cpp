@@ -7,9 +7,12 @@
 #include <QTranslator>
 #include <QUrl>
 #include <QScopedPointer>
+#include <sys/stat.h>
 
 int main(int argc, char *argv[])
 {
+    // Keep newly created Gecko databases and application files owner-only.
+    ::umask(0077);
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
     app->setApplicationName(QStringLiteral("felismusic"));
     app->setOrganizationName(QStringLiteral("cz.feliscatus"));

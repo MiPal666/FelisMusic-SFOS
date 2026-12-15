@@ -150,8 +150,11 @@ class SessionStore:
 
     def import_webview(self, *, home=None, authuser=0, cancelled=None):
         """Import only this application's own WebView, with no system-browser fallback."""
-        return self._import_paths(browser_login.own_profile_databases(home),
-                                  authuser=authuser, cancelled=cancelled)
+        try:
+            paths = browser_login.protect_own_profile(home)
+        except (OSError, browser_login.LoginProbeError):
+            raise SessionError("COOKIE_FILE_NOT_PRIVATE") from None
+        return self._import_paths(paths, authuser=authuser, cancelled=cancelled)
 
     def _import_paths(self, paths, *, authuser, cancelled):
         def check():
