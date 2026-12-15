@@ -43,6 +43,10 @@ Python libraries and ARM64 Deno are bundled; no development venv is required.
 %build
 python3 tools/prepare_vendor.py --check || { echo "Run bash tools/build-rpm.sh or python3 -B tools/prepare_vendor.py --update on the build host first"; exit 1; }
 %qmake5 FELISMUSIC_VERSION=%{version}-%{release}
+sed -i -E 's/(^|[[:space:]])-fstack-protector([[:space:]]|$)/\1-fstack-protector-strong\2/g' Makefile
+grep -E '^CXXFLAGS[[:space:]]*=.*-fstack-protector-strong([[:space:]]|$)' Makefile
+! grep -E '^CXXFLAGS[[:space:]]*=.*[[:space:]]-fstack-protector([[:space:]]|$)' Makefile
+grep -E '^LFLAGS[[:space:]]*=.*-Wl,-z,relro,-z,now([[:space:]]|$)' Makefile
 %make_build
 
 %install

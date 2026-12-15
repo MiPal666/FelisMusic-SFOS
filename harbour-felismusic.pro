@@ -5,7 +5,9 @@ HEADERS += src/sessionsecrets.h
 CONFIG += link_pkgconfig
 PKGCONFIG += sailfishapp sailfishsecrets python3-embed
 INCLUDEPATH += /usr/include/Sailfish
-QMAKE_LFLAGS += -Wl,--export-dynamic
+# Harden the native launcher without changing its exported Python symbols.
+QMAKE_CXXFLAGS += -fstack-protector-strong -fPIC
+QMAKE_LFLAGS += -pie -Wl,-z,relro,-z,now -Wl,--export-dynamic
 # RPM passes its full version-release as the single source of build identity.
 isEmpty(FELISMUSIC_VERSION): FELISMUSIC_VERSION = development
 version_header.input = $$PWD/src/felismusic_version.h.in
