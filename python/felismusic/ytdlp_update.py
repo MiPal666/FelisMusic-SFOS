@@ -6,6 +6,8 @@ from importlib import import_module, invalidate_caches
 from importlib.metadata import distributions
 from io import BytesIO
 import json
+import os
+import stat
 from pathlib import Path, PurePosixPath
 import re
 import shutil
@@ -32,20 +34,102 @@ def bundled_version(packages):
     return next(distributions(name="yt-dlp", path=[str(packages)])).version
 
 
+_MANIFEST = ".felismusic-integrity.json"
+_MAX_FILES = 20000
+_MAX_CONTENT = 128 * 1024 * 1024
+_MAX_MANIFEST = 8 * 1024 * 1024
+
+
+def private_directory(path, *, create=False):
+    if create:
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    info = path.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+        raise ValueError("Invalid update directory")
+    if create:
+        path.chmod(0o700)
+    elif info.st_mode & 0o077:
+        raise ValueError("Update directory is not private")
+
+
+def content_hashes(root):
+    """Hash the complete extracted tree without importing any Python code."""
+    private_directory(root)
+    hashes = {}
+    total = 0
+
+    def walk_error(error):
+        raise error
+
+    for folder, directories, files in os.walk(root, followlinks=False, onerror=walk_error):
+        for name in directories + files:
+            path = Path(folder) / name
+            info = path.lstat()
+            if info.st_uid != os.getuid() or info.st_mode & 0o022:
+                raise ValueError("Untrusted update permissions")
+            if name in directories:
+                if not stat.S_ISDIR(info.st_mode):
+                    raise ValueError("Unexpected update directory entry")
+                continue
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError("Unexpected update file")
+            relative = path.relative_to(root).as_posix()
+            if relative == _MANIFEST:
+                continue
+            total += info.st_size
+            if len(hashes) >= _MAX_FILES or total > _MAX_CONTENT:
+                raise ValueError("Extracted update is too large")
+            with path.open("rb") as source:
+                data = source.read(info.st_size + 1)
+            if len(data) != info.st_size:
+                raise ValueError("Update changed during verification")
+            hashes[relative] = sha256(data).hexdigest()
+    return hashes
+
+
+def seal_update(root):
+    root.chmod(0o700)
+    hashes = content_hashes(root)
+    with (root / _MANIFEST).open("x", encoding="utf-8") as output:
+        json.dump(hashes, output, sort_keys=True)
+
+
+def verify_integrity(root):
+    """Detect local corruption; this is not a signature against the owner."""
+    try:
+        private_directory(root)
+        manifest = root / _MANIFEST
+        info = manifest.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                or info.st_mode & 0o022 or info.st_size > _MAX_MANIFEST):
+            return False
+        with manifest.open("rb") as source:
+            data = source.read(_MAX_MANIFEST + 1)
+        if len(data) > _MAX_MANIFEST:
+            return False
+        expected = json.loads(data)
+        return isinstance(expected, dict) and bool(expected) and expected == content_hashes(root)
+    except (OSError, ValueError, UnicodeError):
+        return False
+
+
 def load_version(packages, updates):
     bundled = version_key(bundled_version(packages))
     candidates = []
     try:
+        private_directory(updates)
         for path in updates.iterdir():
             match = _UPDATE_DIRECTORY.fullmatch(path.name)
             if match and path.is_dir():
                 key = version_key(match[1])
                 if key > bundled:
                     candidates.append((key, path))
-    except OSError:
+    except (OSError, ValueError):
         pass
 
     for key, path in sorted(candidates, reverse=True):
+        if not verify_integrity(path):
+            continue
         finders = sys.meta_path[:]
         sys.path.insert(0, str(path))
         invalidate_caches()
@@ -166,7 +250,7 @@ def install_update(runtime, updates, current, cancelled):
     version = release["info"]["version"]
     if version_key(version) <= version_key(current):
         return None
-    updates.mkdir(mode=0o700, parents=True, exist_ok=True)
+    private_directory(updates, create=True)
     packages = runtime / "python"
     with TemporaryDirectory(prefix=".download-", dir=updates) as temporary:
         candidate = Path(temporary) / "package"
@@ -178,7 +262,10 @@ def install_update(runtime, updates, current, cancelled):
         # Keep the matching solver with the update if an RPM later changes its own.
         ejs = release_metadata("yt-dlp-ejs", required_ejs)
         unpack_wheel(ejs, "yt_dlp_ejs", required_ejs, candidate)
+        seal_update(candidate)
         validate_update(candidate, packages, runtime / "bin/deno", version)
+        if not verify_integrity(candidate):
+            raise ValueError("Update changed during validation")
         if not cancelled():
             # Keep published paths immutable for other processes and lazy imports.
             candidate.rename(updates / f"{version}-{uuid4().hex}")

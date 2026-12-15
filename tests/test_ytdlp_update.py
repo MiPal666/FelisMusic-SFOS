@@ -102,12 +102,14 @@ assert Path(yt_dlp.__file__).parents[1] == Path(sys.argv[5])
         with TemporaryDirectory() as folder:
             root = Path(folder)
             rpm, updates = root / "rpm", root / "updates"
-            updates.mkdir()
+            updates.mkdir(mode=0o700)
             self.make_package(rpm, "2026.11.23")
             tie = updates / ("2026.11.23-" + "a" * 32)
             self.make_package(tie, "2026.11.23")
             newer = updates / ("2026.12.1-" + "b" * 32)
             self.make_package(newer, "2026.12.1")
+            ytdlp_update.seal_update(tie)
+            ytdlp_update.seal_update(newer)
             newer_rpm = root / "new-rpm"
             self.make_package(newer_rpm, "2026.12.2")
             for packages, expected, source in (
@@ -119,7 +121,47 @@ assert Path(yt_dlp.__file__).parents[1] == Path(sys.argv[5])
                                 str(Path(ytdlp_update.__file__).parents[1]),
                                 str(packages), str(updates), expected, str(source)], check=True)
                 if packages == newer_rpm:
-                    (newer / "yt_dlp/__init__.py").write_text("raise ImportError('corrupt update')")
+                    (newer / "yt_dlp/__init__.py").write_text("raise SystemExit('must not execute corrupt update')")
+
+    def test_integrity_rejects_modified_missing_extra_and_linked_files(self):
+        for problem in ("modified", "missing", "extra", "symlink", "unsealed"):
+            with self.subTest(problem=problem), TemporaryDirectory() as folder:
+                root = Path(folder)
+                self.make_package(root, "2026.12.1")
+                if problem != "unsealed":
+                    ytdlp_update.seal_update(root)
+                    self.assertTrue(ytdlp_update.verify_integrity(root))
+                target = root / "yt_dlp/__init__.py"
+                if problem == "modified":
+                    target.write_text("changed")
+                elif problem == "missing":
+                    target.unlink()
+                elif problem == "extra":
+                    (root / "unexpected.py").touch()
+                elif problem == "symlink":
+                    target.unlink()
+                    target.symlink_to(root / "yt_dlp/version.py")
+                self.assertFalse(ytdlp_update.verify_integrity(root))
+
+    def test_startup_does_not_import_unsealed_legacy_update(self):
+        script = """
+import sys
+from pathlib import Path
+sys.path[0:0] = sys.argv[1:3]
+from felismusic.ytdlp_update import load_version
+assert load_version(Path(sys.argv[2]), Path(sys.argv[3])) == "2026.11.23"
+"""
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            rpm, updates = root / "rpm", root / "updates"
+            updates.mkdir(mode=0o700)
+            self.make_package(rpm, "2026.11.23")
+            legacy = updates / ("2026.12.1-" + "c" * 32)
+            self.make_package(legacy, "2026.12.1")
+            (legacy / "yt_dlp/__init__.py").write_text("raise SystemExit('legacy executed')")
+            subprocess.run([sys.executable, "-I", "-B", "-c", script,
+                            str(Path(ytdlp_update.__file__).parents[1]),
+                            str(rpm), str(updates)], check=True)
 
     @staticmethod
     def make_package(root, version):
