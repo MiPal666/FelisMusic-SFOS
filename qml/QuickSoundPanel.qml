@@ -33,20 +33,15 @@ Item {
                 value: panel.backend.outputs.name
                 onClicked: { panel.close(); panel.backend.navigateRequested("outputs") }
             }
-            Slider {
+            SyncedVolumeSlider {
                 id: volumeSlider
                 width: parent.width
-                minimumValue: 0
-                maximumValue: 100
-                stepSize: 1
-                value: Math.round(panel.backend.outputs.volume * 100)
-                valueText: Math.round(sliderValue) + " %"
+                reportedVolume: panel.backend.outputs.volume
+                volumeKnown: panel.backend.outputs.volumeKnown
+                outputToken: panel.backend.outputs.deviceId + ":" + panel.backend.outputs.request
                 label: qsTr("Volume")
-                enabled: !panel.backend.outputs.busy && !panel.backend.outputs.disconnected
-                onReleased: {
-                    panel.backend.outputs.setVolume(value / 100)
-                    value = Qt.binding(function() { return Math.round(panel.backend.outputs.volume * 100) })
-                }
+                enabled: !panel.backend.outputs.busy && !panel.backend.outputs.disconnected && volumeKnown
+                onVolumeRequested: panel.backend.outputs.setVolume(level)
             }
             TextSwitch {
                 text: qsTr("Mute")

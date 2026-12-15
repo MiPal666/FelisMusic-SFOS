@@ -113,16 +113,14 @@ Page {
                 onClicked: outputs.cancelSwitch()
             }
             SectionHeader { text: qsTr("Volume") }
-            Slider {
+            SyncedVolumeSlider {
                 width: parent.width
-                minimumValue: 0
-                maximumValue: 100
-                stepSize: 1
-                value: Math.round(outputs.volume * 100)
-                valueText: Math.round(sliderValue) + " %"
+                reportedVolume: outputs.volume
+                volumeKnown: outputs.volumeKnown
+                outputToken: outputs.deviceId + ":" + outputs.request
                 label: outputs.castSelected ? outputs.name : qsTr("Application volume")
-                enabled: !outputs.busy && !outputs.disconnected
-                onReleased: outputs.setVolume(value / 100)
+                enabled: !outputs.busy && !outputs.disconnected && volumeKnown
+                onVolumeRequested: outputs.setVolume(level)
             }
             TextSwitch {
                 text: qsTr("Mute")

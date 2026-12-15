@@ -13,6 +13,13 @@ from .cast_transport import CastOutput
 from .cast_diagnostics import record, record_failure
 
 
+def receiver_volume(status):
+    value = getattr(status, 'volume_level', None)
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and 0 <= value <= 1:
+        return float(value)
+    return None
+
+
 class CastManager:
     def __init__(self, send, resolve, fallback, discovery_factory=CastDiscovery, output_factory=CastOutput):
         self.send=send;self.resolve=resolve;self.fallback=fallback;self.output_factory=output_factory
@@ -142,6 +149,8 @@ class CastManager:
                     self.finished=False;self.lost=False;self.switch_request=None
                 self._dispose(old)
                 self._emit('output_selected',dict(request=request,deviceId=self.device_id,name=self.name,active=active,
+                    volume=receiver_volume(stage['output'].status),
+                    muted=bool(getattr(stage['output'].status,'volume_muted',False)),
                     playRequest=play_request,position=position,paused=paused))
             except Exception as error:
                 record_failure('handoff.failed', error, cancelled=not current())
@@ -226,7 +235,7 @@ class CastManager:
         if not isinstance(position,(int,float)):position=getattr(status,'current_time',0) or 0
         return dict(request=request,deviceId=device_id,state=state,
             position=max(0,int(position*1000)) if owned else 0,duration=max(0,int((getattr(status,'duration',0) or 0)*1000)) if owned else 0,
-            volume=float(getattr(receiver,'volume_level',1) or 0),muted=bool(getattr(receiver,'volume_muted',False)),
+            volume=receiver_volume(receiver),muted=bool(getattr(receiver,'volume_muted',False)),
             hasSource=owned and bool(getattr(status,'media_session_id',None)) and state in ('PLAYING','PAUSED','BUFFERING'),
             finished=state=='IDLE' and getattr(status,'idle_reason',None)=='FINISHED' and getattr(status,'content_id',None)==url)
 

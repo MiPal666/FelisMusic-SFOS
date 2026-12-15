@@ -80,7 +80,7 @@ Item {
   check(player.state==="PLAYING" && !control.castSelected,"failed target resumes local")
   control.select("speaker")
   emit("cast_candidate",{request:2})
-  emit("output_selected",{request:2,deviceId:"speaker",name:"Speaker",active:true,paused:false,position:42000})
+  emit("output_selected",{request:2,deviceId:"speaker",name:"Speaker",active:true,paused:false,position:42000,volume:.2,muted:true})
   check(control.castSelected && player.source==="" && bridge._uri==="","release old local audio")
   emit("cast_status",{request:7,deviceId:"speaker",state:"PLAYING",position:43000,duration:180000,hasSource:true,volume:.4,muted:false})
   check(control.volume===.4 && control.status.position===43000,"remote status")

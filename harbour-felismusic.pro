@@ -150,3 +150,6 @@ DISTFILES += README.cs.md CHANGELOG.md COPYRIGHT THIRD_PARTY.md docs/DEPENDENCIE
 
 qml_navigation_icons.files += qml/images/thumb-up.svg qml/images/thumb-down.svg
 DISTFILES += qml/images/thumb-up.svg qml/images/thumb-down.svg
+
+qml_root.files += qml/SyncedVolumeSlider.qml
+DISTFILES += qml/SyncedVolumeSlider.qml

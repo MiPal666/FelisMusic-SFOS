@@ -20,7 +20,8 @@ Item {
     property var localCandidate: null
     property real localVolume: 1
     property bool localMuted: false
-    readonly property real volume: castSelected ? (status.volume === undefined ? 1 : status.volume) : localVolume
+    readonly property bool volumeKnown: !castSelected || (typeof status.volume === "number" && isFinite(status.volume) && status.volume >= 0 && status.volume <= 1)
+    readonly property real volume: castSelected ? (volumeKnown ? status.volume : 0) : localVolume
     readonly property bool muted: castSelected ? !!status.muted : localMuted
 
     function reset() {
@@ -38,12 +39,13 @@ Item {
         python.call("felismusic.controller.cast_command", [action, value === undefined ? null : value])
     }
     function setVolume(value) {
-        if (!isFinite(value)) return
+        if (busy || disconnected || !volumeKnown || !isFinite(value)) return
         value = Math.max(0, Math.min(1, value))
         if (castSelected) command("volume", value)
         else localVolume = value
     }
     function setMuted(value) {
+        if (busy || disconnected) return
         if (castSelected) command("mute", value)
         else localMuted = value
     }
@@ -126,7 +128,7 @@ Item {
             if (!busy || result.request !== request) return
             status = {state: result.active ? (result.paused ? "PAUSED" : "PLAYING") : "IDLE",
                 hasSource: result.active, position: result.position, duration: backend.duration,
-                volume: 1, muted: false}
+                volume: result.volume, muted: result.muted}
             castSelected = true
             disconnected = false
             deviceId = result.deviceId
@@ -146,7 +148,7 @@ Item {
             resumeLocal = false
             if (castSelected && !result.recovered) {
                 disconnected = true
-                status = {state: "IDLE", hasSource: false, volume: volume, muted: muted}
+                status = {state: "IDLE", hasSource: false, volume: volumeKnown ? volume : null, muted: muted}
                 backend._autoAdvance = false
             }
             backend.errorMessage = result.recovered
@@ -186,7 +188,7 @@ Item {
             backend.preparing = false
             backend._autoAdvance = true
             backend._radioArmed = backend.radioActive
-            status = {state: "PLAYING", hasSource: true, position: 0, duration: 0, volume: volume, muted: muted}
+            status = {state: "PLAYING", hasSource: true, position: 0, duration: 0, volume: volumeKnown ? volume : null, muted: muted}
             backend.syncPrefetch()
         })
         python.setHandler("cast_play_error", function(result) {
@@ -194,11 +196,11 @@ Item {
             backend.preparing = false
             backend._autoAdvance = false
             backend._radioArmed = false
-            status = {state: "IDLE", hasSource: false, volume: volume, muted: muted}
+            status = {state: "IDLE", hasSource: false, volume: volumeKnown ? volume : null, muted: muted}
             backend.errorMessage = qsTr("Could not play on the selected Cast output.")
         })
         python.setHandler("cast_status", function(result) {
-            if (!castSelected || result.deviceId !== deviceId) return
+            if (!castSelected || result.deviceId !== deviceId || disconnected) return
             if (result.request === backend._playRequest && !backend.preparing && !busy) status = result
             else {
                 // The phone's older JS engine need not provide Object.assign.
@@ -214,7 +216,7 @@ Item {
                 backend.handleEnd()
         })
         python.setHandler("cast_stopped", function() {
-            status = {state: "IDLE", hasSource: false, volume: volume, muted: muted}
+            status = {state: "IDLE", hasSource: false, volume: volumeKnown ? volume : null, muted: muted}
         })
         python.setHandler("cast_lost", function() {
             if (!castSelected) return
@@ -222,7 +224,7 @@ Item {
             backend.preparing = false
             backend._autoAdvance = false
             backend._radioArmed = false
-            status = {state: "IDLE", hasSource: false, volume: volume, muted: muted}
+            status = {state: "IDLE", hasSource: false, volume: volumeKnown ? volume : null, muted: muted}
             backend.errorMessage = qsTr("Cast connection lost. Select an output to continue.")
         })
         python.setHandler("cast_command_error", function() {
