@@ -63,12 +63,23 @@ class VendorTests(unittest.TestCase):
 
     def test_runtime_manifest_detects_missing_cast_dependencies(self):
         import json
-        from prepare_vendor import PACKAGES, runtime_current
+        from prepare_vendor import DENO_VERSION, PACKAGES, runtime_current
         with tempfile.TemporaryDirectory() as folder:
             bundle=Path(folder)/'runtime.zip'
             packages={name:{'version':version} for name,version in PACKAGES.items()}
             for complete in (False,True):
                 data=dict(packages)
                 if not complete:data.pop('PyChromecast')
-                with zipfile.ZipFile(bundle,'w') as archive:archive.writestr('runtime-info.json',json.dumps({'packages':data}))
+                with zipfile.ZipFile(bundle,'w') as archive:archive.writestr('runtime-info.json',json.dumps({'packages':data, 'deno':{'version':DENO_VERSION}}))
                 self.assertEqual(runtime_current(bundle),complete)
+
+    def test_runtime_manifest_detects_missing_or_stale_deno(self):
+        import json
+        from prepare_vendor import DENO_VERSION, PACKAGES, runtime_current
+        with tempfile.TemporaryDirectory() as folder:
+            bundle = Path(folder) / "runtime.zip"
+            packages = {name: {"version": version} for name, version in PACKAGES.items()}
+            for deno in ({}, {"version": "0.0.0"}, {"version": DENO_VERSION}):
+                with zipfile.ZipFile(bundle, "w") as archive:
+                    archive.writestr("runtime-info.json", json.dumps({"packages": packages, "deno": deno}))
+                self.assertEqual(runtime_current(bundle), deno.get("version") == DENO_VERSION)
