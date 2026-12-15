@@ -41,7 +41,11 @@ Deno are bundled; no phone virtual environment or manual pip installation is nee
 
 1. When signed out, FelisMusic opens **Account**. Choose **Sign in** and finish Google sign-in.
 2. Once the account is verified, the app opens **Library**. Saved sign-in is checked on later launches.
-   Starting with 1.0.4, the saved session is migrated to device-protected Sailfish Secrets; the old plaintext file is removed only after a verified write. The browser profile remains separate. If you downgrade to 1.0.3, sign in again if required; the older version cannot read Secrets.
+
+Starting with 1.0.4, the saved session is migrated to device-protected Sailfish Secrets;
+the old plaintext file is removed only after a verified write. The WebView profile
+remains separate. Before a planned downgrade, sign out in 1.0.4. Version 1.0.3
+cannot read Secrets; expect to sign in again after downgrading or re-upgrading.
 3. Pull down for page actions and **Go to…**. Open **Help** from the Library menu for the short guide.
 4. Tap a song to play; tap its title in the bottom player to open **Queue**.
 5. Use **Sound output** to choose this phone or a Cast speaker/group on the same network.

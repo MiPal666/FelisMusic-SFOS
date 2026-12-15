@@ -41,6 +41,11 @@ virtuální prostředí ani ruční instalace přes pip.
 
 1. Bez přihlášení se otevře **Účet**. Zvol **Přihlásit se** a dokonči přihlášení přes Google.
 2. Po ověření se automaticky otevře **Knihovna**. Při dalším startu se kontroluje uložené přihlášení.
+
+Od verze 1.0.4 se uložená relace migruje do Sailfish Secrets chráněných zámkem zařízení.
+Původní nešifrovaný soubor se odstraní až po ověřeném zápisu. Profil WebView je oddělený.
+Před plánovaným návratem na 1.0.3 se odhlas v 1.0.4. Starší verze Secrets nečte;
+po návratu i případném dalším přechodu na 1.0.4 počítej s novým přihlášením.
 3. V horní nabídce najdeš akce stránky a **Přejít na…**. Krátká **Nápověda** je v nabídce Knihovny.
 4. Klepnutím na skladbu spustíš poslech; klepnutím na název ve spodní liště otevřeš **Frontu**.
 5. Ve **Zvukovém výstupu** zvol telefon nebo reproduktor/skupinu Cast ve stejné síti.
@@ -113,4 +118,3 @@ Copyright © 2026 Michal Kasík (MiPal666). FelisMusic je pod licencí
 **GPL-3.0-or-later**, viz [LICENSE](LICENSE) a [COPYRIGHT](COPYRIGHT).
 Přibalené komponenty mají vlastní licence, viz [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Od verze 1.0.4 se uložená relace migruje do Sailfish Secrets chráněných zámkem zařízení. Původní nešifrovaný soubor se odstraní až po ověřeném zápisu. Při návratu na 1.0.3 může být nutné se znovu přihlásit.

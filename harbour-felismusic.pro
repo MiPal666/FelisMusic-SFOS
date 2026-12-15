@@ -111,6 +111,7 @@ python.files += python/felismusic/auth_temporary.py
 DISTFILES += python/felismusic/auth_temporary.py
 python.files += python/felismusic/secure_session.py
 DISTFILES += python/felismusic/secure_session.py
+DISTFILES += tools/audit_vendor.py docs/MAINTENANCE-1.0.4.md
 
 # Library hub artwork and placeholder help page.
 qml_pages.files += qml/pages/HelpPage.qml

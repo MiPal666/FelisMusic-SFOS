@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.4-1 (maintenance candidate)
+
+- Migrate saved Google/YouTube Music session data to owner-only Sailfish Secrets,
+  verifying the write before removing the old plaintext session file.
+- Protect app-owned Gecko cookies and clean abandoned authentication scratch
+  files without deleting live files or unrelated applications' data.
+- Repair stale WebView preferences and complete interrupted sign-out at startup.
+- Restrict yt-dlp update redirects and metadata sizes; verify extracted files
+  before import and retain verified rollback copies without pruning in-use copies.
+- Update bundled Deno to 2.9.9 and protobuf to 7.36.2; check Deno's pinned
+  archive digest and add an exact-version OSV audit for the prepared payload.
+
+This candidate requires the full host suite, dependency audit, ARM64 RPM build,
+and on-device sign-in, playback, update, Cast and rollback testing before release.
+
 ## 1.0.3-1
 
 - Bundle yt-dlp 2026.11.23 to fix local playback fallback for tracks that failed
