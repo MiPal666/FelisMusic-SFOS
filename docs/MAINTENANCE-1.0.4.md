@@ -1,7 +1,7 @@
 # FelisMusic SFOS – maintenance 1.0.4-1
 
-Candidate only. Base: v1.0.3 / 119c672. Branch: maintenance/1.0.4.
-Do not merge, tag, publish RPMs or change the store listing without approval.
+Base: v1.0.3 / 119c672. Branch: maintenance/1.0.4.
+Release approved by Michal on 2026-12-15.
 
 ## Audit disposition
 
@@ -82,3 +82,21 @@ Device test on 2026-12-15 (build 1.0.4-3): in-app yt-dlp update succeeded
 under Sailjail; after reopening, the next update check reported the latest
 version. Temporary expanded diagnostics removed; minimal failure record retained.
 Final release RPM and remaining account/rollback gates still require verification.
+
+## Release verification (2026-12-15)
+
+- Initial full host suite: 596 tests passed with the bundled dependency path.
+- Updater-specific suite after the native launcher fix: 14 tests passed.
+- Final full-suite output was not supplied in the conversation; do not infer a
+  separately recorded 600/600 result.
+- OSV: no advisories returned for the 13 bundled Python package versions checked.
+- Device: migration, restart, search, library, history, mixes, Bluetooth, Cast,
+  updater installation and current-version check, sign-out and new sign-in passed.
+- Cookie database mode 0600; auth directory 0700, secure journal and lock 0600;
+  legacy session.json absent. After sign-out and restart, .mozilla and reset marker absent.
+- Downgrade to 1.0.3-1 and return to 1.0.4-1 reported functional. Passwordless
+  reauthentication during rollback was observed; its cause was not established.
+- Tested binary source: 1b589e95274a3bfd849624308983819e59381a06. Release documentation updated separately;
+  retain the tested RPM rather than rebuilding just to update documentation.
+- Tested final RPM SHA256: 63b5adccafd2a0fbd1b5b73d0712e41c4d22eef5534b0559ba8003915d5ffd06
+- Rollback RPM SHA256: 4d9347d12bb899404ac92ff6b41e1bb0281920683f43a2b75a44c518d02bc602

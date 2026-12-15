@@ -19,15 +19,15 @@ phone, Bluetooth headphones or a Cast receiver.
 - Control playback from the app cover, lock screen and Bluetooth media controls.
 - Native pull-down and context menus, Google sign-in, English and Czech UI.
 
-## Install 1.0.3-1
+## Install 1.0.4-1
 
-Download `harbour-felismusic-1.0.3-1.aarch64.rpm` from
-[Releases](https://github.com/MiPal666/FelisMusic-SFOS/releases) once published.
+Download `harbour-felismusic-1.0.4-1.aarch64.rpm` from
+[Releases](https://github.com/MiPal666/FelisMusic-SFOS/releases).
 Close the running app, open the RPM on your phone and confirm installation.
 Alternatively, in the directory containing the downloaded RPM:
 
 ```sh
-sudo pkcon install-local harbour-felismusic-1.0.3-1.aarch64.rpm
+sudo pkcon install-local harbour-felismusic-1.0.4-1.aarch64.rpm
 ```
 
 The current package targets **aarch64**. Development builds were tested on the

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.4-1 (maintenance candidate)
+## 1.0.4-1 (2026-12-15)
 
 - Migrate saved Google/YouTube Music session data to owner-only Sailfish Secrets,
   verifying the write before removing the old plaintext session file.
@@ -12,8 +12,8 @@
 - Update bundled Deno to 2.9.9 and protobuf to 7.36.2; check Deno's pinned
   archive digest and add an exact-version OSV audit for the prepared payload.
 
-This candidate requires the full host suite, dependency audit, ARM64 RPM build,
-and on-device sign-in, playback, update, Cast and rollback testing before release.
+- Fix in-app yt-dlp updates under Sailjail by validating in an isolated Python
+  interpreter hosted by the native launcher, without broadening sandbox permissions.
 
 ## 1.0.3-1
 
