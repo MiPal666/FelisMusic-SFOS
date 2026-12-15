@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
+from urllib.request import Request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 from felismusic import ytdlp_update
@@ -29,6 +30,35 @@ def wheel(package, version, requirements=""):
 
 
 class YtdlpUpdateTests(unittest.TestCase):
+    def test_pypi_redirect_rejects_other_hosts_and_http(self):
+        handler = ytdlp_update.PyPIRedirectHandler()
+        request = Request("https://pypi.org/pypi/yt-dlp/json")
+        for url in ("http://pypi.org/next", "https://example.org/next",
+                    "https://pypi.org@example.org/next",
+                    "https://files.pythonhosted.org/next"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                handler.redirect_request(request, None, 302, "", {}, url)
+        allowed = handler.redirect_request(request, None, 302, "", {}, "https://pypi.org/next")
+        self.assertEqual(allowed.full_url, "https://pypi.org/next")
+
+    def test_metadata_size_limit_and_valid_json(self):
+        with patch.object(ytdlp_update, "_METADATA_LIMIT", 32):
+            with patch.object(ytdlp_update, "urlopen", return_value=BytesIO(b"x" * 33)):
+                with self.assertRaisesRegex(ValueError, "metadata is too large"):
+                    ytdlp_update.release_metadata("yt-dlp")
+            with patch.object(ytdlp_update, "urlopen", return_value=BytesIO(b'{"info": {}}')):
+                self.assertEqual(ytdlp_update.release_metadata("yt-dlp"), {"info": {}})
+
+    def test_final_response_url_is_checked_and_closed(self):
+        response = BytesIO(b"")
+        response.geturl = lambda: "https://example.org/next"
+        with patch.object(ytdlp_update, "build_opener") as opener:
+            opener.return_value.open.return_value = response
+            with self.assertRaises(ValueError):
+                ytdlp_update.urlopen("https://pypi.org/pypi/yt-dlp/json", timeout=20)
+        self.assertTrue(response.closed)
+
+
     def test_failed_update_preserves_previous_copy_and_retry_publishes_pair(self):
         release, url, data = wheel("yt_dlp", "2026.11.23",
                                    "Requires-Dist: yt-dlp-ejs==0.8.0; extra == 'default'\n")

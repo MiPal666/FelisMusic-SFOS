@@ -13,7 +13,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
-from urllib.request import urlopen
+from urllib.request import HTTPRedirectHandler, build_opener
 from uuid import uuid4
 from zipfile import ZipFile
 
@@ -72,10 +72,41 @@ def load_version(packages, updates):
     return __version__
 
 
+_METADATA_LIMIT = 16 * 1024 * 1024
+_PYPI_HOSTS = {"pypi.org", "files.pythonhosted.org"}
+
+
+def require_https_host(url, host):
+    parsed = urlsplit(url)
+    if host not in _PYPI_HOSTS or parsed.scheme != "https" or parsed.netloc != host:
+        raise ValueError("Unexpected PyPI URL")
+
+
+class PyPIRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        require_https_host(newurl, urlsplit(req.full_url).netloc)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def urlopen(url, *, timeout):
+    host = urlsplit(url).netloc
+    require_https_host(url, host)
+    response = build_opener(PyPIRedirectHandler()).open(url, timeout=timeout)
+    try:
+        require_https_host(response.geturl(), host)
+    except Exception:
+        response.close()
+        raise
+    return response
+
+
 def release_metadata(project, version=None):
     suffix = "/" + version if version is not None else ""
     with urlopen(f"https://pypi.org/pypi/{project}{suffix}/json", timeout=20) as response:
-        return json.load(response)
+        data = response.read(_METADATA_LIMIT + 1)
+    if len(data) > _METADATA_LIMIT:
+        raise ValueError("PyPI metadata is too large")
+    return json.loads(data)
 
 
 def unpack_wheel(release, package, version, target):
