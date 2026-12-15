@@ -58,6 +58,13 @@ class DownloadTests(unittest.TestCase):
             self.assertEqual(candidate.stat().st_mode & 0o777, 0o700)
             self.assertEqual(sorted(path.name for path in root.iterdir()), ["deno", "download.zip"])
 
+    def test_release_checksum_must_match_pinned_digest(self):
+        expected = SETUP.DENO_ARCHIVE_SHA256
+        self.assertEqual(SETUP.check_deno_release_checksum(expected + "  deno.zip\n"), expected)
+        for invalid in ("", "0" * 64, "<html>error</html>"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                SETUP.check_deno_release_checksum(invalid)
+
     def test_invalid_checksum_rejected(self):
         with self.assertRaisesRegex(ValueError, "Invalid"):
             SETUP.unpack_deno(Path("unused"), "<html>error</html>", Path("unused"))

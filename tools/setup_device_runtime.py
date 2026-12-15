@@ -17,7 +17,8 @@ import venv
 import zipfile
 
 
-DENO_VERSION = "2.9.0"
+DENO_VERSION = "2.9.9"
+DENO_ARCHIVE_SHA256 = "038787cef2029b4c8260abfea17bbfd7b7af2d62e023d4d629d0006848c36df1"
 YTDLP_VERSION = "2026.11.23"
 PACKAGES = (f"yt-dlp[default]=={YTDLP_VERSION}", "ytmusicapi==1.12.3")
 BASE = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "cz.feliscatus/felismusic/runtime"
@@ -31,6 +32,13 @@ def download(url, destination):
     with urllib.request.urlopen(url, timeout=60) as response:
         with destination.open("wb") as target:
             shutil.copyfileobj(response, target)
+
+
+def check_deno_release_checksum(checksum_text):
+    fields = checksum_text.split()
+    if not fields or fields[0].lower() != DENO_ARCHIVE_SHA256:
+        raise ValueError("Deno checksum differs from pinned release digest")
+    return DENO_ARCHIVE_SHA256
 
 
 def unpack_deno(archive, checksum_text, destination):
@@ -102,7 +110,7 @@ def main():
             download(url + ".sha256sum", checksum)
             download(url, archive)
             candidate = stage / "deno"
-            unpack_deno(archive, checksum.read_text(), candidate)
+            unpack_deno(archive, check_deno_release_checksum(checksum.read_text()), candidate)
             result = run([str(candidate), "--version"], text=True, capture_output=True)
             if not result.stdout.startswith(expected):
                 raise RuntimeError("Downloaded Deno returned an unexpected version")

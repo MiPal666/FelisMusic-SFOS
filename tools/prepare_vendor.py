@@ -13,7 +13,8 @@ import sys
 import urllib.request
 import zipfile
 
-from setup_device_runtime import DENO_VERSION, YTDLP_VERSION, unpack_deno
+from setup_device_runtime import (DENO_VERSION, DENO_ARCHIVE_SHA256, YTDLP_VERSION,
+                                  check_deno_release_checksum, unpack_deno)
 
 ROOT = Path(__file__).resolve().parents[1]
 # Pure Python wheels. Optional native yt-dlp extras are not needed for AAC audio.
@@ -23,7 +24,7 @@ PACKAGES = {
     "charset-normalizer": "3.5.2", "idna": "3.20",
 }
 
-CAST_PACKAGES = {"PyChromecast":"14.1.1", "zeroconf":"0.154.0", "protobuf":"6.33.5", "casttube":"0.2.1", "ifaddr":"0.2.0"}
+CAST_PACKAGES = {"PyChromecast":"14.1.1", "zeroconf":"0.154.0", "protobuf":"7.36.2", "casttube":"0.2.1", "ifaddr":"0.2.0"}
 PACKAGES.update(CAST_PACKAGES)
 
 
@@ -47,6 +48,7 @@ def runtime_current(path):
     try:
         with zipfile.ZipFile(path) as bundle:info=json.loads(bundle.read("runtime-info.json"))
         return (info.get("deno", {}).get("version") == DENO_VERSION
+                and info.get("deno", {}).get("archive_sha256") == DENO_ARCHIVE_SHA256
                 and all(info.get("packages",{}).get(name,{}).get("version")==version for name,version in PACKAGES.items()))
     except (OSError,ValueError,KeyError,zipfile.BadZipFile):return False
 
@@ -95,6 +97,7 @@ def main(update=False):
         # Adding new packages is incremental; replacing old versions rebuilds the
         # bundle so obsolete files and duplicate ZIP members cannot survive.
         if (manifest.get("deno", {}).get("version") != DENO_VERSION
+                or manifest.get("deno", {}).get("archive_sha256") != DENO_ARCHIVE_SHA256
                 or any(name in manifest.get("packages", {}) and manifest["packages"][name]["version"] != version
                        for name, version in PACKAGES.items())):
             update=False
@@ -130,7 +133,7 @@ def main(update=False):
                 url = "https://github.com/denoland/deno/releases/download/v{}/deno-aarch64-unknown-linux-gnu.zip".format(DENO_VERSION)
                 archive = stage / "deno.zip"
                 archive.write_bytes(fetch(url))
-                checksum = fetch(url + ".sha256sum").decode("ascii")
+                checksum = check_deno_release_checksum(fetch(url + ".sha256sum").decode("ascii"))
                 deno = stage / "deno"
                 unpack_deno(archive, checksum, deno)
                 data = deno.read_bytes()
