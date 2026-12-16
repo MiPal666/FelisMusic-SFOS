@@ -19,6 +19,12 @@ phone, Bluetooth headphones or a Cast receiver.
 - Control playback from the app cover, lock screen and Bluetooth media controls.
 - Native pull-down and context menus, Google sign-in, English and Czech UI.
 
+## Install via Harpoon
+
+Open [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon), choose **Scan QR code** and scan the code below to add the application and receive future updates from GitHub Releases. Alternatively, add the [repository URL](https://github.com/MiPal666/FelisMusic-SFOS) manually.
+
+<img src="docs/harpoon-qr.svg" alt="Harpoon QR code for FelisMusic-SFOS" width="246">
+
 ## Install 1.0.4-1
 
 Download `harbour-felismusic-1.0.4-1.aarch64.rpm` from
